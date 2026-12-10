@@ -1,29 +1,34 @@
-# Render Farm — JANGAN MENIMBA DI SUMUR TUA (Remotion)
+# Render Farm — OJEK ONLINE v2 REVISI TOTAL (Remotion)
 
-Repo farm render untuk episode stok **JANGAN MENIMBA DI SUMUR TUA**
-(standalone, TAMAT) — proyek Remotion + workflow GitHub Actions
+Repo farm render untuk episode stok **OJEK ONLINE: PENUMPANG YANG SUDAH MENINGGAL**
+(REVISI TOTAL v2) — proyek Remotion + workflow GitHub Actions
 (adaptasi dari panduan Boy, `~/workspace/render-farm-boy/`).
 
-- Komposisi: `SumurTua`, 1080×1920, 30fps, **4653 frame (155,091 dtk)**
+- Komposisi: `OjekOnline`, 1080×1920, 30fps, **4879 frame (162,633 dtk)**
 - Audio: `public/assets/mix.wav` (stereo 48 kHz, MD5
-  `be9580e119366732e8c40db68706ee59`) — di-mux APA ADANYA di job
+  `3c9b32109fdd2700b4ab2ac9dcc384d4`) — di-mux APA ADANYA di job
   combine, **TANPA loudnorm** (master audio sudah di-mix/master + QC).
-- Cerita: Bagas menimba di sumur tua setelah magrib; timba naik
-  sendiri, wajah di air memanggilnya turun; ia selamat dengan tiga
-  perkara Mbah Wiryo — tapi yang di bawah sudah belajar menimba.
+- Cerita: Raka (ojol) antar Ratna (kebaya, sanggul) ke Jalan Kenanga 27;
+  kakinya tak pernah menyentuh tanah; ia sudah meninggal seminggu lalu.
+  Raka kembalikan helm + uang pas + selesaikan orderan — orderan yang
+  sama berdering lagi untuk pengemudi berikutnya.
+- REVISI TOTAL v2 (Paduka 2026-12-10 12.15 WIB: "revisi semuanya masih
+  cacat produksi"): ~45 cacat v1 diperbaiki — kaki Ratna melayang di
+  semua momen, helm tunggal di tangan, pintu terlihat + menutup sesudah
+  Ratna masuk, close-up spion + Pakde, jalan jongkok S6, pagi buta.
 
 ## Cara dispatch
 
 ```bash
 gh workflow run render.yml --repo Jayysidikkk2001/siluet-render-farm \
-  -f composition=SumurTua -f total_frames=4653 -f chunks=20 \
-  -f first_frame=0 -f last_frame=-1 -f label=sumurtua-v1 \
+  -f composition=OjekOnline -f total_frames=4879 -f chunks=20 \
+  -f first_frame=0 -f last_frame=-1 -f label=ojek-v2 \
   -f with_audio=true -f voice_file=public/assets/mix.wav
 gh run watch <run-id> --repo Jayysidikkk2001/siluet-render-farm --exit-status
-gh run download <run-id> --repo Jayysidikkk2001/siluet-render-farm -n final-sumurtua-v1
+gh run download <run-id> --repo Jayysidikkk2001/siluet-render-farm -n final-ojek-v2
 ```
 
-Tes audio dulu (WAJIB sebelum penuh): label `sumurtua-test150`,
+Tes audio dulu (WAJIB sebelum penuh): label `ojek-v2-test150`,
 chunks=1, first_frame=0, last_frame=149, with_audio=true — final 5 dtk
 DENGAN audio; level harus mendekati mix asli (mean −17,3 dB),
 BUKAN −14 LUFS.
