@@ -1,4 +1,4 @@
-export const TOTAL_FRAMES = 4794;
-export const SCENES = {opening: {from: 0, dur: 241}, s1: {from: 241, dur: 212}, s2: {from: 453, dur: 915}, s3: {from: 1369, dur: 361}, s4: {from: 1729, dur: 1263}, s5: {from: 2992, dur: 1065}, s6: {from: 4058, dur: 685}, closing: {from: 4743, dur: 51}};
-export const EVENTS = {steps1: 256, steps2: 1744, creak: 1924, steps3: 2223, stop: 2223, breath: 2238, runsteps: 3004, incense: 3390, rumble: 3855, car: 4079, hush: 3801, endcard: 4459};
-export const STARTS: Record<number, number> = {0: 18, 1: 247, 2: 459, 3: 643, 4: 869, 5: 1063, 6: 1253, 7: 1375, 8: 1517, 9: 1735, 10: 1909, 11: 2113, 12: 2208, 13: 2380, 14: 2533, 15: 2759, 16: 2933, 17: 2998, 18: 3144, 19: 3375, 20: 3639, 21: 3846, 22: 4064, 23: 4305, 24: 4468};
+export const TOTAL_FRAMES = 4426;
+export const SCENES = {opening: {from: 0, dur: 157}, s1: {from: 157, dur: 178}, s2: {from: 335, dur: 963}, s3: {from: 1298, dur: 566}, s4: {from: 1864, dur: 705}, s5: {from: 2569, dur: 829}, s6: {from: 3398, dur: 977}, closing: {from: 4375, dur: 51}};
+export const EVENTS = {whistle_deden: 1364, whistle_reply: 1516, whistle_new: 2029, whistle_mimic: 2234, whistle_swirl: 2412, basket_flip: 2904, lantern_up: 3056, whistle_fade: 3233, hush: 3362, steps_hut: 350, steps_home: 3071, steps_morning: 3413, birds_morning: 3419, whistle_picker25: 3907, whistle_reply25: 3976, endcard: 4115};
+export const STARTS: Record<number, number> = {0: 18, 1: 163, 2: 341, 3: 466, 4: 672, 5: 811, 6: 1124, 7: 1304, 8: 1486, 9: 1621, 10: 1707, 11: 1870, 12: 1999, 13: 2211, 14: 2255, 15: 2397, 16: 2575, 17: 2740, 18: 2889, 19: 3047, 20: 3218, 21: 3404, 22: 3577, 23: 3710, 24: 3892, 25: 4124};

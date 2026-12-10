@@ -1,41 +1,52 @@
-# Siluet Render Farm
+# Siluet Render Farm — JANGAN BERSIUL DI KEBUN TEH
 
-Render farm GitHub Actions untuk channel **Siluet Malam Stories** — render video
-Remotion (siluet horor 2D, 1080×1920, 30 fps) di runner GitHub, bukan di VM lokal.
+Repo render farm publik (cara Boy: repo + workflow + `gh` CLI).
+Isi saat ini: proyek Remotion episode **JANGAN BERSIUL DI KEBUN TEH**
+(standalone, TAMAT) — komposisi `BersiulKebunTeh`, 1080×1920, 30 fps,
+4426 frame (147,527 dtk).
 
-Cara Boy: repo publik + workflow + `gh` CLI. Repo ini PUBLIK supaya Actions
-minutes gratis unlimited (repo privat dibatasi 2.000 menit/bulan).
+## Cara dispatch
 
-## Proyek saat ini
-
-**Tumbal Proyek** — episode standalone TAMAT (komposisi `TumbalProyek`,
-4794 frame, 159,879 dtk, master v4 ACC Paduka 2026-12-10).
-
-- `src/` — komposisi Remotion (entry `src/index.tsx`)
-- `public/assets/mix.wav` — mix audio episode yang sudah di-mix/master + QC
-  (mean −17,3 dB, −15,78 LUFS). Workflow me-mux mix APA ADANYA, TANPA loudnorm.
-- `.github/workflows/render.yml` — workflow render (dispatch manual saja)
-
-## Cara pakai
+Tab Actions > "Render kartun (Remotion)" > Run workflow, atau via `gh`:
 
 ```bash
+# Tes audio 150 frame (WAJIB sebelum render penuh episode baru)
 gh workflow run render.yml --repo Jayysidikkk2001/siluet-render-farm \
-  -f composition=TumbalProyek -f total_frames=4794 -f chunks=20 \
-  -f first_frame=0 -f last_frame=4793 -f label=tumbal-v4 \
+  -f composition=BersiulKebunTeh -f total_frames=4426 -f chunks=1 \
+  -f first_frame=0 -f last_frame=149 -f label=bersiul-audio150 \
   -f with_audio=true -f voice_file=public/assets/mix.wav
-gh run watch <run-id> --repo Jayysidikkk2001/siluet-render-farm --exit-status
-gh run download <run-id> --repo Jayysidikkk2001/siluet-render-farm -n final-tumbal-v4
+
+# Render penuh
+gh workflow run render.yml --repo Jayysidikkk2001/siluet-render-farm \
+  -f composition=BersiulKebunTeh -f total_frames=4426 -f chunks=20 \
+  -f first_frame=0 -f last_frame=4425 -f label=bersiul \
+  -f with_audio=true -f voice_file=public/assets/mix.wav
 ```
 
-## Aturan keras
+## Aturan keras (warisan tes farm)
 
-- Selalu `--concurrency=1` saat render (Remotion).
-- Chromium Playwright full + `--gl=swangle`.
-- Jangan 2 run penuh barengan di 1 akun.
-- Jangan taruh rahasia/kredensial di repo ini — repo PUBLIK.
-- Artifact disimpan 7 hari; kuota artifact 10 GB/akun.
+- SELALU `--concurrency=1` (concurrency 2 merusak frame jadi mosaik).
+- Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion.
+- `--gl=swangle` di semua render.
+- Job combine me-mux `public/assets/mix.wav` APA ADANYA (TANPA loudnorm —
+  mix sudah di-mix/master + QC; loudnorm -14 LUFS Boy hanya untuk VO mentah).
+- Mux pakai `-shortest` (audio dipotong mengikuti video).
+- JANGAN dispatch 2 run penuh barengan di 1 akun (nama artifact bentrok).
+- Artifact retensi 7 hari; download ke folder kerja biasa, JANGAN /tmp.
 
-## Riwayat tes
+## Isi repo
 
-- Tes 50 frame (TesFarm): LOLOS 2026-12-10, run 48442004958, ±2 menit.
-- Tes audio 150 frame (TumbalProyek + mix.wav): menyusul.
+- `src/` — proyek Remotion episode (Root/Video/sets/atmosphere/characters).
+- `public/assets/mix.wav` — mix final episode (VO + SFX + backsound),
+  MD5 `13f333beecb609f27b5f5a56c38da361`, 147,527 dtk, 48 kHz stereo.
+- `.github/workflows/render.yml` — workflow render (adaptasi Boy,
+  combine tanpa loudnorm, entry `src/index.tsx`).
+- `remotion.config.ts` — jpeg + overwrite.
+
+## Riwayat
+
+- Tes farm 50 frame (TesFarm) — LOLOS 2026-12-10 07.40 WIB.
+- Tes audio 150 frame (Tumbal) — LOLOS 2026-12-10 08.04 WIB.
+- Episode Tumbal Proyek v4 (commit c1fc8c8) — diganti isi repo ke Bersiul.
+- Episode Bersiul: frame-check gate LULUS (log di proyek
+  `remotion-bersiul-kebun-teh/out/framecheck-log.md`).
