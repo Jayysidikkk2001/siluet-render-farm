@@ -438,7 +438,9 @@ export const Figure: React.FC<{
                 /* RAKA MEMOTRET: kemeja gelap lengan panjang (kerah + 2 kancing
                    amber) + STRAP KAMERA diagonal bahu kiri -> pinggul kanan
                    + kamera analog kecil menggantung di dada (strap). Pembeda
-                   dari Raka Menoleh: strap + kamera di dada. */
+                   dari Raka Menoleh: strap + kamera di dada.
+                   R77: kamera dada HANYA saat holdCamera=0 — disembunyikan
+                   (opacity 1-holdCamera) saat kamera dipegang/di mata. */
                 <>
                   <path d="M94 300 C96 250 100 206 108 172 C138 160 176 160 206 172 C214 206 218 250 220 300 L222 372 L92 372 Z" fill={INK} />
                   <path d="M140 170 L156 196 L174 170" stroke="rgba(255,225,160,0.45)" strokeWidth="3" fill="none" />
@@ -455,11 +457,19 @@ export const Figure: React.FC<{
                   <path d="M104 176 L132 164 L226 340 L206 356 Z" fill={INK} />
                   <path d="M112 178 L136 168 L222 330" stroke="rgba(255,214,130,0.6)" strokeWidth="3.5" fill="none" />
                   <path d="M124 186 L146 176 L210 322" stroke="rgba(255,214,130,0.30)" strokeWidth="3" fill="none" />
-                  {/* kamera analog menggantung di dada (bodi + lensa) */}
-                  <rect x="168" y="300" width="52" height="36" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.65)" strokeWidth="2.5" />
-                  <circle cx="194" cy="318" r="12" fill="#1a2436" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
-                  <circle cx="194" cy="318" r="5" fill="#3a5a7a" />
-                  <rect x="186" y="292" width="16" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+                  {/* R77 (cacat kamera double, Paduka 2026-12-11): kamera dada
+                      DISEMBUNYIKAN saat kamera dipegang/di mata — SATU kamera
+                      per shot (R69 lanjutan: prop permanen vs prop dipegang
+                      harus saling eksklusif). Crossfade halus opacity
+                      1-holdCamera (tanpa hard threshold); strap tetap
+                      terlihat karena strap bukan kamera. */}
+                  <g opacity={Math.max(0, Math.min(1, 1 - holdCamera))}>
+                    {/* kamera analog menggantung di dada (bodi + lensa) */}
+                    <rect x="168" y="300" width="52" height="36" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.65)" strokeWidth="2.5" />
+                    <circle cx="194" cy="318" r="12" fill="#1a2436" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
+                    <circle cx="194" cy="318" r="5" fill="#3a5a7a" />
+                    <rect x="186" y="292" width="16" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+                  </g>
                 </>
               ) : isRaka || isRanggaKecil ? (
                 /* Raka: baju gelap lengan panjang, sarung diselempang di bahu
