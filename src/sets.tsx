@@ -240,8 +240,8 @@ export const WellSet: React.FC<{
           <stop offset="100%" stopColor="rgba(255,190,90,0)" />
         </radialGradient>
         <radialGradient id="ws-face" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(215,222,232,0.30)" />
-          <stop offset="60%" stopColor="rgba(215,222,232,0.10)" />
+          <stop offset="0%" stopColor="rgba(215,222,232,0.55)" />
+          <stop offset="60%" stopColor="rgba(215,222,232,0.22)" />
           <stop offset="100%" stopColor="rgba(215,222,232,0)" />
         </radialGradient>
         <linearGradient id="ws-ground" x1="0" y1="0" x2="0" y2="1">
@@ -314,12 +314,14 @@ export const WellSet: React.FC<{
         {/* permukaan air di dalam sumur */}
         <ellipse cx={wellX} cy={rimY} rx={228} ry={56} fill="url(#ws-water)" />
         <ellipse cx={wellX - 60} cy={rimY - 8} rx={110} ry={26} fill="url(#ws-lampref)" opacity={time === 'malam' ? 0.8 : 0.4} />
-        {/* wajah samar di air (hanya refleksi) */}
+        {/* wajah samar di air (hanya refleksi) — digeser ke kanan (faceX)
+            supaya tidak tertutup badan/lengan Bagas yang memegang tali di
+            tengah sumur; air terbuka di kanan tali. */}
         <g opacity={face}>
-          <ellipse cx={wellX} cy={rimY + 4} rx={72} ry={26} fill="url(#ws-face)" />
-          <ellipse cx={wellX - 26} cy={rimY - 4} rx={7} ry={4} fill="rgba(235,240,248,0.5)" />
-          <ellipse cx={wellX + 26} cy={rimY - 4} rx={7} ry={4} fill="rgba(235,240,248,0.5)" />
-          <path d={`M${wellX - 24} ${rimY + 14} Q${wellX} ${rimY + 22} ${wellX + 24} ${rimY + 14}`} stroke="rgba(220,228,238,0.35)" strokeWidth="3" fill="none" opacity={faceSmile} />
+          <ellipse cx={wellX + 150} cy={rimY + 4} rx={84} ry={30} fill="url(#ws-face)" />
+          <ellipse cx={wellX + 150 - 26} cy={rimY - 4} rx={9} ry={5} fill="rgba(235,240,248,0.75)" />
+          <ellipse cx={wellX + 150 + 26} cy={rimY - 4} rx={9} ry={5} fill="rgba(235,240,248,0.75)" />
+          <path d={`M${wellX + 150 - 24} ${rimY + 14} Q${wellX + 150} ${rimY + 22} ${wellX + 150 + 24} ${rimY + 14}`} stroke="rgba(220,228,238,0.65)" strokeWidth="4" fill="none" opacity={faceSmile} />
         </g>
         {/* riak halus */}
         {ripple > 0 && (
