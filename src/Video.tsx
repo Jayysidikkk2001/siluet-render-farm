@@ -117,12 +117,28 @@ const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s2.from + frame;
   const push = interpolate(frame, [0, SCENES.s2.dur], [1, 1.1], CL);
-  // Ratna naik ke jok belakang selama baris 6 (g 864-1004) — REVISI v2:
-  // transisi diperlambat (100->140f) + lompatan kecil di tengah (v1 teleport berdiri->duduk)
+  // REVISI v3 (R69b): Ratna BERJALAN ke motor, bukan meluncur patung.
+  // board 0→0,65: jalan (walkAmt 1, fase dari jarak, kaki tetap melayang
+  // 50 px — ciri hantu); board 0,65→1: naik ke jok — walkAmt padam dulu,
+  // lalu sitAmt naik (pola S6: pose-blend mulai dari 0 tepat saat jalan
+  // berhenti, tanpa snap). Hadap kiri selama jalan (flip = arah gerak),
+  // balik kanan saat duduk (arah jalan saat boncengan) — snap flip di
+  // tengah mount, pola S4 (flip saat berbalik ke pintu).
   const board = interpolate(g, [STARTS[5], STARTS[5] + 140], [0, 1], CL);
-  const ratnaX = interpolate(board, [0, 1], [740, rideRatnaX(430)]);
-  const ratnaGround = interpolate(board, [0, 1], [RATNA_STAND, RATNA_RIDE]) - Math.sin(board * Math.PI) * 30;
-  const ratnaSit = board;
+  const WALK_END = 0.65;
+  const mountT = interpolate(board, [WALK_END, 1], [0, 1], CL);
+  const ratnaWalk = board < WALK_END
+    ? interpolate(board, [0, 0.05, WALK_END], [0, 1, 1], CL)
+    : interpolate(mountT, [0, 0.5], [1, 0], CL);
+  const ratnaSit = interpolate(mountT, [0.5, 1], [0, 1], CL);
+  const ratnaX = board < WALK_END
+    ? interpolate(board, [0, WALK_END], [740, 440])
+    : interpolate(board, [WALK_END, 1], [440, rideRatnaX(430)]);
+  const ratnaGround = board < WALK_END
+    ? RATNA_STAND
+    : interpolate(board, [WALK_END, 1], [RATNA_STAND, RATNA_RIDE]) - Math.sin(mountT * Math.PI) * 25;
+  const ratnaPhase = (740 - ratnaX) / 53; // fase jalan dari jarak (standar rig)
+  const ratnaFlip = board < 0.825; // hadap kiri saat jalan, balik kanan saat duduk
   const riding = g >= STARTS[6];
   const shift = riding ? (g - STARTS[6]) * 4 : 0;
   const spin = riding ? (g - STARTS[6]) * 0.08 : 0;
@@ -135,9 +151,12 @@ const Scene2: React.FC = () => {
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
         <OldHouseSet frame={frame} variant="gate" doorClose={1} />
         <KelirGlow frame={frame} strength={0.45} />
-        {/* motor berhenti di depan gerbang — REVISI v2: helm gantung setang
-            DISEMBUNYIKAN saat helm sedang disodorkan (v1 dua helm sekaligus) */}
-        <OjolBike frame={frame} seatX={rideSeatX(430)} roadY={FLOOR} spin={spin} bob={riding ? Math.sin(g * 0.6) * 2 : Math.sin(g * 0.5) * 1.2} helmetHang={offerHelmet > 0.5 ? 0 : 1} />
+        {/* motor berhenti di depan gerbang — REVISI v3 (R69a): helm gantung
+            HILANG di frame yang sama persis helm tawaran muncul (threshold
+            0,05 yang sama) — jendela tumpang tindih NOL, hanya SATU helm di
+            layar kapan pun (v2: threshold 0,5 → 9 frame dua helm sekaligus).
+            HP mount ikut pindah ke tangan (phoneGlow = 1 - offerHelmet). */}
+        <OjolBike frame={frame} seatX={rideSeatX(430)} roadY={FLOOR} spin={spin} bob={riding ? Math.sin(g * 0.6) * 2 : Math.sin(g * 0.5) * 1.2} helmetHang={offerHelmet > 0.05 ? 0 : 1} phoneGlow={1 - offerHelmet} />
         <ContactShadow x={rideSeatX(430)} y={FLOOR} rx={210} ry={16} opacity={0.4} />
         {/* REVISI v2: grip dilepas saat helm disodorkan (v1 grip=1 menimpa offer —
             tangan tetap di setang, helm melayang tanpa dipegang) */}
@@ -151,12 +170,29 @@ const Scene2: React.FC = () => {
             </g>
           </PropLayer>
         )}
-        {/* Ratna: berdiri melayang di gerbang -> naik ke jok belakang */}
+        {/* REVISI v3 (R69a): HP orderan di tangan kiri Raka saat menyodorkan
+            helm (Paduka: "seharusnya tadi hp") — HP pindah dari mount ke
+            tangan (crossfade dengan phoneGlow di atas), jadi objek kedua
+            terbaca jelas sebagai HP, bukan helm. Tangan kiri (belakang) Raka
+            di (526, 1256) — dihitung dari rig Figure (backHand 96,322 +
+            hipDrop sit 80, ground 1417, tinggi Figure 560). */}
+        {offerHelmet > 0.05 && (
+          <PropLayer>
+            <g opacity={offerHelmet} transform="translate(526 1256) rotate(-10)">
+              <rect x="-14" y="-22" width="28" height="44" rx="6" fill="#0a0812" stroke="rgba(255,214,130,0.8)" strokeWidth="2.5" />
+              <rect x="-10" y="-18" width="20" height="36" rx="4" fill="#ffe9a8" opacity="0.95" />
+              <rect x="-7" y="-14" width="14" height="4" rx="2" fill="#c9701e" />
+              <rect x="-7" y="-7" width="14" height="3" rx="1.5" fill="#8a5a20" />
+              <circle cx="0" cy="12" r="4" fill="#c9701e" />
+            </g>
+          </PropLayer>
+        )}
+        {/* Ratna: berjalan melayang di gerbang -> naik ke jok belakang */}
         <div style={{opacity: board < 1 ? 1 : 1}}>
           {/* REVISI v2: bayangan Ratna samar saja (0,12) — hantu melayang tak
               berbayang penuh di tanah (v1 0,45, membuatnya kebaca menapak) */}
           <ContactShadow x={ratnaX + 140} y={FLOOR} rx={80} ry={12} opacity={0.12} />
-          <Ratna frame={frame} g={g} x={ratnaX} ground={ratnaGround} pose={board > 0.05 ? 'sit' : 'stand'} sitAmt={ratnaSit} headDown={offerHelmet * 0.15} headTurn={0.1} />
+          <Ratna frame={frame} g={g} x={ratnaX} ground={ratnaGround} pose="sit" sitAmt={ratnaSit} walkAmt={ratnaWalk} walkPhase={ratnaPhase} flip={ratnaFlip} headDown={offerHelmet * 0.15} headTurn={0.1} />
         </div>
         <Fog frame={frame} opacity={0.45} />
       </div>

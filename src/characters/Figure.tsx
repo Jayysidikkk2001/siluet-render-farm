@@ -92,10 +92,14 @@ export const Figure: React.FC<{
   const knee1 = walking ? 4 + (la1.knee - 4) * wA : 4 - 84 * sitA - 59 * crouchA - 151 * sitFloorA;
   const knee2 = walking ? 4 + (la2.knee - 4) * wA : 4 - 84 * sitA - 59 * crouchA - 151 * sitFloorA;
   // REVISI v2: kaki Ratna berdiri direnggangkan (±7°) supaya dua kaki +
-  // dua sepatu terbaca terpisah (v1 dua kaki menyatu jadi satu kolom hitam)
+  // dua sepatu terbaca terpisah (v1 dua kaki menyatu jadi satu kolom hitam).
+  // REVISI v3 (R69b): renggang MEMUDAR seiring walkAmt/sitAmt — dulu
+  // threshold keras (spread hilang mendadak saat jalan mulai/berhenti dan
+  // saat duduk mulai) sehingga kaki SNAP 7° dalam 1 frame di transisi.
   const isRatnaEarly = variant === 'ratna';
-  const thigh1r = isRatnaEarly && !walking && sitA === 0 && crouchA === 0 && sitFloorA === 0 ? thigh1 + 7 : thigh1;
-  const thigh2r = isRatnaEarly && !walking && sitA === 0 && crouchA === 0 && sitFloorA === 0 ? thigh2 - 7 : thigh2;
+  const ratnaSpread = isRatnaEarly ? 7 * (1 - wA) * (1 - sitA) * (1 - crouchA) * (1 - sitFloorA) : 0;
+  const thigh1r = thigh1 + ratnaSpread;
+  const thigh2r = thigh2 - ratnaSpread;
   const [a1x, a1y] = anklePosFixed(thigh1r, knee1, true, walking ? 356 : hipY);
   const [a2x, a2y] = anklePosFixed(thigh2r, knee2, false, walking ? 356 : hipY);
   const bob = walking ? Math.max(0, Math.min(356 + 180 - a1y, 356 + 180 - a2y)) : 0;
