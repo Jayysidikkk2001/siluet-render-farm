@@ -3,345 +3,338 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame}
 import {SUBS} from './subs';
 import {SCENES, EVENTS, STARTS} from './timing';
 import {AmberRays, Dust, Fog, KelirGlow} from './atmosphere';
-import {Raka, DriverLain} from './characters/Raka';
-import {Ratna} from './characters/Ratna';
-import {Pakde} from './characters/Pakde';
-import {CityStreetSet, CoffeeStallSet, ContactShadow, CounterFront, OjolBike, OldBanknote, OldHouseSet, OrderPhoneInsert, PassengerHelmet, PropLayer, TitleCard} from './sets';
+import {Bagas} from './characters/Bagas';
+import {MbokSarmi} from './characters/MbokSarmi';
+import {Ibu} from './characters/Ibu';
+import {Basket, ContactShadow, FogBank, GroundLantern, HouseSet, LedgerBook, MarketScale, MarketSet, TitleCard, VendorHand, VillageRoadSet} from './sets';
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 const ramp = (g: number, a: number, b: number, c: number, d: number) =>
   interpolate(g, [a, b, c, d], [0, 1, 1, 0], CL);
 
-/* Geometri panggung (dihitung dari rig Figure: sole = ground-12):
-   lantai jalan/rumah/warung y=1500; berdiri ground=1512 (telapak di lantai);
-   Ratna berdiri ground=1504 (telapak 8 px di atas lantai — MELAYANG);
-   Raka di motor ground=1417 (telapak di pijakan 1405); Ratna di jok
-   ground=1400 (telapak 17 px di atas pijakan — MENGGANTUNG).
-   Motor: roadY=1500, jok atas y=1285, grip setang (seatX+110, 1193). */
-const FLOOR = 1500;
-const RAKA_STAND = 1512;
-const RATNA_STAND = 1504;
-const RAKA_RIDE = 1417;
-const RATNA_RIDE = 1400;
-/* Posisi berkendara: Raka x -> seatX = x+152; Ratna jok belakang x = seatX-251. */
-const rideSeatX = (rakaX: number) => rakaX + 152;
-const rideRatnaX = (rakaX: number) => rideSeatX(rakaX) - 251;
+/* Overlay SVG untuk prop di tanah/lapak — <g> butuh <svg>. */
+const PropLayer: React.FC<{children: React.ReactNode}> = ({children}) => (
+  <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+    {children}
+  </svg>
+);
 
-/* Pengendara + motor sebagai satu unit (dipakai opening/s1/s2/s3/s4/s6). */
-const RiderUnit: React.FC<{
-  frame: number; g: number; rakaX: number; ratna?: boolean; ratnaX?: number;
-  helmet?: number; grip?: number; spin?: number; shift?: number; bob?: number;
-  headTurn?: number; smile?: number; headNod?: number; point?: number;
-  tremble?: number; freeze?: number; headDown?: number; phoneGlow?: number;
-  helmetHang?: number; ratnaSit?: number; ratnaOpacity?: number; ratnaNod?: number;
-}> = ({frame, g, rakaX, ratna = false, ratnaX, helmet = 1, grip = 1, spin = 0, shift = 0, bob = 0, headTurn = 0, smile = 0, headNod = 0, point = 0, tremble = 0, freeze = 0, headDown = 0, phoneGlow = 1, helmetHang = 1, ratnaSit, ratnaOpacity = 1, ratnaNod = 0}) => {
-  const seatX = rideSeatX(rakaX);
-  return (
-    <>
-      <OjolBike frame={frame} seatX={seatX} roadY={FLOOR} spin={spin} bob={bob} phoneGlow={phoneGlow} helmetHang={helmetHang} />
-      <ContactShadow x={seatX} y={FLOOR} rx={210} ry={16} opacity={0.4} />
-      <Raka frame={frame} g={g} x={rakaX} ground={RAKA_RIDE} pose="sit" helmet={helmet} grip={grip} headTurn={headTurn} smile={smile} headNod={headNod} tremble={tremble} freeze={freeze} headDown={headDown} />
-      {ratna && (
-        <div style={{opacity: ratnaOpacity}}>
-          <Ratna frame={frame} g={g} x={ratnaX ?? rideRatnaX(rakaX)} ground={RATNA_RIDE} pose="sit" sitAmt={ratnaSit ?? 1} point={point} headNod={ratnaNod} />
-        </div>
-      )}
-    </>
-  );
-};
-
-/* ---------------- OPENING: kartu judul + jalan kota tengah malam ---------------- */
+/* ---------------- OPENING: kartu judul + jalan desa kaki Lawu ---------------- */
 const Opening: React.FC = () => {
   const frame = useCurrentFrame();
   const show = interpolate(frame, [0, 24], [0, 1], CL);
-  const push = interpolate(frame, [0, SCENES.opening.dur], [1, 1.08], CL);
-  const bob = Math.sin(frame * 0.5) * 1.5;
+  const push = interpolate(frame, [0, SCENES.opening.dur], [1, 1.1], CL);
+  // Bagas berjalan pulang (920 -> 560) selama 100 frame pertama, lalu berdiri
+  const walkX = interpolate(frame, [10, 110], [920, 560], CL);
+  const walkAmt = interpolate(frame, [10, 22, 98, 110], [0, 1, 1, 0], CL);
+  const phase = (920 - walkX) / 53;
+  const headTurn = interpolate(frame, [130, 160, 190, 211], [0, 0.5, 0.5, 0], CL); // menatap pasar di ujung jalan
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 62%'}}>
-        <CityStreetSet frame={frame} time="malam" fog={0.45} shift={0} />
-        <KelirGlow frame={frame} strength={0.55} />
+        <VillageRoadSet frame={frame} fog={0.5} marketGlow={1} />
+        <KelirGlow frame={frame} strength={0.5} />
         <AmberRays frame={frame} x={50} y={8} opacity={0.2} />
-        <RiderUnit frame={frame} g={frame} rakaX={388} helmet={1} bob={bob} />
+        <ContactShadow x={walkX} opacity={0.5} />
+        <Bagas frame={frame} g={frame} x={walkX} flip walkAmt={walkAmt} walkPhase={phase} basket={1} headTurn={headTurn} />
         <Dust frame={frame} />
         <Fog frame={frame} opacity={0.4} />
       </div>
-      <TitleCard frame={frame} lines={['OJEK ONLINE', 'PENUMPANG YANG', 'SUDAH MENINGGAL']} small="SILUET MALAM STORIES" show={show} />
+      <TitleCard frame={frame} lines={['PASAR YANG BUKA', 'TENGAH MALAM']} small="SILUET MALAM STORIES" show={show} />
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S1: orderan masuk + Raka memasang helm ---------------- */
+/* ---------------- S1: jalan desa — Bagas berjalan, pasar makin dekat ---------------- */
 const Scene1: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s1.from + frame;
   const push = interpolate(frame, [0, SCENES.s1.dur], [1, 1.12], CL);
-  // insert layar HP selama baris 2 (g 147-332)
-  const insert = ramp(g, STARTS[1] + 5, STARTS[1] + 25, STARTS[2] - 25, STARTS[2] - 5);
-  // Raka memasang helm sendiri selama baris 3 (g 356-420)
-  const helmetOn = interpolate(g, [EVENTS.engine_start, EVENTS.engine_start + 64], [0, 1], CL);
-  const headToPhone = ramp(g, STARTS[2] + 5, STARTS[2] + 25, STARTS[2] + 80, STARTS[2] + 110);
-  const shrug = ramp(g, STARTS[2] + 90, STARTS[2] + 120, STARTS[2] + 150, STARTS[2] + 165);
-  const bob = g >= EVENTS.engine_start ? Math.sin(g * 0.6) * 2 : Math.sin(g * 0.5) * 1.5;
+  const fogUp = interpolate(frame, [0, SCENES.s1.dur], [0.5, 0.7], CL);
+  // Bagas berjalan pulang (920 -> 560) selama baris 2, lalu melambat + menatap pasar
+  const walkX = interpolate(g, [STARTS[1], STARTS[1] + 70], [920, 560], CL);
+  const walkAmt = interpolate(g, [STARTS[1], STARTS[1] + 12, STARTS[1] + 58, STARTS[1] + 70], [0, 1, 1, 0], CL);
+  const phase = (920 - walkX) / 53;
+  const arrived = g >= STARTS[1] + 70;
+  const headTurn = arrived ? interpolate(g, [STARTS[1] + 70, STARTS[1] + 100], [0, 0.6], CL) : 0;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 62%'}}>
-        <CityStreetSet frame={frame} time="malam" fog={0.45} shift={0} />
+        <VillageRoadSet frame={frame} fog={fogUp} marketGlow={1} />
         <KelirGlow frame={frame} strength={0.5} />
-        <RiderUnit frame={frame} g={g} rakaX={388} helmet={helmetOn} bob={bob} headTurn={headToPhone * 0.4} smile={shrug * 0.5} />
+        <AmberRays frame={frame} x={50} y={8} opacity={0.18} />
+        <ContactShadow x={walkX} opacity={0.5} />
+        <Bagas frame={frame} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={phase} basket={1} headTurn={headTurn} />
         <Dust frame={frame} />
-        <Fog frame={frame} opacity={0.4} />
+        <Fog frame={frame} opacity={fogUp} />
       </div>
-      <OrderPhoneInsert title="ORDERAN BARU" lines={['Penjemputan: Jalan Kenanga.', 'Tujuan: Jalan Kenanga 27.']} show={insert} />
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S2: gerbang rumah tua, penjemputan ---------------- */
+/* ---------------- S2: tepi pasar — Mbok Sarmi melarang (baris 3-7) ---------------- */
 const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s2.from + frame;
-  const push = interpolate(frame, [0, SCENES.s2.dur], [1, 1.1], CL);
-  // Ratna naik ke jok belakang selama baris 6 (g 864-964)
-  const board = interpolate(g, [STARTS[5], STARTS[5] + 100], [0, 1], CL);
-  const ratnaX = interpolate(board, [0, 1], [740, rideRatnaX(430)]);
-  const ratnaGround = interpolate(board, [0, 1], [RATNA_STAND, RATNA_RIDE]);
-  const ratnaSit = board;
-  const riding = g >= STARTS[6];
-  const shift = riding ? (g - STARTS[6]) * 4 : 0;
-  const spin = riding ? (g - STARTS[6]) * 0.08 : 0;
-  const offerHelmet = ramp(g, STARTS[4] + 10, STARTS[4] + 30, STARTS[4] + 110, STARTS[4] + 140); // Raka menyodorkan helm (baris 5)
-  const lookBack = ramp(g, STARTS[5] + 20, STARTS[5] + 40, STARTS[5] + 90, STARTS[5] + 120); // Raka menoleh, kening berkerut (baris 6)
-  const shrug = ramp(g, STARTS[5] + 90, STARTS[5] + 120, STARTS[6] - 10, STARTS[6] + 20);
-  const headToRatna = interpolate(g, [STARTS[3], STARTS[3] + 40], [0, 0.35], CL);
+  const push = interpolate(frame, [0, SCENES.s2.dur], [1, 1.08], CL);
+  // Bagas masuk dari kanan, BERJALAN ke lapak Mbok (920 -> 740) selama baris 3
+  const walkX = interpolate(g, [STARTS[2], STARTS[2] + 45], [920, 740], CL);
+  const walkAmt = interpolate(g, [STARTS[2], STARTS[2] + 10, STARTS[2] + 35, STARTS[2] + 45], [0, 1, 1, 0], CL);
+  const phase = (920 - walkX) / 53;
+  const dedenIn = interpolate(g, [STARTS[2], STARTS[2] + 15], [0, 1], CL);
+  const arrived = g >= STARTS[2] + 45;
+  const zoom = interpolate(g, [STARTS[3], STARTS[3] + 60, STARTS[6] + 100], [1, 1.18, 1.18], CL);
+  const point = ramp(g, STARTS[3] + 10, STARTS[3] + 30, STARTS[3] + 130, STARTS[3] + 160); // Mbok menunjuk pasar (baris 4)
+  const nodSmall = ramp(g, STARTS[3] + 40, STARTS[3] + 60, STARTS[3] + 100, STARTS[3] + 130); // Bagas mengangguk kecil
+  const smileDismiss = ramp(g, STARTS[4] + 10, STARTS[4] + 30, STARTS[4] + 80, STARTS[4] + 110); // Bagas senyum meremehkan (baris 5)
+  const liftBasket = ramp(g, STARTS[4] + 15, STARTS[4] + 35, STARTS[4] + 80, STARTS[4] + 110); // Bagas mengangkat keranjang (baris 5)
+  const shakeHead = ramp(g, STARTS[4] + 30, STARTS[4] + 50, STARTS[4] + 90, STARTS[4] + 120); // Mbok menggeleng (baris 5)
+  const countThree = interpolate(g, [STARTS[5] + 10, STARTS[5] + 90, STARTS[5] + 220, STARTS[5] + 260], [0, 1, 1, 0], CL); // Mbok menghitung tiga (baris 6)
+  const headDownListen = ramp(g, STARTS[5] + 20, STARTS[5] + 50, STARTS[5] + 200, STARTS[5] + 250); // Bagas menunduk (baris 6)
+  const touchBasket = ramp(g, STARTS[6] + 10, STARTS[6] + 30, STARTS[6] + 110, STARTS[6] + 140); // Bagas menyentuh keranjang (baris 7)
+  const nodOk = ramp(g, STARTS[6] + 60, STARTS[6] + 90, STARTS[6] + 130, STARTS[6] + 160); // Mbok mengangguk (baris 7)
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        <OldHouseSet frame={frame} variant="gate" doorClose={1} />
-        <KelirGlow frame={frame} strength={0.45} />
-        {/* motor berhenti di depan gerbang */}
-        <OjolBike frame={frame} seatX={rideSeatX(430)} roadY={FLOOR} spin={spin} bob={riding ? Math.sin(g * 0.6) * 2 : Math.sin(g * 0.5) * 1.2} helmetHang={1} />
-        <ContactShadow x={rideSeatX(430)} y={FLOOR} rx={210} ry={16} opacity={0.4} />
-        <Raka frame={frame} g={g} x={430} ground={RAKA_RIDE} pose="sit" helmet={1} grip={1} offer={offerHelmet} headTurn={Math.max(headToRatna, lookBack * 0.5)} smile={shrug * 0.4} />
-        {/* helm penumpang di tangan Raka saat disodorkan (tangan offer di (680,1242)) */}
-        {offerHelmet > 0.05 && (
-          <PropLayer>
-            <g opacity={offerHelmet}>
-              <PassengerHelmet x={680} y={1147} scale={0.65} />
-            </g>
-          </PropLayer>
-        )}
-        {/* Ratna: berdiri melayang di gerbang -> naik ke jok belakang */}
-        <div style={{opacity: board < 1 ? 1 : 1}}>
-          <ContactShadow x={ratnaX + 140} y={FLOOR} rx={80} ry={12} opacity={0.45 * (1 - board * 0.7)} />
-          <Ratna frame={frame} g={g} x={ratnaX} ground={ratnaGround} pose={board > 0.05 ? 'sit' : 'stand'} sitAmt={ratnaSit} headDown={offerHelmet * 0.15} headTurn={0.1} />
+        <MarketSet frame={frame} fog={0.5} mbokStall />
+        <KelirGlow frame={frame} strength={0.5} />
+        <AmberRays frame={frame} x={50} y={8} opacity={0.18} />
+        <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: '500px 1000px'}}>
+          <ContactShadow x={240} opacity={0.5} />
+          <ContactShadow x={walkX} opacity={0.5 * dedenIn} />
+          {/* Mbok Sarmi di depan lapak paling ujung: tongkat + lentera */}
+          <MbokSarmi frame={frame} g={g} x={240} leanFwd={0.12} staff={1} lantern={1} point={point} headShake={shakeHead} countThree={countThree} headNod={nodOk} smile={nodOk * 0.4} />
+          {/* Bagas: masuk berjalan, lalu berdiri di depan Mbok */}
+          <div style={{opacity: dedenIn}}>
+            <Bagas frame={frame} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={phase} basket={1} headTurn={arrived ? nodSmall * 0.3 : 0} headDown={headDownListen * 0.35} smile={smileDismiss} holdUp={liftBasket * 0.35} reachDown={touchBasket * 0.5} />
+          </div>
+          <Fog frame={frame} opacity={0.45} />
         </div>
-        <Fog frame={frame} opacity={0.45} />
       </div>
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S3: perjalanan malam, tracking dari samping ---------------- */
+/* ---------------- S3: di dalam pasar — transaksi nama (baris 8-13) ---------------- */
 const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s3.from + frame;
   const push = interpolate(frame, [0, SCENES.s3.dur], [1, 1.1], CL);
-  // kecepatan melambat saat baris 13 (EVENTS.engine_slow 1981)
-  const shift = g < EVENTS.engine_slow
-    ? (g - SCENES.s3.from) * 6
-    : (EVENTS.engine_slow - SCENES.s3.from) * 6 + (g - EVENTS.engine_slow) * 2;
-  const spin = shift / 62;
-  const bob = Math.sin(g * 0.55) * 2.5;
-  const lookBack = ramp(g, STARTS[8] + 10, STARTS[8] + 30, STARTS[8] + 90, STARTS[8] + 120); // Raka menoleh (baris 9)
-  const smileSmall = ramp(g, STARTS[8] + 20, STARTS[8] + 40, STARTS[9] - 10, STARTS[9] + 20); // senyum kecil lalu hilang (baris 10)
-  const nodRaka = ramp(g, STARTS[9] + 10, STARTS[9] + 30, STARTS[9] + 50, STARTS[9] + 70);
-  const flicker = ramp(g, EVENTS.lamp_flicker, EVENTS.lamp_flicker + 12, EVENTS.lamp_flicker + 40, EVENTS.lamp_flicker + 55); // lampu berkedip (baris 11)
-  const lookLamp = ramp(g, STARTS[10] + 20, STARTS[10] + 40, STARTS[10] + 80, STARTS[10] + 110);
-  const lookMirror = ramp(g, STARTS[11] + 10, STARTS[11] + 30, STARTS[11] + 90, STARTS[11] + 120); // melirik spion (baris 12)
-  const nodRatna = ramp(g, STARTS[11] + 40, STARTS[11] + 60, STARTS[11] + 90, STARTS[11] + 110); // Ratna mengangguk pelan sekali
-  const pointFwd = ramp(g, STARTS[12] + 10, STARTS[12] + 30, STARTS[12] + 80, STARTS[12] + 110); // Ratna menunjuk ke depan (baris 13)
+  // Bagas masuk ke dalam pasar (900 -> 380) selama baris 8, berhenti di lapak buah
+  const walkX = interpolate(g, [STARTS[7], STARTS[7] + 100], [900, 380], CL);
+  const walkAmt = interpolate(g, [STARTS[7], STARTS[7] + 12, STARTS[7] + 88, STARTS[7] + 100], [0, 1, 1, 0], CL);
+  const phase = (900 - walkX) / 53;
+  const arrived = g >= STARTS[7] + 100;
+  const lookAround = ramp(g, STARTS[7] + 80, STARTS[7] + 100, STARTS[8] + 60, STARTS[8] + 100); // menoleh kiri-kanan (baris 8-9)
+  const offerFruit = ramp(g, STARTS[9] + 5, STARTS[9] + 25, STARTS[9] + 90, STARTS[9] + 120); // penjual mengulurkan buah (baris 10)
+  const pocketSearch = ramp(g, STARTS[10] + 10, STARTS[10] + 30, STARTS[10] + 80, STARTS[10] + 110); // Bagas merogoh saku (baris 11)
+  const placeBook = interpolate(g, [STARTS[11] + 10, STARTS[11] + 40], [0, 1], CL); // penjual meletakkan buku (baris 12)
+  const hesitate = ramp(g, STARTS[11] + 40, STARTS[11] + 60, STARTS[11] + 140, STARTS[11] + 170); // Bagas ragu, tangan berhenti di atas buku
+  // INSERT 1 — tangan menulis "BAGAS" (baris 13, pensil 2310): 2280-2370
+  const insertWrite = interpolate(g, [STARTS[12], STARTS[12] + 15, EVENTS.scale_needle - 15, EVENTS.scale_needle], [0, 1, 1, 0], CL);
+  const handWriteX = interpolate(g, [EVENTS.pencil_write, EVENTS.scale_needle - 20], [470, 620], CL);
+  const nameShow = interpolate(g, [EVENTS.pencil_write, EVENTS.scale_needle - 20], [0, 1], CL);
+  // INSERT 2 — timbangan bergerak sendiri (baris 13, jarum 2370): 2370-2462
+  const insertScale = interpolate(g, [EVENTS.scale_needle, EVENTS.scale_needle + 15, STARTS[12] + 182 - 15, STARTS[12] + 182], [0, 1, 1, 0], CL);
+  const needleSwing = interpolate(g, [EVENTS.scale_needle, EVENTS.scale_needle + 50], [-35, 0], CL);
+  // jarum timbangan kecil di lapak (ikut insert 2)
+  const needleSmall = interpolate(g, [EVENTS.scale_needle, EVENTS.scale_needle + 50], [-35, 0], CL);
+  const bookOnStall = placeBook; // buku muncul di lapak sejak baris 12
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        <CityStreetSet frame={frame} time="malam" fog={0.5} shift={shift} flicker={flicker} />
-        <KelirGlow frame={frame} strength={0.45} />
-        <RiderUnit frame={frame} g={g} rakaX={388} ratna headTurn={Math.max(lookBack * 0.5, lookLamp * 0.3, lookMirror * 0.4)} smile={smileSmall * 0.4} headNod={nodRaka * 0.5} spin={spin} bob={bob} point={pointFwd * 0.75} ratnaNod={nodRatna} />
-        <Dust frame={frame} />
-        <Fog frame={frame} opacity={0.45} />
+        <MarketSet frame={frame} fog={0.7} />
+        <KelirGlow frame={frame} strength={0.4} />
+        <ContactShadow x={arrived ? 380 : walkX} opacity={0.55} />
+        <PropLayer>
+          {/* timbangan tua + buku catatan di atas lapak buah */}
+          <MarketScale x={430} y={1260} scale={0.5} needle={needleSmall} />
+          <g opacity={bookOnStall}>
+            <LedgerBook x={660} y={1262} scale={0.42} open={1} showName={0} />
+          </g>
+        </PropLayer>
+        {/* Bagas menghadap kanan ke lapak buah (flip=false saat tiba); saat berjalan flip=true (bergerak ke kiri) */}
+        <Bagas frame={frame} g={g} x={arrived ? 380 : walkX} flip={!arrived} walkAmt={walkAmt} walkPhase={phase} basket={1} basketFull={g >= STARTS[12] ? 1 : 0} headTurn={lookAround * 0.4} reachDown={pocketSearch * 0.6 + hesitate * 0.5} headDown={hesitate * 0.3 + pocketSearch * 0.2} writeName={0} />
+        {/* tangan penjual gaib DI ATAS Bagas (layer depan) supaya mengulurkan buah tetap terlihat */}
+        <PropLayer>
+          <g transform="translate(1400 0) scale(-1 1)">
+            <VendorHand x={700} y={1280} gesture="offer" opacity={offerFruit} />
+            <VendorHand x={700} y={1280} gesture="place" opacity={placeBook * (1 - offerFruit)} />
+          </g>
+        </PropLayer>
+        <FogBank frame={frame} x={540} y={1150} w={760} h={340} opacity={0.55} />
+        <Fog frame={frame} opacity={0.55} />
+      </div>
+      {/* INSERT close-up 1: tangan menulis "BAGAS" di buku */}
+      <div style={{position: 'absolute', inset: 0, opacity: insertWrite, pointerEvents: 'none', background: 'radial-gradient(ellipse 90% 70% at 50% 50%, rgba(10,8,4,0.88) 0%, rgba(4,5,10,0.96) 100%)'}}>
+        <PropLayer>
+          <LedgerBook x={540} y={950} scale={1.7} open={1} showName={nameShow} />
+          {/* tangan menulis: telapak + jari memegang pensil, TANPA lengan
+              (close-up — lengan utuh malah terbaca papan melintang);
+              ujung pensil DI garis tulisan "BAGAS" */}
+          <g transform={`translate(${handWriteX} 1035)`}>
+            <circle cx="0" cy="0" r="20" fill="#04060a" />
+            <path d="M-14 8 Q-22 26 -8 30 Q2 32 8 18" stroke="#04060a" strokeWidth="14" strokeLinecap="round" fill="none" />
+            <g transform="translate(-6 -6) rotate(38)">
+              <rect x="-4" y="-36" width="8" height="32" fill="#d8a94e" />
+              <path d="M-4 -36 L0 -46 L4 -36 Z" fill="#e8ddc0" />
+              <rect x="-4" y="-8" width="8" height="6" fill="#04060a" />
+            </g>
+          </g>
+        </PropLayer>
+      </div>
+      {/* INSERT close-up 2: timbangan bergerak sendiri, jarum berhenti di tengah */}
+      <div style={{position: 'absolute', inset: 0, opacity: insertScale, pointerEvents: 'none', background: 'radial-gradient(ellipse 90% 70% at 50% 50%, rgba(10,8,4,0.88) 0%, rgba(4,5,10,0.96) 100%)'}}>
+        <PropLayer>
+          <MarketScale x={540} y={1050} scale={2.0} needle={needleSwing} />
+        </PropLayer>
       </div>
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S4: rumah Kenanga 27, sampai tujuan ---------------- */
+/* ---------------- S4: nama dipanggil — jalan pulang hilang (baris 14-17) ---------------- */
 const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s4.from + frame;
   const push = interpolate(frame, [0, SCENES.s4.dur], [1, 1.1], CL);
-  // Ratna turun tanpa suara selama baris 14 (g 2081-2180)
-  const alight = interpolate(g, [STARTS[13], STARTS[13] + 100], [0, 1], CL);
-  const ratnaX = interpolate(alight, [0, 1], [rideRatnaX(388), 740]);
-  const ratnaGround = interpolate(alight, [0, 1], [RATNA_RIDE, RATNA_STAND]);
-  const ratnaSit = 1 - alight;
-  // Ratna menyerahkan uang (baris 15) — tangan offer + lembaran di tangan
-  const payOffer = ramp(g, STARTS[14] + 10, STARTS[14] + 30, STARTS[14] + 70, STARTS[14] + 100);
-  const moneyClose = ramp(g, STARTS[15] + 10, STARTS[15] + 30, STARTS[15] + 110, STARTS[15] + 140); // insert uang BESAR (baris 16)
-  // Ratna berbalik ke gerbang + pintu menutup sendiri (EVENTS.door_close 2603)
-  const toDoor = interpolate(g, [STARTS[16], STARTS[16] + 60], [0, 1], CL);
-  const ratnaDoorX = interpolate(toDoor, [0, 1], [740, 560]);
-  const doorClose = interpolate(g, [EVENTS.door_close, EVENTS.door_close + 18], [0, 1], CL);
-  const ratnaGone = interpolate(g, [STARTS[17] + 20, STARTS[17] + 50], [1, 0], CL); // Ratna masuk, hilang dari frame
-  const rakaShock = ramp(g, STARTS[13] + 20, STARTS[13] + 40, STARTS[13] + 120, STARTS[13] + 160); // mata membesar menatap kaki
-  const holdBack = ramp(g, STARTS[16] + 10, STARTS[16] + 30, STARTS[16] + 70, STARTS[16] + 100); // angkat tangan lalu turun (baris 17)
-  const headDownStare = interpolate(g, [STARTS[17], STARTS[17] + 40], [0, 0.25], CL);
+  const closeIn = interpolate(g, [STARTS[15], STARTS[15] + 120], [0, 1], CL); // lapak merapat (baris 16)
+  const fogVibrate = ramp(g, STARTS[13] + 5, STARTS[13] + 25, STARTS[13] + 120, STARTS[13] + 160); // kabut bergetar (baris 14)
+  const fogVibrate2 = ramp(g, STARTS[16] + 10, STARTS[16] + 30, STARTS[16] + 100, STARTS[16] + 140); // kabut bergetar (baris 17)
+  const freezeTotal = interpolate(g, [STARTS[13] + 5, STARTS[13] + 20], [0, 1], CL); // membeku (baris 14)
+  const tremble = interpolate(g, [STARTS[14], STARTS[14] + 30, STARTS[15], STARTS[15] + 40], [0, 0.7, 0.7, 0.3], CL); // gemetar (baris 15-16)
+  const lookAround = ramp(g, STARTS[15] + 10, STARTS[15] + 30, STARTS[15] + 110, STARTS[15] + 150); // menoleh kiri-kanan cari jalan (baris 16)
+  const stepBack = interpolate(g, [STARTS[16] + 10, STARTS[16] + 40], [0, 1], CL); // mundur selangkah (baris 17)
+  const closeBook = interpolate(g, [EVENTS.book_close, EVENTS.book_close + 30], [0, 1], CL); // penjual menutup buku (baris 17)
+  const bagasX = 380 + stepBack * 40;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        <OldHouseSet frame={frame} variant="house" doorClose={doorClose} />
-        <KelirGlow frame={frame} strength={0.4} />
-        <OjolBike frame={frame} seatX={rideSeatX(388)} roadY={FLOOR} spin={0} bob={Math.sin(g * 0.5) * 1.2} helmetHang={1} />
-        <ContactShadow x={rideSeatX(388)} y={FLOOR} rx={210} ry={16} opacity={0.4} />
-        <Raka frame={frame} g={g} x={388} ground={RAKA_RIDE} pose="sit" helmet={1} grip={1} headTurn={rakaShock * 0.4} tremble={rakaShock * 0.4} headDown={headDownStare} />
-        {/* Ratna: turun melayang -> bayar -> berbalik ke gerbang -> masuk */}
-        <div style={{opacity: ratnaGone}}>
-          <ContactShadow x={(toDoor > 0 ? ratnaDoorX : ratnaX) + 140} y={FLOOR} rx={80} ry={12} opacity={0.45 * (1 - (1 - alight) * 0.7)} />
-          <Ratna frame={frame} g={g} x={toDoor > 0 ? ratnaDoorX : ratnaX} ground={ratnaGround} pose={alight < 1 ? 'sit' : 'stand'} sitAmt={ratnaSit} offer={payOffer} flip={toDoor > 0.3} headDown={payOffer * 0.2} />
-        </div>
-        {/* lembaran uang di tangan Ratna saat membayar */}
-        {payOffer > 0.05 && moneyClose < 0.5 && (
-          <PropLayer>
-            <g opacity={payOffer}>
-              <OldBanknote x={973} y={1252} scale={0.35} rotate={-8} />
-            </g>
-          </PropLayer>
-        )}
-        {/* insert close-up uang pas BESAR di tengah frame (baris 16) */}
-        {moneyClose > 0.05 && (
-          <PropLayer>
-            <g opacity={moneyClose}>
-              <OldBanknote x={540} y={1050} scale={1.15} rotate={-6} />
-            </g>
-          </PropLayer>
-        )}
-        <Fog frame={frame} opacity={0.5} />
+        <MarketSet frame={frame} fog={0.85} closeIn={closeIn} />
+        <KelirGlow frame={frame} strength={0.35} />
+        <ContactShadow x={bagasX} opacity={0.55} />
+        <PropLayer>
+          <MarketScale x={430} y={1260} scale={0.5} needle={0} />
+          <LedgerBook x={660} y={1262} scale={0.42} open={1 - closeBook} showName={0} />
+        </PropLayer>
+        {/* Bagas menghadap kanan ke lapak/kabut; tangan penjual menutup buku (layer depan) */}
+        <Bagas frame={frame} g={g} x={bagasX} walkAmt={0} walkPhase={0} basket={1} basketFull={1} freeze={freezeTotal} tremble={tremble} headTurn={lookAround * 0.5} />
+        <PropLayer>
+          <g transform="translate(1400 0) scale(-1 1)">
+            <VendorHand x={700} y={1280} gesture="close" opacity={interpolate(g, [STARTS[16], STARTS[16] + 20], [0, 1], CL)} />
+          </g>
+        </PropLayer>
+        <FogBank frame={frame} x={540} y={1050} w={820} h={360} opacity={0.7} vibrate={Math.max(fogVibrate, fogVibrate2)} />
+        <Fog frame={frame} opacity={0.65} />
       </div>
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S5: warung kopi, pengungkapan ---------------- */
+/* ---------------- S5: klimaks ritual (baris 18-22) ---------------- */
 const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s5.from + frame;
-  const push = interpolate(frame, [0, SCENES.s5.dur], [1, 1.08], CL);
-  // Pakde mengelap gelas (wipe berosilasi) sampai membeku di baris 21
-  const freezePakde = interpolate(g, [STARTS[20], STARTS[20] + 30], [0, 1], CL);
-  const wipe = (0.25 + 0.25 * Math.sin(g * 0.25)) * (1 - freezePakde);
-  // Raka menyodorkan uang (baris 19) — Pakde memegang di bawah lampu (baris 20)
-  const showMoney = ramp(g, STARTS[18] + 10, STARTS[18] + 30, STARTS[19] + 100, STARTS[19] + 130);
-  const pakdeHold = ramp(g, STARTS[19] + 10, STARTS[19] + 30, STARTS[19] + 110, STARTS[19] + 140);
-  const rakaPoint = ramp(g, STARTS[20] + 10, STARTS[20] + 30, STARTS[20] + 110, STARTS[20] + 140); // menunjuk arah jalan (baris 21)
-  const rakaFreeze = interpolate(g, [STARTS[21], STARTS[21] + 30], [0, 1], CL);
-  const headShake = ramp(g, STARTS[22] + 10, STARTS[22] + 30, STARTS[22] + 100, STARTS[22] + 130); // Pakde menggeleng (baris 23)
-  const hpInsert = ramp(g, STARTS[22] + 10, STARTS[22] + 30, STARTS[22] + 110, STARTS[22] + 140); // layar HP "Dibuat 7 hari lalu"
-  const nodRaka = ramp(g, STARTS[19] + 20, STARTS[19] + 40, STARTS[19] + 80, STARTS[19] + 110);
+  const push = interpolate(frame, [0, SCENES.s5.dur], [1, 1.1], CL);
+  // Lentera lapak meredup satu-satu (baris 18)
+  const lampDim = interpolate(g, [STARTS[17], STARTS[17] + 150], [0, 0.7], CL);
+  const lookBasket = ramp(g, STARTS[18] + 10, STARTS[18] + 30, STARTS[18] + 90, STARTS[18] + 120); // menatap keranjang (baris 19)
+  // Keranjang dibalikkan (baris 20, EVENTS.basket_flip): flip 0->1 dalam 25 frame
+  const flip = interpolate(g, [EVENTS.basket_flip, EVENTS.basket_flip + 25], [0, 1], CL);
+  const reachFlip = ramp(g, STARTS[19] + 5, STARTS[19] + 25, STARTS[19] + 60, STARTS[19] + 90);
+  const carriedGone = interpolate(g, [EVENTS.basket_flip, EVENTS.basket_flip + 10], [1, 0], CL); // keranjang tangan hilang saat dibalik ke tanah
+  // Jarum timbangan: sempat miring saat buah dikeluarkan, kembali ke tengah (baris 20)
+  const needle = interpolate(g, [STARTS[19] + 20, EVENTS.scale_settle - 30, EVENTS.scale_settle, EVENTS.scale_settle + 30], [0, 25, 25, 0], CL);
+  const offerScale = ramp(g, EVENTS.basket_flip + 30, EVENTS.basket_flip + 50, EVENTS.scale_settle + 20, EVENTS.scale_settle + 60); // menaruh buah di timbangan
+  // INSERT — merobek halaman (baris 21, paper_tear 3655)
+  const insertTear = interpolate(g, [STARTS[20], STARTS[20] + 15, STARTS[20] + 170, STARTS[20] + 185], [0, 1, 1, 0], CL);
+  const tornAmt = interpolate(g, [EVENTS.paper_tear, EVENTS.paper_tear + 30], [0, 1], CL);
+  const tearFall = interpolate(g, [EVENTS.paper_tear + 30, EVENTS.paper_tear + 90], [0, 120], CL);
+  // Berlari pulang (baris 22, steps_run 3864): 380 -> 60 dalam 70 frame
+  const runX = interpolate(g, [EVENTS.steps_run, EVENTS.steps_run + 70], [380, 60], CL);
+  const runAmt = interpolate(g, [EVENTS.steps_run, EVENTS.steps_run + 12, EVENTS.steps_run + 58, EVENTS.steps_run + 70], [0, 1, 1, 0], CL);
+  const runPhase = (380 - runX) / 53;
+  const running = g >= EVENTS.steps_run;
+  const fogCalm = interpolate(g, [EVENTS.hush, EVENTS.hush + 60], [0.85, 0.5], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        <CoffeeStallSet frame={frame} />
-        <KelirGlow frame={frame} strength={0.5} />
-        {/* Raka duduk di bangku warung (duduk beneran) */}
-        <ContactShadow x={380} y={FLOOR} rx={110} ry={14} opacity={0.5} />
-        <Raka frame={frame} g={g} x={230} ground={RAKA_STAND} pose="sit" offer={showMoney} point={rakaPoint} headNod={nodRaka * 0.5} tremble={rakaFreeze * 0.5} freeze={rakaFreeze * 0.6} />
-        {/* Pakde di balik meja, mengelap gelas */}
-        <ContactShadow x={805} y={FLOOR} rx={100} ry={14} opacity={0.5} />
-        <Pakde frame={frame} g={g} x={660} ground={RAKA_STAND} flip leanFwd={0.1} reachDown={wipe} offer={pakdeHold} freeze={freezePakde} headDown={freezePakde * 0.25} headShake={headShake} />
-        <CounterFront />
-        {/* motor Raka terparkir di depan warung (kiri, kecil, foreground) */}
-        <OjolBike frame={frame} seatX={110} roadY={FLOOR} scale={0.5} spin={0} bob={0} helmetHang={1} phoneGlow={0.4} headlight={0} />
-        {/* lembaran uang: di tangan Raka (baris 19) lalu di tangan Pakde di bawah lampu (baris 20) */}
-        {showMoney > 0.05 && pakdeHold < 0.5 && (
-          <PropLayer>
-            <g opacity={showMoney}>
-              <OldBanknote x={505} y={1255} scale={0.3} rotate={-8} />
-            </g>
-          </PropLayer>
-        )}
-        {pakdeHold > 0.05 && (
-          <PropLayer>
-            <g opacity={pakdeHold}>
-              <OldBanknote x={700} y={1260} scale={0.35} rotate={6} />
-            </g>
-          </PropLayer>
-        )}
-        <Dust frame={frame} />
+        <MarketSet frame={frame} fog={fogCalm} dim={lampDim} />
+        <KelirGlow frame={frame} strength={0.4} />
+        {/* lentera Mbok Sarmi dari tepi pasar — satu-satunya titik hangat di kejauhan */}
+        <GroundLantern frame={frame} x={180} scale={0.5} dim={0} />
+        <ContactShadow x={running ? runX : 380} opacity={0.55} />
+        <PropLayer>
+          <MarketScale x={430} y={1260} scale={0.5} needle={needle} />
+          <LedgerBook x={660} y={1262} scale={0.42} open={1} showName={1} torn={tornAmt} />
+          {/* keranjang tertinggal di pasar, terbalik dan kosong */}
+          <Basket x={520} y={1460} flip={flip} full={0} />
+        </PropLayer>
+        <Bagas frame={frame} g={g} x={running ? runX : 380} flip={running} walkAmt={runAmt} walkPhase={runPhase} runLean={running ? 1 : 0} basket={carriedGone} basketFull={running ? 0 : 1} headDown={lookBasket * 0.4} flipBasket={reachFlip} offer={offerScale * 0.7} tremble={interpolate(g, [STARTS[17], STARTS[17] + 20, STARTS[18], STARTS[18] + 20], [0.4, 0.4, 0.4, 0], CL)} />
+        <FogBank frame={frame} x={540} y={1100} w={860} h={380} opacity={fogCalm * 0.7} />
+        <Fog frame={frame} opacity={fogCalm} />
       </div>
-      <OrderPhoneInsert title="ORDERAN — KENANGA 27" lines={['Status: masih berjalan.']} sub="Dibuat 7 hari lalu" show={hpInsert} />
+      {/* INSERT close-up: tangan merobek halaman buku */}
+      <div style={{position: 'absolute', inset: 0, opacity: insertTear, pointerEvents: 'none', background: 'radial-gradient(ellipse 90% 70% at 50% 50%, rgba(10,8,4,0.88) 0%, rgba(4,5,10,0.96) 100%)'}}>
+        <PropLayer>
+          <LedgerBook x={540} y={950} scale={1.7} open={1} showName={1} torn={tornAmt} />
+          <g transform={`translate(0 ${tearFall})`} opacity={tornAmt}>
+            <path d="M470 900 L600 900 L590 990 L480 990 Z" fill="#e8ddc0" stroke="rgba(120,90,40,0.6)" strokeWidth="2" transform="rotate(8 535 945)" />
+          </g>
+        </PropLayer>
+      </div>
     </AbsoluteFill>
   );
 };
 
-/* ---------------- S6: klimaks ritual + twist pagi buta ---------------- */
+/* ---------------- S6: rumah menjelang subuh + twist (baris 23-27) ---------------- */
 const Scene6: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s6.from + frame;
   const push = interpolate(frame, [0, SCENES.s6.dur], [1, 1.08], CL);
-  // Raka berjalan ke gerbang (baris 24, EVENTS.steps_ritual 3910): 900 -> 390
-  const walkX = interpolate(g, [EVENTS.steps_ritual, EVENTS.steps_ritual + 70], [900, 390], CL);
-  const walkAmt = interpolate(g, [EVENTS.steps_ritual, EVENTS.steps_ritual + 12, EVENTS.steps_ritual + 58, EVENTS.steps_ritual + 70], [0, 1, 1, 0], CL);
-  const phase = (900 - walkX) / 53;
-  const arrived = g >= EVENTS.steps_ritual + 70;
-  // berjongkok di depan pintu + meletakkan helm & uang (EVENTS.helmet_put 4000)
-  const crouch = interpolate(g, [EVENTS.helmet_put - 20, EVENTS.helmet_put + 20], [0, 1], CL);
-  const placed = interpolate(g, [EVENTS.helmet_put, EVENTS.helmet_put + 20], [0, 1], CL);
-  // menekan "Selesaikan orderan" (baris 25) + mundur selangkah
-  const tapPhone = ramp(g, STARTS[24] + 10, STARTS[24] + 30, STARTS[24] + 90, STARTS[24] + 120);
-  const stepBack = interpolate(g, [STARTS[24] + 60, STARTS[24] + 100], [0, 1], CL);
-  const rakaX = arrived ? 390 + stepBack * 40 : walkX;
-  // potong ke pagi buta: shot pembuka diulang (baris 26, STARTS[25] 4308)
-  const morning = interpolate(g, [STARTS[25], STARTS[25] + 30], [0, 1], CL);
-  const nightOut = 1 - morning;
-  const notifFlash = ramp(g, EVENTS.notif_order2, EVENTS.notif_order2 + 8, EVENTS.notif_order2 + 30, EVENTS.notif_order2 + 50);
-  const lampFlick = ramp(g, EVENTS.notif_order2 + 60, EVENTS.notif_order2 + 75, EVENTS.notif_order2 + 100, EVENTS.notif_order2 + 120);
+  // Bagas sampai rumah pagi dari kanan (1080 -> 800) lalu berhenti di depan pintu
+  const walkX = interpolate(g, [STARTS[22], STARTS[22] + 70], [1080, 800], CL);
+  const walkAmt = interpolate(g, [STARTS[22], STARTS[22] + 12, STARTS[22] + 58, STARTS[22] + 70], [0, 1, 1, 0], CL);
+  const phase = (1080 - walkX) / 53;
+  const stopped = g >= STARTS[22] + 70;
+  const zoom = interpolate(g, [STARTS[22], STARTS[22] + 60, STARTS[23] + 40], [1, 1.08, 1.08], CL);
+  const freezeDoor = interpolate(g, [STARTS[23] + 5, STARTS[23] + 20], [0, 1], CL); // Bagas membeku di depan pintu (baris 24)
+  const lookPage = ramp(g, STARTS[24] + 10, STARTS[24] + 30, STARTS[24] + 100, STARTS[24] + 140); // menatap robekan halaman kosong (baris 25)
+  // SHOT AWAL DIULANG (baris 26): jalan desa + pasar + pejalan baru
+  const repeatIn = interpolate(g, [STARTS[25], STARTS[25] + 30], [0, 1], CL);
+  const morningOut = interpolate(g, [STARTS[25], STARTS[25] + 30], [1, 0], CL);
+  const walkerX = interpolate(g, [EVENTS.steps_new_walker, EVENTS.steps_new_walker + 40], [860, 720], CL);
+  const walkerAmt = interpolate(g, [EVENTS.steps_new_walker, EVENTS.steps_new_walker + 8, EVENTS.steps_new_walker + 32, EVENTS.steps_new_walker + 40], [0, 1, 1, 0], CL);
+  const walkerPhase = (860 - walkerX) / 53;
+  const fogVibrate = ramp(g, STARTS[26] + 5, STARTS[26] + 25, STARTS[26] + 100, STARTS[26] + 140); // kabut bergetar (baris 27)
+  const cardIn = interpolate(g, [EVENTS.endcard, EVENTS.endcard + 60], [0, 1], CL); // kartu penutup mulai muncul
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      {/* malam: Raka di depan gerbang rumah Kenanga 27 */}
-      <div style={{position: 'absolute', inset: 0, opacity: nightOut, transform: `scale(${push})`, transformOrigin: '50% 60%'}}>
-        <OldHouseSet frame={frame} variant="house" doorClose={1} />
-        <KelirGlow frame={frame} strength={0.4} />
-        <ContactShadow x={rakaX + 150} y={FLOOR} rx={90} ry={14} opacity={0.5} />
-        <Raka frame={frame} g={g} x={rakaX} ground={RAKA_STAND} flip={!arrived} walkAmt={walkAmt} walkPhase={phase} pose={arrived ? 'crouch' : 'stand'} crouchAmt={crouch} headDown={crouch * 0.3 + 0.1} reachDown={crouch * 0.7} />
-        {/* helm dibawa di tangan belakang saat berjalan */}
-        {!arrived && walkAmt > 0.05 && (
-          <PropLayer>
-            <g opacity={walkAmt * (1 - placed)}>
-              <PassengerHelmet x={walkX + 120} y={1274} scale={0.5} />
-            </g>
-          </PropLayer>
-        )}
-        {/* helm + uang diletakkan rapi di depan pintu */}
-        <PropLayer>
-          <g opacity={placed}>
-            <PassengerHelmet x={470} y={FLOOR - 30} scale={0.9} />
-            <OldBanknote x={650} y={FLOOR - 35} scale={0.45} rotate={-4} />
-          </g>
-        </PropLayer>
-        <Fog frame={frame} opacity={0.5} />
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '50% 62%'}}>
+        <div style={{opacity: morningOut}}>
+          <HouseSet frame={frame} fog={0.35} doorOpen={1} />
+          <KelirGlow frame={frame} strength={0.25} />
+          <div style={{position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: '640px 1000px'}}>
+            <ContactShadow x={480} opacity={0.5} />
+            <ContactShadow x={walkX} opacity={0.5} />
+            {/* Ibu di ambang pintu, tangan di gagang pintu, menghadap Bagas (kanan) */}
+            <Ibu frame={frame} g={g} x={480} headTurn={0.3} freeze={0} />
+            {/* Bagas pagi: berjalan dari kanan, berhenti, membeku di depan pintu */}
+            <Bagas frame={frame} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={phase} freeze={freezeDoor} headDown={stopped ? 0.2 + lookPage * 0.4 : 0} grip={lookPage * 0.7} />
+            <Fog frame={frame} opacity={0.3} />
+          </div>
+        </div>
+        {/* shot awal diulang: jalan desa + lapak berlentera + pejalan baru */}
+        <div style={{opacity: repeatIn}}>
+          <VillageRoadSet frame={frame} fog={0.55} marketGlow={1} />
+          <KelirGlow frame={frame} strength={0.5} />
+          <Bagas frame={frame} g={g} x={walkerX} flip walkAmt={walkerAmt} walkPhase={walkerPhase} basket={1} width={170} ground={1200} />
+          <FogBank frame={frame} x={780} y={1000} w={500} h={260} opacity={0.5} vibrate={fogVibrate} />
+          <Fog frame={frame} opacity={0.4} />
+        </div>
       </div>
-      {/* pagi buta: shot pembuka diulang, driver lain + Ratna sudah di jok */}
-      <div style={{position: 'absolute', inset: 0, opacity: morning, transform: `scale(${push})`, transformOrigin: '50% 62%'}}>
-        <CityStreetSet frame={frame} time="pagi" fog={0.4} shift={(g - STARTS[25]) * 3} flicker={lampFlick} />
-        <KelirGlow frame={frame} strength={0.35} />
-        <RiderUnit frame={frame} g={g} rakaX={388} ratna helmet={1} bob={Math.sin(g * 0.5) * 1.5} phoneGlow={1} />
-        <Fog frame={frame} opacity={0.35} />
-      </div>
-      {/* kilat notifikasi orderan yang sama berbunyi lagi */}
-      {notifFlash > 0 && (
-        <div style={{position: 'absolute', inset: 0, background: 'rgba(255,240,200,0.10)', opacity: notifFlash, pointerEvents: 'none'}} />
-      )}
-      <OrderPhoneInsert title="KENANGA 27" lines={['Orderan selesai?']} button="Selesaikan orderan" show={tapPhone * nightOut} />
+      <TitleCard frame={frame} lines={['SATU VIDEO,', 'SATU LARANGAN.']} small="SILUET MALAM STORIES" show={cardIn} />
     </AbsoluteFill>
   );
 };
@@ -352,10 +345,13 @@ const Closing: React.FC = () => {
   const show = interpolate(frame, [0, 20], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <CityStreetSet frame={frame} time="pagi" fog={0.4} shift={frame * 1.5} flicker={0} />
-      <KelirGlow frame={frame} strength={0.5} />
+      <VillageRoadSet frame={frame} fog={0.55} marketGlow={1} />
+      <KelirGlow frame={frame} strength={0.6} />
+      <AmberRays frame={frame} x={50} y={8} opacity={0.22} />
+      <GroundLantern frame={frame} x={820} scale={0.7} />
+      <Dust frame={frame} />
       <TitleCard frame={frame} lines={['SATU VIDEO,', 'SATU LARANGAN.']} small="SILUET MALAM STORIES" show={show} />
-      <Fog frame={frame} opacity={0.4} />
+      <Fog frame={frame} opacity={0.5} />
     </AbsoluteFill>
   );
 };
@@ -366,7 +362,7 @@ const Subtitles: React.FC = () => {
   return (
     <>
       <div style={{position: 'absolute', top: 64, left: 0, right: 0, textAlign: 'center', fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: 26, letterSpacing: 3, color: 'rgba(255,255,255,0.88)', textShadow: '0 2px 0 #000, 0 0 14px rgba(0,0,0,0.9)'}}>
-        OJEK ONLINE
+        PASAR YANG BUKA TENGAH MALAM
       </div>
       {SUBS.map((sub, i) => {
         const local = frame - sub.from;
@@ -392,7 +388,7 @@ const Subtitles: React.FC = () => {
   );
 };
 
-export const OjekOnlineVideo: React.FC = () => {
+export const PasarTengahMalamVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Sequence from={SCENES.opening.from} durationInFrames={SCENES.opening.dur}><Opening /></Sequence>
