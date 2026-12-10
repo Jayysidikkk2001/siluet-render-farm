@@ -1,0 +1,1 @@
+{"dependencies":{"@remotion/cli":"^4.0.0","react":"^18.3.1","react-dom":"^18.3.1","remotion":"^4.0.0"},"devDependencies":{"@types/react":"^18.3.0","typescript":"^5.5.0"},"name":"render-farm-test","private":true,"scripts":{"render":"remotion render src/index.tsx TesFarm out/test.mp4 --codec=h264"},"version":"1.0.0"}
