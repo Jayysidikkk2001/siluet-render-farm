@@ -2,7 +2,8 @@
    Geometri: hip y=356, knee y=448, ankle y=536 (rest), ground 540.
    Ayunan kaki ±27°, lutut sin(ph-85°)^2*44+4, bob eksak dari geometri kaki,
    sepatu di posisi ankle hasil hitung (IK analitik), 53 px/rad.
-   DIADOPSI APA ADANYA dari remotion-bersiul-kebun-teh / Loteng — TIDAK diubah. */
+   Digeneralisasi dengan hipY supaya pose sit/crouch memakai matematika yang
+   sama (bukan gambar ulang): hipY=356 berdiri, 436 duduk, 426 jongkok. */
 export const FPS = 30;
 export const INK = '#04060a';
 export const sec = (s: number) => Math.round(s * FPS);
@@ -17,8 +18,9 @@ export const rotPt = (px: number, py: number, cx: number, cy: number, deg: numbe
 };
 
 /* Sudut kaki saat jalan (walkPhase digerakkan JARAK, bukan waktu).
-   swingAmp/kneePeak bisa diubah per segmen — pxPerRad di Video.tsx HARUS
-   cocok dengan swingAmp: stride(px) = pxPerRad * pi. */
+   swingAmp/kneePeak bisa diubah per segmen (tangga = langkah pendek +
+   lutut naik tinggi) — pxPerRad di Video.tsx HARUS cocok dengan
+   swingAmp (terverifikasi verify_fix.py): stride(px) = pxPerRad * pi. */
 export function legAngles(ph: number, front: boolean, swingAmp = 27, kneePeak = 44): {swing: number; knee: number} {
   const swing = Math.sin(front ? ph : ph + Math.PI) * swingAmp;
   const kneeSin = Math.sin(ph - (85 * Math.PI) / 180);
@@ -61,11 +63,20 @@ export function footAngle(ph: number, front: boolean): number {
 
 /* Pose: blend numerik 0..1 supaya transisi duduk<->berdiri dan
    jongkok<->berdiri mulus (bukan potong gambar). Sudut negatif = paha
-   ke depan (+x, karakter menghadap kanan). */
+   ke depan (+x, karakter menghadap kanan). Terverifikasi numerik:
+   sit  -> ankle (245, 536) sol 548, kaki di depan pinggul.
+   crouch -> ankle (265, 540) sol 552, lutut jauh ke depan. */
 export type PoseName = 'stand' | 'sit' | 'crouch' | 'sitFloor';
 export const POSE_LEGS: Record<PoseName, {hipDrop: number; thigh: number; knee: number}> = {
   stand: {hipDrop: 0, thigh: 0, knee: 4},
   sit: {hipDrop: 80, thigh: -80, knee: -80},
   crouch: {hipDrop: 70, thigh: -70, knee: -55},
+  /* sitFloor = DUDUK BERSILA DI LANTAI (revisi Loteng 2026-12-10): pantat
+     nempel tikar (hipDrop 138 -> hipY 494, torso bawah y=510), paha
+     hampir horizontal ke depan, betis terlipat ke belakang, sepatu di
+     lantai (ankle 170,536 sol 548), lutut ke depan-rendah (250,498).
+     Terverifikasi numerik (verify_fix.py). Beda dari 'sit' (duduk di
+     kursi tanpa kursi: pantat 104px di atas lantai) dan 'crouch'
+     (jongkok: pantat tinggi, kaki menapak). */
   sitFloor: {hipDrop: 138, thigh: -85, knee: -147},
 };

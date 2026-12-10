@@ -13,16 +13,16 @@
 # - Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion.
 # - --gl=swangle (software GL) di semua render.
 # - Mux pakai -shortest: potongan tes (mis. 150 frame) audionya dipotong mengikuti
-#   durasi video; render penuh tidak terpengaruh berarti (mix 162,628 dtk vs video
-#   162,6 dtk — selisih ~2 frame di ekor kartu penutup).
+#   durasi video; render penuh tidak terpengaruh berarti (mix 155,091 dtk vs video
+#   155,1 dtk — selisih ~2 frame di ekor kartu penutup).
 #
 # Tes kecil dulu sebelum render penuh (WAJIB):
-#   composition=PasarTengahMalam, total_frames=4996, chunks=1,
+#   composition=SumurTua, total_frames=4653, chunks=1,
 #   first_frame=0, last_frame=49, label=test50, with_audio=false
 #   -> 1 job render ~50 frame, combine menghasilkan video-only 1,67 detik.
 # Tes audio (WAJIB sebelum render penuh episode):
-#   composition=PasarTengahMalam, total_frames=4996, chunks=1,
-#   first_frame=0, last_frame=149, label=audio150, with_audio=true,
+#   composition=SumurTua, total_frames=4653, chunks=1,
+#   first_frame=0, last_frame=149, label=sumurtua-test150, with_audio=true,
 #   voice_file=public/assets/mix.wav
 #   -> final 5,00 detik DENGAN audio; cek level (volumedetect) harus mendekati
 #   mix asli (mean -17,3 dB / -15,99 LUFS), BUKAN -14 LUFS hasil loudnorm.
@@ -34,11 +34,11 @@ on:
       composition:
         description: 'ID komposisi Remotion (lihat src/Root.tsx)'
         required: false
-        default: 'PasarTengahMalam'
+        default: 'SumurTua'
       total_frames:
         description: 'Jumlah total frame video (frame 0 .. total-1)'
         required: true
-        default: '4996'
+        default: '4653'
         type: number
       chunks:
         description: 'Jumlah job paralel (maks 20 jalan bareng di akun gratis)'

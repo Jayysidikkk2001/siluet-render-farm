@@ -1,58 +1,37 @@
-# siluet-render-farm — PASAR YANG BUKA TENGAH MALAM
+# Render Farm — JANGAN MENIMBA DI SUMUR TUA (Remotion)
 
-Render farm GitHub Actions untuk channel **Siluet Malam Stories** (horor siluet 2D,
-vertikal 9:16). Repo ini PUBLIK — jangan taruh rahasia apa pun di sini.
+Repo farm render untuk episode stok **JANGAN MENIMBA DI SUMUR TUA**
+(standalone, TAMAT) — proyek Remotion + workflow GitHub Actions
+(adaptasi dari panduan Boy, `~/workspace/render-farm-boy/`).
 
-Isi saat ini: proyek Remotion episode **PASAR YANG BUKA TENGAH MALAM**
-(standalone, TAMAT) — komposisi `PasarTengahMalam`, 1080×1920, 30 fps,
-4996 frame (166,542 dtk). Cerita: Bagas menulis namanya di buku penjual pasar
-gaib Lawu, pulang tanpa nama — ibunya bertanya "Cari siapa, Nak?".
+- Komposisi: `SumurTua`, 1080×1920, 30fps, **4653 frame (155,091 dtk)**
+- Audio: `public/assets/mix.wav` (stereo 48 kHz, MD5
+  `be9580e119366732e8c40db68706ee59`) — di-mux APA ADANYA di job
+  combine, **TANPA loudnorm** (master audio sudah di-mix/master + QC).
+- Cerita: Bagas menimba di sumur tua setelah magrib; timba naik
+  sendiri, wajah di air memanggilnya turun; ia selamat dengan tiga
+  perkara Mbah Wiryo — tapi yang di bawah sudah belajar menimba.
 
 ## Cara dispatch
 
-Tab Actions > "Render kartun (Remotion)" > Run workflow, atau via `gh`:
-
 ```bash
-# Tes audio 150 frame (WAJIB sebelum render penuh episode baru)
 gh workflow run render.yml --repo Jayysidikkk2001/siluet-render-farm \
-  -f composition=PasarTengahMalam -f total_frames=4996 -f chunks=1 \
-  -f first_frame=0 -f last_frame=149 -f label=pasar-audio150 \
+  -f composition=SumurTua -f total_frames=4653 -f chunks=20 \
+  -f first_frame=0 -f last_frame=-1 -f label=sumurtua-v1 \
   -f with_audio=true -f voice_file=public/assets/mix.wav
-
-# Render penuh
-gh workflow run render.yml --repo Jayysidikkk2001/siluet-render-farm \
-  -f composition=PasarTengahMalam -f total_frames=4996 -f chunks=20 \
-  -f first_frame=0 -f last_frame=4995 -f label=pasar \
-  -f with_audio=true -f voice_file=public/assets/mix.wav
+gh run watch <run-id> --repo Jayysidikkk2001/siluet-render-farm --exit-status
+gh run download <run-id> --repo Jayysidikkk2001/siluet-render-farm -n final-sumurtua-v1
 ```
 
-## Aturan keras (warisan tes farm)
+Tes audio dulu (WAJIB sebelum penuh): label `sumurtua-test150`,
+chunks=1, first_frame=0, last_frame=149, with_audio=true — final 5 dtk
+DENGAN audio; level harus mendekati mix asli (mean −17,3 dB),
+BUKAN −14 LUFS.
 
-- SELALU `--concurrency=1` (concurrency 2 merusak frame jadi mosaik).
-- Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion.
-- `--gl=swangle` di semua render.
-- Job combine me-mux `public/assets/mix.wav` APA ADANYA (TANPA loudnorm —
-  mix sudah di-mix/master + QC; loudnorm -14 LUFS Boy hanya untuk VO mentah).
-- Mux pakai `-shortest` (audio dipotong mengikuti video).
-- JANGAN dispatch 2 run penuh barengan di 1 akun (nama artifact bentrok).
-  Farm digilir dengan episode paralel (Ojek Online) — cek
-  `gh run list` sebelum dispatch render penuh.
-- Artifact retensi 7 hari; download ke folder kerja biasa, JANGAN /tmp.
+## Aturan keras
 
-## Isi repo
-
-- `src/` — proyek Remotion episode (Root/Video/sets/atmosphere/characters).
-- `public/assets/mix.wav` — mix final episode (VO + SFX + backsound),
-  MD5 `5ce59084c66ac554f042b038ea3fe9c8`, 166,542 dtk, 48 kHz stereo.
-- `.github/workflows/render.yml` — workflow render (adaptasi Boy,
-  combine tanpa loudnorm, entry `src/index.tsx`).
-- `remotion.config.ts` — jpeg + overwrite.
-
-## Riwayat
-
-- Tes farm 50 frame (TesFarm) — LOLOS 2026-12-10 07.40 WIB.
-- Tes audio 150 frame (Tumbal) — LOLOS 2026-12-10 08.04 WIB.
-- Episode Tumbal Proyek v4 — render farm, LOLOS.
-- Episode Bersiul Kebun Teh — run 48456476198, LOLOS 2026-12-10.
-- Episode Ojek Online — run penuh 48466900568 GAGAL (17 mnt, 2026-12-10);
-  penyebab belum diselidiki (bukan tugas repo ini).
+- SELALU `--concurrency=1`; Chromium full Playwright + `--gl=swangle`.
+- JANGAN 2 run penuh barengan di 1 akun; jangan download artifact ke `/tmp`.
+- Toleransi cek durasi combine 0,5 dtk (±15 frame) — concat 20 chunk
+  selalu meleset beberapa frame (drift batas chunk, bukan cacat).
+- Artifact disimpan 7 hari — download segera setelah run hijau.
