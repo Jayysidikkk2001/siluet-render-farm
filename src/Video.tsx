@@ -3,20 +3,25 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame}
 import {SUBS} from './subs';
 import {SCENES, EVENTS, STARTS} from './timing';
 import {Dust, Fog} from './atmosphere';
-import {Fajar} from './characters/Fajar';
-import {Edo} from './characters/Edo';
-import {Tata} from './characters/Tata';
-import {ContactShadow, EdoShadow, FogBank, LyingEdo, RitualTrio, RumahSet, SantiHairShadow, SesajiClose, TitleCard} from './sets';
+import {RakaMemotret} from './characters/RakaMemotret';
+import {BuMinah} from './characters/BuMinah';
+import {ContactShadow, DarkroomSet, FotoCetak, FogBank, GangSet, TitleCard, Viewfinder} from './sets';
 
-/* STORYBOARD: ~/workspace/remotion-rumah-tanpa-bayangan/docs/storyboard.md
-   26 shot = 26 baris naskah, 8 Sequence (dari timeline.json), 4933 frame.
+/* STORYBOARD: ~/workspace/remotion-rumah-yang-memotret-penghuninya/docs/storyboard.md
+   26 shot = 26 baris naskah, 11 Sequence (dari timeline.json), 4138 frame.
    Kamera = scale/translate pada canvas 1080x1920; hard cut antar-shot
    DALAM scene (ganti transform di batas frame shot, tanpa crossfade — R69).
-   Geometri DIKUNCI: lantai y=1460, pintu kamar kosong x=390-690,
-   foto Santi dinding x=440-640 y=560-860, jendela kanan x=800-1020,
-   tikar x=190-890 y=1460-1620. Santi TIDAK PERNAH figur utuh.
+   Geometri DIKUNCI: lantai gang y=1460, rumah kosong x=340-740,
+   jendela lantai atas x=470-610 y=560-760, rumah Bu Minah x=40-300,
+   kamar gelap: meja x=180-900 y=1300-1460, tali foto y=600,
+   safelight x=880 y=420. Ancaman (rumah) TIDAK PERNAH figur utuh.
+   R73 (Paduka 2026-12-11 05.10 WIB): visual + karakter DIPERJELAS —
+   wajah/ekspresi/gender terbaca sekali lirik di semua shot, rim light
+   diperkuat, objek kunci (kamera/rol/foto) LEBIH BESAR, satu titik fokus
+   per shot, subjek paling terang. Frame-check TOLAK shot yang karakternya
+   samar, wajah tidak terbaca, atau objek kunci kecil/tersembunyi.
    Shot dirender dari helper per-shot (dipakai ulang di Sequence
-   tetangga bila satu shot menyeberang batas Sequence — mis. Shot 08). */
+   tetangga bila satu shot menyeberang batas Sequence). */
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -40,41 +45,39 @@ const Cam: React.FC<{g: number; shots: CamSpec[]; children: React.ReactNode}> = 
   );
 };
 
-/* Ketukan 3x: getar pintu mengikuti ketukan (jeda sama). */
-const knockShake = (g: number, t0: number) => {
-  const k = ramp(g, t0, t0 + 8, t0 + 16, t0 + 24) + ramp(g, t0 + 45, t0 + 53, t0 + 61, t0 + 69) + ramp(g, t0 + 90, t0 + 98, t0 + 106, t0 + 114);
-  return Math.min(1, k);
-};
-
-/* ================= SHOT 01 (baris 1) — lorong, pintu bergetar dari dalam ================= */
+/* ================= SHOT 01 (baris 1) — gang magrib, rumah kosong, jendela menyala ================= */
 const Shot01: React.FC<{g: number}> = ({g}) => {
-  const shake = knockShake(g, 48);
+  const raise = interpolate(g, [STARTS[0] + 5, STARTS[0] + 45], [0, 1], CL);
   const show = interpolate(g, [0, 24], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 0, to: 278, scale: 1, push: 1.03, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.6} doorShake={shake} lampAt="lorong" moonShow={0.4} knockShadow={shake} />
+      <Cam g={g} shots={[{from: 0, to: 129, scale: 1, push: 1.03, ox: 540, oy: 1056}]}>
+        <GangSet frame={g} time="magrib" fog={0.6} windowLit={1} moonShow={0.5} />
+        {/* R73 frame-check f60: Raka terlalu kecil + menyatu dengan pintu
+            gelap — DIPERBESAR (width 380) + glow amber di belakang supaya
+            siluet + kamera + strap terpisah dari pintu */}
+        <div style={{position: 'absolute', left: 430, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,196,92,0.22) 0%, rgba(255,196,92,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={620} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} width={380} holdCamera={raise} headTurn={0.2} />
         <Dust frame={g} />
         <Fog frame={g} opacity={0.4} />
       </Cam>
-      <TitleCard frame={g} lines={['RUMAH TANPA BAYANGAN']} small="SILUET MALAM STORIES" show={show} size={54} top="9%" />
+      <TitleCard frame={g} lines={['RUMAH YANG MEMOTRET', 'PENGHUNINYA']} small="SILUET MALAM STORIES" show={show} size={54} top="9%" />
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 02 (baris 2) — Fajar masuk, menatap foto ================= */
+/* ================= SHOT 02 (baris 2) — Raka berjalan di gang, memotret rumah-rumah kosong ================= */
 const Shot02: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[1], STARTS[1] + 60], [380, 480], CL);
-  const walkAmt = interpolate(g, [STARTS[1], STARTS[1] + 12, STARTS[1] + 48, STARTS[1] + 60], [0, 1, 1, 0], CL);
-  const walkPhase = (walkX - 380) / 53;
+  const walkX = interpolate(g, [STARTS[1], STARTS[1] + 100], [360, 520], CL);
+  const walkAmt = interpolate(g, [STARTS[1], STARTS[1] + 12, STARTS[1] + 88, STARTS[1] + 100], [0, 1, 1, 0], CL);
+  const walkPhase = (walkX - 360) / 53;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 278, to: 489, scale: 1, push: 1.03, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.3} lampAt="tengah" />
-        <ContactShadow x={610} opacity={0.5} />
-        <Fajar frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} />
-        <ContactShadow x={890} opacity={0.5} />
-        <Edo frame={g} g={g} x={760} flip pose="sitFloor" sitFloorAmt={1} headDown={0.5} />
+      <Cam g={g} shots={[{from: 129, to: 291, scale: 1.1, push: 1.03, ox: 540, oy: 1056}]}>
+        <GangSet frame={g} time="magrib" fog={0.4} windowLit={1} moonShow={0.4} />
+        <ContactShadow x={walkX + 150} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} />
         <Dust frame={g} />
         <Fog frame={g} opacity={0.3} />
       </Cam>
@@ -82,81 +85,17 @@ const Shot02: React.FC<{g: number}> = ({g}) => {
   );
 };
 
-/* ================= SHOT 03 (baris 3) — Fajar menatap foto, tangan terangkat ================= */
+/* ================= SHOT 03 (baris 3) — Raka berhenti, menatap rumah kosong ================= */
 const Shot03: React.FC<{g: number}> = ({g}) => {
-  const reach = ramp(g, STARTS[2] + 20, STARTS[2] + 60, STARTS[2] + 120, STARTS[2] + 160);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 489, to: 684, scale: 1.5, push: 1.08, ox: 540, oy: 1000}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.3} lampAt="tengah" />
-        <Fajar frame={g} g={g} x={300} reachDown={reach * 0.6} headDown={0.25} leanIn={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 04 (baris 4) — close-up: lebam di mata foto ================= */
-const Shot04: React.FC<{g: number}> = ({g}) => {
-  const lean = interpolate(g, [STARTS[3] + 10, STARTS[3] + 90], [0, 0.8], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 684, to: 882, scale: 2.2, push: 1.05, ox: 540, oy: 700}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.25} lampAt="tengah" bruise={1} />
-        <Fajar frame={g} g={g} x={240} leanIn={lean} point={0.5} headDown={0.15} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 05 (baris 5) — Fajar menuduh Edo ================= */
-const Shot05: React.FC<{g: number}> = ({g}) => {
-  const point = ramp(g, STARTS[4] + 5, STARTS[4] + 30, STARTS[4] + 90, STARTS[4] + 115);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 882, to: 1022, scale: 1.3, push: 1.03, ox: 540, oy: 1100}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.3} lampAt="tengah" />
-        <ContactShadow x={410} opacity={0.5} />
-        <Fajar frame={g} g={g} x={260} point={point} />
-        <ContactShadow x={875} opacity={0.5} />
-        <Edo frame={g} g={g} x={720} flip holdUp={0.35} headShake={0.3} tremble={0.2} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 06 (baris 6) — Edo membalas ================= */
-const Shot06: React.FC<{g: number}> = ({g}) => {
-  const dismiss = ramp(g, STARTS[5] + 5, STARTS[5] + 25, STARTS[5] + 70, STARTS[5] + 100);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1022, to: 1148, scale: 2.0, push: 1, ox: 800, oy: 1150}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.3} lampAt="tengah" />
-        <Fajar frame={g} g={g} x={110} width={200} jawSet={0.7} />
-        <Edo frame={g} g={g} x={620} flip point={dismiss * 0.4} headDown={0.15} tremble={0.15} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 07 (baris 7) — Fajar pulang, Tata di ambang pintu ================= */
-const Shot07: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[6], STARTS[6] + 130], [720, 80], CL);
-  const walkAmt = interpolate(g, [STARTS[6], STARTS[6] + 12, STARTS[6] + 118, STARTS[6] + 130], [0, 1, 1, 0], CL);
-  const walkPhase = (720 - walkX) / 53;
-  const wave = ramp(g, STARTS[6] + 60, STARTS[6] + 80, STARTS[6] + 130, STARTS[6] + 160);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1148, to: 1337, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="sore" room="tengah" fog={0.35} lampAt="tengah" />
-        <ContactShadow x={550} opacity={0.5} />
-        <Edo frame={g} g={g} x={400} flip headTurn={0.4} />
-        <ContactShadow x={975} opacity={0.4} />
-        <Tata frame={g} g={g} x={880} doll={0.8} wave={wave} />
-        <Fajar frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} />
+      <Cam g={g} shots={[{from: 291, to: 426, scale: 1.25, push: 1.05, ox: 540, oy: 900}]}>
+        <GangSet frame={g} time="magrib" fog={0.5} windowLit={1} moonShow={0.4} />
+        {/* R73 frame-check f0350: Raka menyatu dengan pintu gelap — glow
+            amber di belakang + skala kamera dinaikkan supaya terbaca */}
+        <div style={{position: 'absolute', left: 240, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,196,92,0.22) 0%, rgba(255,196,92,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={450} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={300} headTurn={0.45} headUp={0.2} />
         <Dust frame={g} />
         <Fog frame={g} opacity={0.35} />
       </Cam>
@@ -164,369 +103,371 @@ const Shot07: React.FC<{g: number}> = ({g}) => {
   );
 };
 
-/* ================= SHOT 08 (baris 8) — lorong malam, ketukan 3x ================= */
+/* ================= SHOT 04 (baris 4) — Bu Minah menegur, menunjuk rumah kosong ================= */
+const Shot04: React.FC<{g: number}> = ({g}) => {
+  const point = ramp(g, STARTS[3] + 5, STARTS[3] + 30, STARTS[3] + 130, STARTS[3] + 155);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 426, to: 629, scale: 1.2, push: 1.03, ox: 540, oy: 1056}]}>
+        <GangSet frame={g} time="magrib" fog={0.4} windowLit={1} houseWarm={0.8} moonShow={0.3} />
+        <ContactShadow x={530} opacity={0.5} />
+        <BuMinah frame={g} g={g} x={380} point={point} headTurn={0.2} />
+        <ContactShadow x={850} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={700} headTurn={0.4} />
+        <Dust frame={g} />
+        <Fog frame={g} opacity={0.3} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 05 (baris 5) — Raka tertawa cuek, menolak ================= */
+const Shot05: React.FC<{g: number}> = ({g}) => {
+  const dismiss = ramp(g, STARTS[4] + 10, STARTS[4] + 35, STARTS[4] + 70, STARTS[4] + 95);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 629, to: 762, scale: 1.35, push: 1.03, ox: 640, oy: 1010}]}>
+        <GangSet frame={g} time="magrib" fog={0.4} windowLit={1} houseWarm={0.8} />
+        <ContactShadow x={630} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={480} smile={0.8} wave={dismiss * 0.6} headTurn={0.2} />
+        <BuMinah frame={g} g={g} x={160} headDown={0.4} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 06 (baris 6) — Raka mengangkat kamera, 36x tekan ================= */
+const Shot06: React.FC<{g: number}> = ({g}) => {
+  const press = Math.max(
+    ramp(g, EVENTS.rana_6a - 4, EVENTS.rana_6a, EVENTS.rana_6a + 4, EVENTS.rana_6a + 10),
+    ramp(g, EVENTS.rana_6b - 4, EVENTS.rana_6b, EVENTS.rana_6b + 4, EVENTS.rana_6b + 10),
+    ramp(g, EVENTS.rana_6c - 4, EVENTS.rana_6c, EVENTS.rana_6c + 4, EVENTS.rana_6c + 10)
+  );
+  const dim = interpolate(g, [STARTS[5], STARTS[5] + 140], [0, 0.25], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 762, to: 933, scale: 1.55, push: 1.04, ox: 640, oy: 1010}]}>
+        <GangSet frame={g} time="magrib" fog={0.35} windowLit={1} moonShow={0.3} />
+        <ContactShadow x={580} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} holdCamera={1} tremble={press * 0.3} />
+        <Dust frame={g} />
+      </Cam>
+      <div style={{position: 'absolute', inset: 0, background: '#000', opacity: dim, pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 07 (baris 7) — POV lensa: jendela menyala ================= */
+const Shot07: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 933, to: 1076, scale: 1.25, push: 1.04, ox: 540, oy: 660}]}>
+        <GangSet frame={g} time="magrib" fog={0.3} windowLit={1} moonShow={0.2} />
+        <Dust frame={g} />
+      </Cam>
+      <Viewfinder frame={g} />
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 08 (baris 8) — Raka menurunkan kamera, bingung ================= */
 const Shot08: React.FC<{g: number}> = ({g}) => {
-  const shake = knockShake(g, EVENTS.knock_8);
+  const lower = interpolate(g, [STARTS[7] + 10, STARTS[7] + 60], [1, 0], CL);
+  const point = ramp(g, STARTS[7] + 50, STARTS[7] + 80, STARTS[7] + 100, STARTS[7] + 120);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1337, to: 1586, scale: 1, push: 1.06, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.6} doorShake={shake} lampAt="lorong" moonShow={0.5} knockShadow={shake} />
-        <ContactShadow x={330} opacity={0.5} />
-        <Edo frame={g} g={g} x={180} grip={0.6} tremble={0.35} headTurn={0.5} />
+      <Cam g={g} shots={[{from: 1076, to: 1227, scale: 1.35, push: 1.03, ox: 600, oy: 1010}]}>
+        <GangSet frame={g} time="magrib" fog={0.4} windowLit={1} moonShow={0.3} />
+        {/* R73 frame-check f1150: Raka menyatu dengan pintu gelap */}
+        <div style={{position: 'absolute', left: 340, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,196,92,0.22) 0%, rgba(255,196,92,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={550} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={400} holdCamera={lower} point={point * 0.5} headDown={0.2} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.5} />
+        <Fog frame={g} opacity={0.3} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 09 (baris 9) — Tata duduk di ranjang ================= */
+/* ================= SHOT 09 (baris 9) — kamar gelap: Raka mencuci rol ================= */
 const Shot09: React.FC<{g: number}> = ({g}) => {
-  const point = ramp(g, STARTS[8] + 10, STARTS[8] + 30, STARTS[8] + 55, STARTS[8] + 75);
+  const lift = ramp(g, STARTS[8] + 30, STARTS[8] + 60, STARTS[8] + 90, STARTS[8] + 110);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1586, to: 1697, scale: 1.3, push: 1, ox: 600, oy: 1200}]}>
-        <RumahSet frame={g} time="malam" room="kamarTata" fog={0.4} lampAt="tata" />
-        <Tata frame={g} g={g} x={400} ground={1270} pose="sitFloor" sitFloorAmt={1} point={point} />
-        <Edo frame={g} g={g} x={700} flip pose="crouch" crouchAmt={0.8} reachDown={0.4} smile={0.4} />
+      <Cam g={g} shots={[{from: 1227, to: 1356, scale: 1.2, push: 1.03, ox: 540, oy: 1100}]}>
+        <DarkroomSet frame={g} photos={2} />
+        {/* R73 frame-check f1290: Raka gelap-di-atas-gelap di kamar gelap */}
+        <div style={{position: 'absolute', left: 370, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,120,120,0.18) 0%, rgba(255,120,120,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={580} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} reachDown={0.5 + lift * 0.3} headDown={0.3} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 10 (baris 10) — Edo menenangkan Tata ================= */
+/* ================= SHOT 10 (baris 10) — close-up tali foto: semua jendela menyala ================= */
 const Shot10: React.FC<{g: number}> = ({g}) => {
-  const shake = ramp(g, STARTS[9] + 10, STARTS[9] + 30, STARTS[9] + 50, STARTS[9] + 70) * 0.5;
+  const glow = interpolate(g, [STARTS[9] + 10, STARTS[9] + 80], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1697, to: 1802, scale: 1.8, push: 1, ox: 640, oy: 1250}]}>
-        <RumahSet frame={g} time="malam" room="kamarTata" fog={0.4} lampAt="tata" />
-        <Tata frame={g} g={g} x={380} ground={1300} pose="sitFloor" sitFloorAmt={1} headDown={0.4} />
-        <Edo frame={g} g={g} x={560} flip headShake={shake} reachDown={0.4} />
+      <Cam g={g} shots={[{from: 1356, to: 1526, scale: 1.6, push: 1.04, ox: 540, oy: 675}]}>
+        <DarkroomSet frame={g} photos={5} trayGlow={glow} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 11 (baris 11) — pintu terbuka sendiri ================= */
+/* ================= SHOT 11 (baris 11) — Raka menghitung foto, kok 37? ================= */
 const Shot11: React.FC<{g: number}> = ({g}) => {
-  const open = interpolate(g, [STARTS[10], STARTS[10] + 60], [0, 1], CL);
+  const p37 = interpolate(g, [STARTS[10] + 60, STARTS[10] + 95], [0, 1], CL);
+  const count = ramp(g, STARTS[10] + 5, STARTS[10] + 25, STARTS[10] + 55, STARTS[10] + 75);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1802, to: 2020, scale: 1, push: 1.07, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.7} doorOpen={open} hairShadow={open * 0.8} lampAt="lorong" moonShow={0.5} />
-        <ContactShadow x={330} opacity={0.5} />
-        <Edo frame={g} g={g} x={180} grip={0.6} stepBack={0.5} tremble={0.4} />
-        <FogBank frame={g} x={540} y={1520} w={700} h={220} opacity={0.6} />
+      <Cam g={g} shots={[{from: 1526, to: 1655, scale: 1.4, push: 1.03, ox: 540, oy: 1350}]}>
+        <DarkroomSet frame={g} photos={5} photo37={p37} />
+        <ContactShadow x={570} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={420} reachDown={0.4} countThree={count * 0.5} headDown={0.35} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.55} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 12 (baris 12) — Tata mengintip dari balik pintu ================= */
-const Shot12: React.FC<{g: number}> = ({g}) => (
-  <AbsoluteFill style={{background: '#05070f'}}>
-    <Cam g={g} shots={[{from: 2020, to: 2100, scale: 2.0, push: 1, ox: 580, oy: 1150}]}>
-      <RumahSet frame={g} time="malam" room="kamarTata" fog={0.45} lampAt="tata" />
-      <Tata frame={g} g={g} x={480} grip={0.5} smile={0.3} />
-      <SantiHairShadow frame={g} x={920} y={900} opacity={0.25} scale={0.7} />
-      <Dust frame={g} />
-    </Cam>
-  </AbsoluteFill>
-);
+/* ================= SHOT 12 (baris 12) — close-up FOTO KE-37: dari dalam rumah ================= */
+const Shot12: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <FotoCetak frame={g} kind="dariDalam" pushIn={0.6} />
+      <Fog frame={g} opacity={0.25} />
+    </AbsoluteFill>
+  );
+};
 
-/* ================= SHOT 13 (baris 13) — Edo berlari menahan pintu ================= */
+/* ================= SHOT 13 (baris 13) — Raka membeku menatap foto ke-37 ================= */
 const Shot13: React.FC<{g: number}> = ({g}) => {
-  // Edo berlari ke arah pintu kamar Tata (kanan frame), lalu menahan pintu.
-  const walkX = interpolate(g, [STARTS[12], STARTS[12] + 60], [480, 600], CL);
-  const walkAmt = interpolate(g, [STARTS[12], STARTS[12] + 8, STARTS[12] + 52, STARTS[12] + 60], [0, 1, 1, 0], CL);
-  const walkPhase = (walkX - 480) / 53;
-  const running = g < STARTS[12] + 60;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2100, to: 2219, scale: 1, push: 1, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.6} lampAt="lorong" moonShow={0.4} />
-        <Tata frame={g} g={g} x={880} tremble={0.4} />
-        <Edo frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} runLean={running ? 0.6 : 0} grip={running ? 0 : 0.8} />
+      <Cam g={g} shots={[{from: 1816, to: 1941, scale: 1.4, push: 1.04, ox: 640, oy: 1010}]}>
+        <DarkroomSet frame={g} photos={5} />
+        <ContactShadow x={630} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={480} holdPhoto={1} holdPhotoKind="dariDalam" freeze={0.7} tremble={0.35} headTurn={0.3} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 14 (baris 14) — Edo mondar-mandir gelisah ================= */
+/* ================= SHOT 14 (baris 14) — malam berikutnya, jendela LEBIH TERANG ================= */
 const Shot14: React.FC<{g: number}> = ({g}) => {
-  const p = interpolate(g, [STARTS[13], STARTS[13] + 90, STARTS[13] + 180], [0, 1, 0], CL);
-  const walkX = 400 + p * 200;
-  const walkAmt = interpolate(g, [STARTS[13], STARTS[13] + 10, STARTS[13] + 170, STARTS[13] + 182], [0, 0.9, 0.9, 0], CL);
-  const walkPhase = (walkX - 400) / 53;
-  const lamp = interpolate(g, [STARTS[13] + 120, STARTS[13] + 182], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2219, to: 2428, scale: 1.2, push: 1, ox: 540, oy: 1100}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.7} lampAt={lamp > 0.5 ? 'none' : 'lorong'} moonShow={0.5} />
-        <Tata frame={g} g={g} x={880} headDown={0.5} tremble={0.3} />
-        <Edo frame={g} g={g} x={walkX} flip={p > 0.5} walkAmt={walkAmt} walkPhase={walkPhase} lantern={lamp} tremble={0.4} />
-        <FogBank frame={g} x={540} y={1540} w={800} h={240} opacity={0.6} />
+      <Cam g={g} shots={[{from: 1941, to: 2106, scale: 1.15, push: 1.05, ox: 540, oy: 700}]}>
+        <GangSet frame={g} time="malam" fog={0.5} windowLit={1.4} moonShow={0.4} />
+        {/* R73 frame-check f2020: Raka menyatu dengan pintu gelap */}
+        <div style={{position: 'absolute', left: 290, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,196,92,0.22) 0%, rgba(255,196,92,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={500} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={350} headUp={0.35} headTurn={0.2} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.55} />
+        <Fog frame={g} opacity={0.35} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 15 (baris 15) — Fajar masuk memperingatkan ================= */
+/* ================= SHOT 15 (baris 15) — Bu Minah menegur lagi ================= */
 const Shot15: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[14], STARTS[14] + 50], [80, 220], CL);
-  const walkAmt = interpolate(g, [STARTS[14], STARTS[14] + 10, STARTS[14] + 40, STARTS[14] + 50], [0, 1, 1, 0], CL);
-  const walkPhase = (walkX - 80) / 53;
-  const point = ramp(g, STARTS[14] + 50, STARTS[14] + 70, STARTS[14] + 120, STARTS[14] + 140);
+  const point = ramp(g, STARTS[14] + 5, STARTS[14] + 30, STARTS[14] + 100, STARTS[14] + 125);
+  const walkAmt = interpolate(g, [STARTS[14] + 40, STARTS[14] + 55, STARTS[14] + 110, STARTS[14] + 125], [0, 0.7, 0.7, 0], CL);
+  // R73 frame-check f2180: Raka terpotong di tepi kanan (walkX 680→780
+  // terlalu jauh) — jarak jalan DIPENDEKKAN (680→700) + Cam digeser kiri
+  const walkX = interpolate(g, [STARTS[14] + 40, STARTS[14] + 125], [680, 700], CL);
+  const walkPhase = (walkX - 680) / 53;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2428, to: 2596, scale: 1.3, push: 1.03, ox: 540, oy: 1100}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        <ContactShadow x={370} opacity={0.5} />
-        <Fajar frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} point={point} />
-        <ContactShadow x={755} opacity={0.5} />
-        <Edo frame={g} g={g} x={600} flip headNod={0.4} tremble={0.2} />
+      <Cam g={g} shots={[{from: 2106, to: 2267, scale: 1.25, push: 1.03, ox: 580, oy: 1056}]}>
+        <GangSet frame={g} time="malam" fog={0.4} windowLit={1.2} houseWarm={1} moonShow={0.3} />
+        <ContactShadow x={500} opacity={0.5} />
+        <BuMinah frame={g} g={g} x={350} point={point} />
+        <ContactShadow x={walkX + 150} opacity={0.5} />
+        {/* R73 walk-check: Raka MENJAUH dari Bu Minah (bergerak ke kanan) —
+            flip DIHAPUS; flip membuatnya menghadap kiri sambil bergerak ke
+            kanan = jalan mundur */}
+        <RakaMemotret frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} />
         <Dust frame={g} />
+        <Fog frame={g} opacity={0.3} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 16 (baris 16) — Edo bersumpah ================= */
+/* ================= SHOT 16 (baris 16) — Raka berjalan ke rumah, keras kepala ================= */
 const Shot16: React.FC<{g: number}> = ({g}) => {
-  const oath = ramp(g, STARTS[15] + 5, STARTS[15] + 25, STARTS[15] + 60, STARTS[15] + 85);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2596, to: 2713, scale: 2.0, push: 1, ox: 750, oy: 1150}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        <Fajar frame={g} g={g} x={150} width={220} headNod={0.3} />
-        <Edo frame={g} g={g} x={600} flip holdUp={oath * 0.7} tremble={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 17 (baris 17) — Edo tergeletak, seluruh badan di frame ================= */
-const Shot17: React.FC<{g: number}> = ({g}) => {
-  // Kamera oy 1700 + zoom 1,3 mengangkat tubuh di lantai ke atas subtitle;
-  // Fajar kecil (lebar 150) sebagai sosok jauh di pintu — tetap terbaca.
-  const walkX = interpolate(g, [STARTS[16] + 30, STARTS[16] + 90], [230, 320], CL);
-  const walkAmt = interpolate(g, [STARTS[16] + 30, STARTS[16] + 40, STARTS[16] + 80, STARTS[16] + 90], [0, 1, 1, 0], CL);
-  const walkPhase = (walkX - 230) / 53;
-  const freeze = interpolate(g, [STARTS[16], STARTS[16] + 30], [1, 0], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2713, to: 2900, scale: 1.3, push: 1.05, ox: 540, oy: 1700}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        {/* tubuh Edo: SELURUH badan di frame, tidak tertutup prop (R20) */}
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <LyingEdo x={260} y={1470} />
-        </svg>
-        <Fajar frame={g} g={g} x={walkX} width={150} walkAmt={walkAmt} walkPhase={walkPhase} freeze={freeze} coverMouth={0.7} tremble={0.4} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.4} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 18 (baris 18) — tiga benda di tikar ================= */
-const Shot18: React.FC<{g: number}> = ({g}) => {
-  const reach = ramp(g, STARTS[17] + 40, STARTS[17] + 80, STARTS[17] + 160, STARTS[17] + 200);
-  // Kamera oy 1650 + zoom 1,15 mengangkat tiga benda di tikar ke atas
-  // subtitle; tubuh Edo kecil di kiri (y 1450), Fajar jongkok kanan.
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2900, to: 3146, scale: 1.15, push: 1.06, ox: 520, oy: 1650}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <LyingEdo x={120} y={1450} scale={0.5} />
-          <RitualTrio x={430} y={1470} scale={0.65} />
-        </svg>
-        <Fajar frame={g} g={g} x={700} width={200} pose="crouch" crouchAmt={1} reachDown={reach * 0.6} headDown={0.3} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.4} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 19 (baris 19) — Fajar memanggil Tata ================= */
-const Shot19: React.FC<{g: number}> = ({g}) => {
-  const stand = interpolate(g, [STARTS[18], STARTS[18] + 25], [1, 0], CL);
-  const reach = ramp(g, STARTS[18] + 25, STARTS[18] + 45, STARTS[18] + 110, STARTS[18] + 135);
-  const tataX = interpolate(g, [STARTS[18] + 40, STARTS[18] + 110], [840, 740], CL);
-  const tataWalk = interpolate(g, [STARTS[18] + 40, STARTS[18] + 50, STARTS[18] + 100, STARTS[18] + 110], [0, 1, 1, 0], CL);
-  const tataPhase = (840 - tataX) / 53;
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3146, to: 3313, scale: 1.3, push: 1, ox: 540, oy: 1150}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.45} lampAt="tengah" />
-        <Fajar frame={g} g={g} x={500} pose="crouch" crouchAmt={stand} reachDown={reach} tremble={0.3} />
-        <Tata frame={g} g={g} x={tataX} walkAmt={tataWalk} walkPhase={tataPhase} walkSwing={20} tremble={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 20 (baris 20) — insert close-up surat di tangan ================= */
-const Shot20: React.FC<{g: number}> = ({g}) => (
-  <AbsoluteFill style={{background: '#05070f'}}>
-    <Cam g={g} shots={[{from: 3313, to: 3495, scale: 1.6, push: 1, ox: 620, oy: 1300}]}>
-      <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-      <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-        <RitualTrio x={100} y={1560} scale={0.45} />
-      </svg>
-      <Tata frame={g} g={g} x={740} width={140} pose="sitFloor" sitFloorAmt={1} headDown={0.2} />
-      <Fajar frame={g} g={g} x={380} width={420} holdLetter={1} tremble={0.5} headDown={0.25} />
-      <Dust frame={g} />
-    </Cam>
-  </AbsoluteFill>
-);
-
-/* ================= SHOT 21 (baris 21) — voiceover surat, bayangan Edo di dinding ================= */
-const Shot21: React.FC<{g: number}> = ({g}) => {
-  const shadow = interpolate(g, [STARTS[20], STARTS[20] + 60], [0.35, 0.3], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3495, to: 3711, scale: 1.8, push: 1.05, ox: 620, oy: 1150}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <EdoShadow x={880} y={1460} opacity={shadow} scale={1.5} />
-        </svg>
-        <Tata frame={g} g={g} x={800} width={170} coverMouth={0.7} tremble={0.3} />
-        <Fajar frame={g} g={g} x={480} holdLetter={1} tremble={0.35} headDown={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 22 (baris 22) — surat lalu pan ke sesaji ================= */
-const Shot22: React.FC<{g: number}> = ({g}) => {
-  const sesaji = interpolate(g, [STARTS[21] + 70, STARTS[21] + 110], [0, 1], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[
-        {from: 3711, to: 3800, scale: 1.8, push: 1, ox: 540, oy: 1250},
-        {from: 3800, to: 3897, scale: 1.4, push: 1, ox: 540, oy: 2050},
-      ]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <g opacity={sesaji}><SesajiClose x={540} y={1600} scale={1.2} /></g>
-        </svg>
-        <Tata frame={g} g={g} x={300} width={160} headDown={0.5} />
-        <Fajar frame={g} g={g} x={480} holdLetter={1} tremble={0.25} headDown={0.2} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 23 (baris 23) — Fajar memeluk Tata, bayangan memudar ================= */
-const Shot23: React.FC<{g: number}> = ({g}) => {
-  const shadow = interpolate(g, [STARTS[22], STARTS[22] + 180], [0.3, 0], CL);
-  const hug = interpolate(g, [STARTS[22] + 30, STARTS[22] + 90], [0, 0.8], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3897, to: 4152, scale: 1.3, push: 1, ox: 540, oy: 1150}]}>
-        <RumahSet frame={g} time="malam" room="tengah" fog={0.45} lampAt="tengah" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <EdoShadow x={880} y={1460} opacity={shadow} scale={1.5} />
-        </svg>
-        <Fajar frame={g} g={g} x={480} pose="sitFloor" sitFloorAmt={1} holdLetter={0.4} hugChild={hug} headDown={0.3} tremble={0.2} />
-        <Tata frame={g} g={g} x={660} width={170} pose="sitFloor" sitFloorAmt={1} headDown={0.4} tremble={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 24 (baris 24) — PAYOFF: foto → sesaji → pintu ================= */
-const Shot24: React.FC<{g: number}> = ({g}) => {
-  const beat = g < STARTS[23] + 80 ? 0 : g < STARTS[23] + 150 ? 1 : 2;
-  const shake = beat === 2 ? knockShake(g, EVENTS.gong_24) : 0;
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      {beat === 2 ? (
-        <Cam g={g} shots={[{from: 4302, to: 4370, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
-          <RumahSet frame={g} time="malam" room="lorong" fog={0.6} doorShake={shake} lampAt="lorong" moonShow={0.4} knockShadow={shake} />
-          <Fajar frame={g} g={g} x={220} headTurn={0.5} tremble={0.3} />
-          <Dust frame={g} />
-        </Cam>
-      ) : beat === 1 ? (
-        <Cam g={g} shots={[{from: 4232, to: 4302, scale: 1.6, push: 1, ox: 540, oy: 1950}]}>
-          <RumahSet frame={g} time="malam" room="tengah" fog={0.4} lampAt="tengah" />
-          <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-            <SesajiClose x={540} y={1600} scale={1.4} />
-          </svg>
-          <Dust frame={g} />
-        </Cam>
-      ) : (
-        <Cam g={g} shots={[{from: 4152, to: 4232, scale: 2.2, push: 1.03, ox: 540, oy: 700}]}>
-          <RumahSet frame={g} time="malam" room="tengah" fog={0.35} lampAt="tengah" />
-          <Fajar frame={g} g={g} x={240} leanIn={0.6} tremble={0.25} />
-          <Dust frame={g} />
-        </Cam>
-      )}
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 25 (baris 25) — jendela: pagi → sore → malam ================= */
-const Shot25: React.FC<{g: number}> = ({g}) => {
-  const phase = interpolate(g, [STARTS[24], STARTS[24] + 200], [0, 1], CL);
-  const night = phase >= 0.66;
-  const walkX = interpolate(g, [STARTS[24], STARTS[24] + 60], [380, 470], CL);
-  const walkAmt = interpolate(g, [STARTS[24], STARTS[24] + 10, STARTS[24] + 50, STARTS[24] + 60], [0, 1, 1, 0], CL);
+  const walkX = interpolate(g, [STARTS[15], STARTS[15] + 110], [380, 560], CL);
+  const walkAmt = interpolate(g, [STARTS[15], STARTS[15] + 12, STARTS[15] + 98, STARTS[15] + 110], [0, 1, 1, 0], CL);
   const walkPhase = (walkX - 380) / 53;
-  const shake = night ? knockShake(g, EVENTS.knock_25 + 150) : 0;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 4370, to: 4608, scale: 1, push: 1.05, ox: 540, oy: 1056}]}>
-        {night ? (
-          <RumahSet frame={g} time="malam" room="lorong" fog={0.6} doorShake={shake} lampAt="none" moonShow={0.4} knockShadow={shake} knockFromTop={false} doorRibbon />
-        ) : (
-          <RumahSet frame={g} time="malam" room="jendela" fog={0.5} windowPhase={phase} doorShake={0} lampAt="none" />
-        )}
-        {!night && (
-          <>
-            <Fajar frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} smile={0.4} />
-            <Tata frame={g} g={g} x={800} width={220} smile={0.4} />
-          </>
-        )}
-        {night && (
-          <Fajar frame={g} g={g} x={300} lantern={1} headTurn={0.4} tremble={0.2} />
-        )}
+      <Cam g={g} shots={[{from: 2267, to: 2429, scale: 1.15, push: 1.03, ox: 540, oy: 1056}]}>
+        <GangSet frame={g} time="malam" fog={0.4} windowLit={1.2} houseWarm={1} />
+        <BuMinah frame={g} g={g} x={180} headDown={0.3} />
+        <ContactShadow x={walkX + 150} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} jawSet={0.4} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.45} />
+        <Fog frame={g} opacity={0.3} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 26 (baris 26) — komposisi Shot 01, ketukan dari LUAR ================= */
+/* ================= SHOT 17 (baris 17) — Raka memasukkan rol film baru ================= */
+const Shot17: React.FC<{g: number}> = ({g}) => {
+  const load = ramp(g, STARTS[16] + 20, STARTS[16] + 50, STARTS[16] + 80, STARTS[16] + 105);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2429, to: 2573, scale: 1.5, push: 1.03, ox: 640, oy: 1250}]}>
+        <GangSet frame={g} time="malam" fog={0.4} windowLit={1.2} />
+        <ContactShadow x={600} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={450} holdRoll={0.6 + load * 0.4} leanFwd={0.3} headDown={0.25} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 18 (baris 18) — Raka mengarahkan kamera, tekan sekali ================= */
+const Shot18: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2573, to: 2724, scale: 1.6, push: 1.03, ox: 640, oy: 1010}]}>
+        <GangSet frame={g} time="malam" fog={0.35} windowLit={1.2} />
+        <ContactShadow x={580} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} holdCamera={1} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 19 (baris 19) — KILAT kamera, jendela padam ================= */
+const Shot19: React.FC<{g: number}> = ({g}) => {
+  const fl = interpolate(g, [EVENTS.rana_19, EVENTS.rana_19 + 2, EVENTS.rana_19 + 3, EVENTS.rana_19 + 8], [0, 1, 1, 0], CL);
+  const lit = g < EVENTS.rana_19 + 2 ? 1.2 : 0;
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2724, to: 2882, scale: 2.0, push: 1.02, ox: 640, oy: 1020}]}>
+        <GangSet frame={g} time="malam" fog={0.3} windowLit={lit} flash={fl} />
+        <ContactShadow x={580} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} holdCamera={1} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 20 (baris 20) — Raka bingung: kok mati lampunya? ================= */
+const Shot20: React.FC<{g: number}> = ({g}) => {
+  const lower = interpolate(g, [STARTS[19] + 5, STARTS[19] + 45], [1, 0], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2882, to: 2994, scale: 1.35, push: 1.03, ox: 600, oy: 1010}]}>
+        <GangSet frame={g} time="malam" fog={0.4} windowLit={0} moonShow={0.3} />
+        {/* R73 frame-check f2940: gang gelap (jendela padam) — glow LEMBUT
+            supaya Raka tetap terpisah dari pintu tanpa merusak mood gelap */}
+        <div style={{position: 'absolute', left: 340, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,196,92,0.15) 0%, rgba(255,196,92,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={550} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={400} holdCamera={lower} headDown={0.2} />
+        <Dust frame={g} />
+        <Fog frame={g} opacity={0.3} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 21 (baris 21) — kamar gelap: cuci rol terakhir, tangan gemetar ================= */
+const Shot21: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2994, to: 3130, scale: 1.3, push: 1.03, ox: 540, oy: 1200}]}>
+        <DarkroomSet frame={g} photos={3} />
+        {/* R73 frame-check f3060: Raka menyatu dengan dinding kamar gelap */}
+        <div style={{position: 'absolute', left: 370, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,120,120,0.18) 0%, rgba(255,120,120,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
+        <ContactShadow x={580} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} tremble={0.55} holdRoll={0.8} headDown={0.3} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 22 (baris 22) — close-up FOTO TERAKHIR: jendela KOSONG ================= */
+const Shot22: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <FotoCetak frame={g} kind="kosong" pushIn={0.4} />
+      <Fog frame={g} opacity={0.25} />
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 23 (baris 23) — Raka bingung menunjuk foto jendela kosong ================= */
+const Shot23: React.FC<{g: number}> = ({g}) => {
+  const point = ramp(g, STARTS[22] + 10, STARTS[22] + 30, STARTS[22] + 60, STARTS[22] + 75);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 3298, to: 3427, scale: 1.4, push: 1.03, ox: 640, oy: 1100}]}>
+        <DarkroomSet frame={g} photos={3} />
+        <ContactShadow x={630} opacity={0.5} />
+        <RakaMemotret frame={g} g={g} x={480} holdPhoto={0.8} holdPhotoKind="kosong" point={point * 0.5} headDown={0.2} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 24 (baris 24) — PAYOFF: foto berubah, Raka di jendela =================
+   R76 (Paduka 2026-12-11 05.29 WIB): reveal DITAHAN + DIPERBESAR — foto
+   menunjukkan jendela KOSONG (sama seperti Shot 22) sampai kata "kini
+   berdiri dirinya sendiri" (f3510-3550), lalu jendela menyala + Raka
+   muncul (fade-in) + boom di mix. Foto DIPERBESAR (pushIn 2). Twist
+   yang lewat begitu saja = cacat penyajian. */
+const Shot24: React.FC<{g: number}> = ({g}) => {
+  const reveal = interpolate(g, [EVENTS.reveal_24 - 40, EVENTS.reveal_24], [0, 1], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <FotoCetak frame={g} kind="rakaDiJendela" pushIn={2} reveal={reveal} />
+      <Fog frame={g} opacity={0.2} />
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 25 (baris 25) — rumah akhirnya punya penghuni ================= */
+const Shot25: React.FC<{g: number}> = ({g}) => {
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 3608, to: 3781, scale: 1.05, push: 1.04, ox: 540, oy: 700}]}>
+        <GangSet frame={g} time="malam" fog={0.5} windowLit={1} windowRaka={1} moonShow={0.4} />
+        <Dust frame={g} />
+        <Fog frame={g} opacity={0.35} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 26 (baris 26) — komposisi Shot 01 terbalik + kartu penutup ================= */
 const Shot26: React.FC<{g: number}> = ({g}) => {
-  const shake = knockShake(g, STARTS[25] + 40);
+  const raise = interpolate(g, [STARTS[25] + 30, STARTS[25] + 80], [0, 1], CL);
   const cardIn = interpolate(g, [STARTS[25] + 205, STARTS[25] + 265], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 4608, to: 4933, scale: 1, push: 1.03, ox: 540, oy: 1056}]}>
-        <RumahSet frame={g} time="malam" room="lorong" fog={0.6} doorShake={shake} lampAt="lorong" moonShow={0.4} knockShadow={shake} knockFromTop doorRibbon />
-        <Fajar frame={g} g={g} x={200} holdBack={0.7} tremble={0.35} freeze={0.4} />
+      <Cam g={g} shots={[{from: 3781, to: 4138, scale: 1, push: 1.04, ox: 540, oy: 700}]}>
+        <GangSet frame={g} time="malam" fog={0.5} windowLit={1} windowRaka={raise} moonShow={0.4} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.4} />
+        <Fog frame={g} opacity={0.35} />
       </Cam>
-      <TitleCard frame={g} lines={['SATU VIDEO,', 'SATU LARANGAN.']} small="SILUET MALAM STORIES" show={cardIn} />
+      <TitleCard frame={g} lines={['RUMAH YANG MEMOTRET', 'PENGHUNINYA — TAMAT']} small="SILUET MALAM STORIES" show={cardIn} size={54} top="30%" />
     </AbsoluteFill>
   );
 };
@@ -540,49 +481,67 @@ const pick = (g: number, table: [number, number, React.FC<{g: number}>][]) => {
 const Opening: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.opening.from + frame;
-  const C = pick(g, [[0, 278, Shot01]]);
+  const C = pick(g, [[0, 129, Shot01]]);
   return <C g={g} />;
 };
 const Scene1: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s1.from + frame;
-  const C = pick(g, [[272, 278, Shot01], [278, 489, Shot02], [489, 684, Shot03], [684, 882, Shot04]]);
+  const C = pick(g, [[117, 129, Shot01], [129, 291, Shot02], [291, 420, Shot03]]);
   return <C g={g} />;
 };
 const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s2.from + frame;
-  const C = pick(g, [[876, 882, Shot04], [882, 1022, Shot05], [1022, 1148, Shot06], [1148, 1337, Shot07], [1337, 1586, Shot08]]);
+  const C = pick(g, [[414, 426, Shot03], [426, 629, Shot04], [629, 756, Shot05]]);
   return <C g={g} />;
 };
 const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s3.from + frame;
-  const C = pick(g, [[1580, 1586, Shot08], [1586, 1697, Shot09], [1697, 1802, Shot10], [1802, 2020, Shot11], [2020, 2100, Shot12], [2100, 2219, Shot13], [2219, 2428, Shot14]]);
+  const C = pick(g, [[750, 762, Shot06], [762, 933, Shot06], [933, 1076, Shot07], [1076, 1221, Shot08]]);
   return <C g={g} />;
 };
 const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s4.from + frame;
-  const C = pick(g, [[2422, 2428, Shot14], [2428, 2596, Shot15], [2596, 2713, Shot16], [2713, 2900, Shot17], [2900, 3146, Shot18]]);
+  const C = pick(g, [[1215, 1227, Shot08], [1227, 1356, Shot09], [1356, 1526, Shot10], [1526, 1649, Shot11]]);
   return <C g={g} />;
 };
 const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s5.from + frame;
-  const C = pick(g, [[3140, 3146, Shot18], [3146, 3313, Shot19], [3313, 3495, Shot20], [3495, 3711, Shot21], [3711, 3897, Shot22], [3897, 4152, Shot23]]);
+  const C = pick(g, [[1643, 1655, Shot11], [1655, 1816, Shot12], [1816, 1935, Shot13]]);
   return <C g={g} />;
 };
 const Scene6: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s6.from + frame;
-  const C = pick(g, [[4146, 4152, Shot23], [4152, 4370, Shot24], [4370, 4608, Shot25], [4608, 4882, Shot26]]);
+  const C = pick(g, [[1929, 1941, Shot13], [1941, 2106, Shot14], [2106, 2267, Shot15], [2267, 2423, Shot16]]);
+  return <C g={g} />;
+};
+const Scene7: React.FC = () => {
+  const frame = useCurrentFrame();
+  const g = SCENES.s7.from + frame;
+  const C = pick(g, [[2417, 2429, Shot16], [2429, 2573, Shot17], [2573, 2724, Shot18], [2724, 2882, Shot19], [2882, 2988, Shot20]]);
+  return <C g={g} />;
+};
+const Scene8: React.FC = () => {
+  const frame = useCurrentFrame();
+  const g = SCENES.s8.from + frame;
+  const C = pick(g, [[2982, 2994, Shot20], [2994, 3130, Shot21], [3130, 3298, Shot22], [3298, 3427, Shot23], [3427, 3602, Shot24]]);
+  return <C g={g} />;
+};
+const Scene9: React.FC = () => {
+  const frame = useCurrentFrame();
+  const g = SCENES.s9.from + frame;
+  const C = pick(g, [[3596, 3608, Shot24], [3608, 3781, Shot25], [3781, 4087, Shot26]]);
   return <C g={g} />;
 };
 const Closing: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.closing.from + frame;
-  const C = pick(g, [[4882, 4933, Shot26]]);
+  const C = pick(g, [[4081, 4138, Shot26]]);
   return <C g={g} />;
 };
 
@@ -592,7 +551,7 @@ const Subtitles: React.FC = () => {
   return (
     <>
       <div style={{position: 'absolute', top: 64, left: 0, right: 0, textAlign: 'center', fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: 26, letterSpacing: 3, color: 'rgba(255,255,255,0.88)', textShadow: '0 2px 0 #000, 0 0 14px rgba(0,0,0,0.9)'}}>
-        RUMAH TANPA BAYANGAN
+        RUMAH YANG MEMOTRET PENGHUNINYA
       </div>
       {SUBS.map((sub, i) => {
         const local = frame - sub.from;
@@ -618,7 +577,7 @@ const Subtitles: React.FC = () => {
   );
 };
 
-export const RumahTanpaBayanganVideo: React.FC = () => {
+export const RumahYangMemotretPenghuninyaVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Sequence from={SCENES.opening.from} durationInFrames={SCENES.opening.dur}><Opening /></Sequence>
@@ -628,6 +587,9 @@ export const RumahTanpaBayanganVideo: React.FC = () => {
       <Sequence from={SCENES.s4.from} durationInFrames={SCENES.s4.dur}><Scene4 /></Sequence>
       <Sequence from={SCENES.s5.from} durationInFrames={SCENES.s5.dur}><Scene5 /></Sequence>
       <Sequence from={SCENES.s6.from} durationInFrames={SCENES.s6.dur}><Scene6 /></Sequence>
+      <Sequence from={SCENES.s7.from} durationInFrames={SCENES.s7.dur}><Scene7 /></Sequence>
+      <Sequence from={SCENES.s8.from} durationInFrames={SCENES.s8.dur}><Scene8 /></Sequence>
+      <Sequence from={SCENES.s9.from} durationInFrames={SCENES.s9.dur}><Scene9 /></Sequence>
       <Sequence from={SCENES.closing.from} durationInFrames={SCENES.closing.dur}><Closing /></Sequence>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse 82% 60% at 50% 44%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.36) 74%, rgba(0,0,0,0.72) 100%)', pointerEvents: 'none'}} />
       <Subtitles />

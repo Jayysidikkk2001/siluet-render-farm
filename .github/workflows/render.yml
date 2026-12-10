@@ -34,11 +34,11 @@ on:
       composition:
         description: 'ID komposisi Remotion (lihat src/Root.tsx)'
         required: false
-        default: 'SumurTua'
+        default: 'RumahYangMemotretPenghuninya'
       total_frames:
         description: 'Jumlah total frame video (frame 0 .. total-1)'
         required: true
-        default: '4653'
+        default: '4138'
         type: number
       chunks:
         description: 'Jumlah job paralel (maks 20 jalan bareng di akun gratis)'
