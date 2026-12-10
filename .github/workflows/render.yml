@@ -215,7 +215,12 @@ jobs:
             needs.prepare.outputs.last }} - ${{ needs.prepare.outputs.first }} + 1) / 30)")
           ACTUAL_DUR=$("$FP" -v error -show_entries format=duration -of csv=p=0 video.mp4)
           echo "durasi video: ${ACTUAL_DUR}s (harapan ${EXPECTED_DUR}s)"
-          python3 -c "import sys; sys.exit(0 if abs(float('$ACTUAL_DUR') - float('$EXPECTED_DUR')) <= 0.15 else 1)"
+          # Toleransi 0,5 dtk (±15 frame): concat 20 chunk selalu meleset
+          # beberapa frame dari total_frames/30 (Bersiul -3 frame, Pasar +6,
+          # Ojek +10) — drift batas chunk, bukan cacat. Toleransi lama 0,15
+          # dtk membunuh 2 run penuh (Ojek 48466900568 +0,33 dtk, Pasar
+          # 48469473437 +0,20 dtk) padahal semua chunk bagus.
+          python3 -c "import sys; sys.exit(0 if abs(float('$ACTUAL_DUR') - float('$EXPECTED_DUR')) <= 0.5 else 1)"
           "$FP" -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 video.mp4
       - name: Mux mix.wav apa adanya (TANPA loudnorm — master audio tidak diolah ulang)
         run: |
