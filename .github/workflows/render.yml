@@ -1,29 +1,31 @@
-# Render farm kartun — REMOTION / animator-kit (Dutchman v2 dan seterusnya)
+# Render farm — REMOTION (adaptasi Zee dari workflow Boy)
 #
 # Cara pakai: tab Actions > "Render kartun (Remotion)" > Run workflow > isi input > Run.
 # Frame dibagi ke N job paralel (matrix); tiap job render 1 chunk MP4 (50-70 frame)
 # pakai Remotion CLI + Chromium Playwright + --gl=swangle, lalu upload chunk-nya
-# sebagai artifact. Job combine menggabungkan semua chunk, mux VO + loudnorm
-# (two-pass, target -14 LUFS) dengan STATIC ffmpeg — TANPA apt install ffmpeg.
+# sebagai artifact. Job combine menggabungkan semua chunk, lalu mux mix.wav
+# episode APA ADANYA (TANPA loudnorm — master audio sudah di-mix/master + QC,
+# tidak boleh diolah ulang; loudnorm -14 LUFS Boy hanya untuk VO mentah).
+# Static ffmpeg dari johnvansickle.com — TANPA apt install ffmpeg.
 #
-# Aturan yang diwarisi dari render lokal (PRODUKSI-DUTCHMAN-V2.md):
+# Aturan yang diwarisi (PRODUKSI-DUTCHMAN-V2.md + tes farm Zee):
 # - SELALU --concurrency=1 (concurrency 2 merusak frame jadi mosaik, terbukti).
-# - Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion
-#   (headless-shell tidak bisa membuat konteks WebGL di VM CPU-only — sama
-#   seperti di runner GitHub yang juga CPU-only, tanpa GPU).
+# - Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion.
 # - --gl=swangle (software GL) di semua render.
-#
-# Pelajaran dari run #5 (Dutchman v1, 2026-12-08): job combine CANCELLED setelah
-# 30m15s karena install ffmpeg via apt mirror yang lambat. Workflow ini TIDAK
-# PERNAH memanggil apt untuk ffmpeg — combine memakai static binary dari
-# johnvansickle.com (download ~80 MB, hitungan detik).
+# - Mux pakai -shortest: potongan tes (mis. 150 frame) audionya dipotong mengikuti
+#   durasi video; render penuh tidak terpengaruh berarti (mix 159,802 dtk vs video
+#   159,8 dtk — selisih ~2 frame di ekor kartu penutup).
 #
 # Tes kecil dulu sebelum render penuh (WAJIB):
-#   composition=Dutchman, total_frames=1350, chunks=1,
+#   composition=TumbalProyek, total_frames=4794, chunks=1,
 #   first_frame=0, last_frame=49, label=test50, with_audio=false
 #   -> 1 job render ~50 frame, combine menghasilkan video-only 1,67 detik.
-#   Download artifact final-test50, tonton: kapal + bulan + caption harus benar,
-#   tanpa mosaik/seam/frame hitam. Kalau lolos -> render penuh.
+# Tes audio (WAJIB sebelum render penuh episode):
+#   composition=TumbalProyek, total_frames=4794, chunks=1,
+#   first_frame=0, last_frame=149, label=audio150, with_audio=true,
+#   voice_file=public/assets/mix.wav
+#   -> final 5,00 detik DENGAN audio; cek level (volumedetect) harus mendekati
+#   mix asli (mean -17,3 dB / -15,78 LUFS), BUKAN -14 LUFS hasil loudnorm.
 name: Render kartun (Remotion)
 
 on:
@@ -32,11 +34,11 @@ on:
       composition:
         description: 'ID komposisi Remotion (lihat src/Root.tsx)'
         required: false
-        default: 'Dutchman'
+        default: 'TumbalProyek'
       total_frames:
         description: 'Jumlah total frame video (frame 0 .. total-1)'
         required: true
-        default: '1350'
+        default: '4794'
         type: number
       chunks:
         description: 'Jumlah job paralel (maks 20 jalan bareng di akun gratis)'
@@ -58,14 +60,14 @@ on:
         required: false
         default: 'dutchman-v2'
       with_audio:
-        description: 'Mux VO + loudnorm di job combine (voice.mp3 harus ada di repo)'
+        description: 'Mux mix.wav di job combine (mix.wav harus ada di repo)'
         required: false
         default: true
         type: boolean
       voice_file:
-        description: 'Path VO di repo (relatif terhadap root repo)'
+        description: 'Path mix.wav episode di repo (relatif terhadap root repo)'
         required: false
-        default: 'src/videos/dutchman/voice/voice.mp3'
+        default: 'public/assets/mix.wav'
 
 permissions:
   contents: read
@@ -178,7 +180,7 @@ jobs:
           if-no-files-found: error
 
   combine:
-    name: Gabung + mux VO + loudnorm
+    name: Gabung + mux mix (tanpa loudnorm)
     needs: [prepare, render]
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -199,7 +201,6 @@ jobs:
           echo "FF=$FF" >> "$GITHUB_ENV"
           echo "FP=$FP" >> "$GITHUB_ENV"
           "$FF" -version | head -n 2
-          "$FF" -hide_banner -filters 2>/dev/null | grep -q loudnorm && echo "filter loudnorm: OK" || { echo "loudnorm tidak ada di build ini"; exit 1; }
       - name: Cek kelengkapan chunk + gabung (re-encode)
         run: |
           EXPECTED=${{ needs.prepare.outputs.chunk_count }}
@@ -216,7 +217,7 @@ jobs:
           echo "durasi video: ${ACTUAL_DUR}s (harapan ${EXPECTED_DUR}s)"
           python3 -c "import sys; sys.exit(0 if abs(float('$ACTUAL_DUR') - float('$EXPECTED_DUR')) <= 0.15 else 1)"
           "$FP" -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 video.mp4
-      - name: Mux VO + loudnorm two-pass (target -14 LUFS, TP -1.5)
+      - name: Mux mix.wav apa adanya (TANPA loudnorm — master audio tidak diolah ulang)
         run: |
           VOICE="${{ inputs.voice_file }}"
           if [ "${{ inputs.with_audio }}" != "true" ] || [ ! -f "$VOICE" ]; then
@@ -224,41 +225,15 @@ jobs:
             cp video.mp4 final.mp4
             exit 0
           fi
-          echo "VO: $VOICE"
-          # Pass 1: ukur loudness VO
-          "$FF" -v info -i "$VOICE" -vn -af "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2> loudnorm1.log || true
-          python3 - <<'EOF'
-          import json, re, sys
-          log = open('loudnorm1.log').read()
-          m = re.search(r'\{[^{}]*"input_i"[^{}]*\}', log, re.S)
-          vals = {}
-          if m:
-              try:
-                  d = json.loads(m.group(0))
-                  for k in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset"):
-                      vals[k] = d.get(k, "")
-              except Exception as e:
-                  print(f"parse JSON loudnorm gagal: {e}")
-          with open('measured.env', 'w') as f:
-              for k, v in vals.items():
-                  f.write(f"{k}={v}\n")
-          print("measured:", vals if vals else "KOSONG -> fallback single-pass")
-          EOF
-          set -a; . ./measured.env 2>/dev/null; set +a
-          if [ -n "${input_i:-}" ]; then
-            echo "Two-pass loudnorm dengan measured values"
-            "$FF" -v error -y -i video.mp4 -i "$VOICE" -filter_complex \
-              "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$input_i:measured_TP=$input_tp:measured_LRA=$input_lra:measured_thresh=$input_thresh:offset=$target_offset:linear=true[aout]" \
-              -map 0:v -map "[aout]" -c:v copy -c:a aac -b:a 192k -movflags +faststart final.mp4
-          else
-            echo "Fallback: single-pass loudnorm"
-            "$FF" -v error -y -i video.mp4 -i "$VOICE" -af \
-              "loudnorm=I=-14:TP=-1.5:LRA=11" \
-              -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart final.mp4
-          fi
-          echo "--- loudness final (ukur ulang) ---"
-          "$FF" -v info -i final.mp4 -vn -af "loudnorm=print_format=json" -f null - 2>&1 | grep -A12 '"input_i"' || true
-          "$FP" -v error -show_entries stream=codec_type,codec_name -show_entries format=duration -of default=noprint_wrappers=1 final.mp4
+          echo "Mix: $VOICE (dimux apa adanya, tanpa perubahan level)"
+          # -shortest: potongan tes audionya dipotong mengikuti durasi video
+          # (mix penuh 159,8 dtk vs video tes 5 dtk). Render penuh tidak
+          # terpengaruh berarti (selisih ~2 frame di ekor kartu penutup).
+          "$FF" -v error -y -i video.mp4 -i "$VOICE" \
+            -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4
+          echo "--- level audio final (harus mendekati mix asli, BUKAN -14 LUFS) ---"
+          "$FF" -i final.mp4 -vn -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" || true
+          "$FP" -v error -show_entries stream=codec_type,codec_name,sample_rate -show_entries format=duration -of default=noprint_wrappers=1 final.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: final-${{ inputs.label }}
