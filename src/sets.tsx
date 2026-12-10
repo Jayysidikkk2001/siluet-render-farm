@@ -656,10 +656,19 @@ export const DarkroomSet: React.FC<{
           <rect x="528" y="1306" width="24" height="24" fill="#f5a623" />
         </g>
       )}
-      {/* rol film + kamera di meja */}
+      {/* rol film + kamera di meja.
+          C2 (audit ulang v1): rol di meja DIGAMBAR ULANG sebagai SILINDER
+          (tutup elips + pita label) + lidah film berlubang — tanpa
+          lingkaran lensa, supaya tidak terbaca sebagai kamera kedua. */}
       <g transform="translate(240 1240)">
-        <rect x="-16" y="-20" width="32" height="44" rx="6" fill="#1a1a1a" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
-        <path d="M-6 24 L-10 52 L6 52 L2 24 Z" fill="#c9b896" />
+        <rect x="-16" y="-20" width="32" height="44" rx="6" fill="#2a2a2e" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+        <ellipse cx="0" cy="-20" rx="16" ry="5" fill="#4a4a52" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" />
+        <rect x="-16" y="-2" width="32" height="8" fill="#8a7a4a" />
+        <path d="M-7 24 L-10 52 L10 52 L7 24 Z" fill="#c9b896" />
+        <g fill="rgba(60,45,20,0.7)">
+          <rect x="-8" y="30" width="3" height="3.5" /><rect x="5" y="30" width="3" height="3.5" />
+          <rect x="-8" y="40" width="3" height="3.5" /><rect x="5" y="40" width="3" height="3.5" />
+        </g>
       </g>
       <g transform="translate(820 1230)">
         <rect x="-38" y="-20" width="68" height="40" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.6)" strokeWidth="2.5" />
@@ -727,23 +736,49 @@ export const FotoCetak: React.FC<{frame: number; kind?: FotoKind; pushIn?: numbe
           )}
           {kind === 'dariDalam' && (
             <g>
-              {/* sudut dari dalam jendela: kusen di tepi + gang di bawah */}
+              {/* M3 (audit ulang v1): sudut DARI DALAM jendela DIGAMBAR ULANG.
+                  Versi lama: Raka TERLALU BESAR menutupi hampir seluruh
+                  jendela + "rumah seberang" hanya 2 kotak cokelat abstrak —
+                  tidak terbaca sebagai gang. Sekarang: Raka DIPERKECIL
+                  (0,62x) + digeser ke KANAN, gang + rumah seberang + lampu
+                  jalan terbaca jelas di 2/3 kiri frame. Urutan: langit/gang/
+                  rumah -> kusen jendela -> Raka (paling depan, di jendela). */}
               <rect x="30" y="30" width="700" height="760" fill="#3a2a1a" />
-              <rect x="90" y="120" width="580" height="480" fill="#0d0f1e" />
-              <g stroke="rgba(255,214,130,0.5)" strokeWidth="4">
+              {/* langit malam di atas gang */}
+              <rect x="90" y="120" width="580" height="200" fill="#0d0f1e" />
+              {/* tanah gang */}
+              <rect x="90" y="320" width="580" height="280" fill="#1c1206" />
+              {/* rumah-rumah seberang: atap segitiga + dinding + jendela menyala */}
+              <g>
+                <path d="M110 420 L170 360 L230 420 Z" fill="#0d0805" />
+                <rect x="120" y="420" width="100" height="70" fill="#241708" stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
+                <rect x="140" y="435" width="20" height="26" fill="#f5a623" />
+                <rect x="180" y="435" width="16" height="20" fill="#f5a623" opacity="0.7" />
+                <path d="M270 420 L330 355 L390 420 Z" fill="#0d0805" />
+                <rect x="280" y="420" width="100" height="70" fill="#241708" stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
+                <rect x="300" y="435" width="20" height="26" fill="#f5a623" />
+                <rect x="340" y="435" width="16" height="20" fill="#f5a623" opacity="0.7" />
+                <path d="M430 420 L490 360 L550 420 Z" fill="#0d0805" />
+                <rect x="440" y="420" width="100" height="70" fill="#241708" stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
+                <rect x="460" y="435" width="20" height="26" fill="#f5a623" />
+              </g>
+              {/* jalan gang + garis tengah */}
+              <rect x="90" y="490" width="580" height="110" fill="#241708" />
+              <path d="M90 545 L670 545" stroke="rgba(255,214,130,0.35)" strokeWidth="4" strokeDasharray="24 18" />
+              {/* lampu jalan di celah rumah 1-2 + genangan cahaya */}
+              <circle cx="250" cy="372" r="70" fill="url(#mg-winglow)" opacity="0.55" />
+              <path d="M250 490 L250 380" stroke="#0d0805" strokeWidth="8" strokeLinecap="round" />
+              <circle cx="250" cy="372" r="10" fill="#f5a623" />
+              <ellipse cx="250" cy="545" rx="70" ry="14" fill="url(#mg-winglow)" opacity="0.5" />
+              {/* kusen jendela (bingkai + palang) di depan pemandangan */}
+              <g stroke="rgba(255,214,130,0.55)" strokeWidth="5" fill="none">
                 <path d="M90 120 L670 120 M90 600 L670 600 M90 120 L90 600 M670 120 L670 600" />
                 <path d="M380 120 L380 600 M90 360 L670 360" />
               </g>
-              {/* gang + rumah seberang terlihat dari atas */}
-              <rect x="130" y="420" width="500" height="140" fill="#1c1206" />
-              <rect x="150" y="440" width="120" height="100" fill="#241708" stroke="rgba(255,214,130,0.3)" strokeWidth="2" />
-              <rect x="480" y="440" width="120" height="100" fill="#241708" stroke="rgba(255,214,130,0.3)" strokeWidth="2" />
-              {/* R73 frame-check f1730: lingkaran glow datar terbaca cacat —
-                  GANTI gradien radial lembut */}
-              <circle cx="200" cy="600" r="90" fill="url(#mg-winglow)" opacity="0.5" />
-              {/* Raka berdiri di jendela (di dalam foto) — DIPERBESAR +
-                  helai rambut + rim light supaya figur terbaca sekali lirik */}
-              <g>
+              {/* Raka berdiri di jendela (di dalam foto) — DIPERKECIL +
+                  digeser kanan supaya gang terbaca; helai rambut + rim
+                  light supaya figur terbaca sekali lirik */}
+              <g transform="translate(317 180) scale(0.62)">
                 {/* R74: jambul spiky Raka Memotret di atas kepala */}
                 <path d="M356 178 L364 158 L372 176 Z" fill="#04060a" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" />
                 <path d="M384 176 L392 156 L400 176 Z" fill="#04060a" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" />

@@ -62,6 +62,8 @@ export const Figure: React.FC<{
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   holdCamera?: number; holdRoll?: number; holdPhoto?: number;
+  chestCam?: number; // R77: 0 = kamera dada disembunyikan (kamera ada di meja/di tangan lain) — default 1
+  headFlip?: number; // M4: 0..1 kepala menoleh ke kiri (flip cermin di sumbu kepala) — menoleh ke orang di belakang
   holdPhotoKind?: 'jendela' | 'dariDalam' | 'kosong'; // isi foto di genggaman (R73: Shot 13 = dariDalam, Shot 23 = kosong)
 }> = ({
   frame, variant, subs, pose = 'stand', sitAmt, crouchAmt, sitFloorAmt, bobY = 0,
@@ -77,7 +79,7 @@ export const Figure: React.FC<{
   pullRope = 0, pullBoth = 0, tieRope = 0, pour = 0,
   stepBack = 0, jawSet = 0, rope = 0, bucket = 0, pail = 0, gapit = 0,
   leanIn = 0, holdLetter = 0, hugChild = 0, coverMouth = 0, doll = 0,
-  holdCamera = 0, holdRoll = 0, holdPhoto = 0, holdPhotoKind = 'jendela',
+  holdCamera = 0, holdRoll = 0, holdPhoto = 0, chestCam = 1, headFlip = 0, holdPhotoKind = 'jendela',
 }) => {
   const ph = walkPhase ?? frame * 0.24;
   const slim = variant === 'raka' ? 0.94 : variant === 'pakhaji' ? 1.06 : variant === 'edo' ? 1.07 : variant === 'fajar' ? 0.97 : variant === 'tata' ? 0.62 : variant === 'bundo' || variant === 'opung' || variant === 'embahimas' || variant === 'sastro' || variant === 'buminah' ? 0.97 : 1;
@@ -203,8 +205,8 @@ export const Figure: React.FC<{
     handX = mix(handX, 206, holdCamera); handY = mix(handY, 122, holdCamera);
     elbX = mix(elbX, 192, holdCamera); elbY = mix(elbY, 204, holdCamera);
   }
-  if (holdRoll > 0) { // rol film dipegang di depan dada
-    handX = mix(handX, 220, holdRoll); handY = mix(handY, 300, holdRoll);
+  if (holdRoll > 0) { // rol film dipegang di depan dada; reachDown = celup ke nampan (M2 Shot 21: tangan turun ke cairan)
+    handX = mix(handX, 220, holdRoll); handY = mix(handY, 300 + reachDown * 90, holdRoll);
     elbX = mix(elbX, 196, holdRoll); elbY = mix(elbY, 262, holdRoll);
   }
   if (holdPhoto > 0) { // foto cetak dipegang dua tangan di depan dada (dibaca)
@@ -462,8 +464,11 @@ export const Figure: React.FC<{
                       per shot (R69 lanjutan: prop permanen vs prop dipegang
                       harus saling eksklusif). Crossfade halus opacity
                       1-holdCamera (tanpa hard threshold); strap tetap
-                      terlihat karena strap bukan kamera. */}
-                  <g opacity={Math.max(0, Math.min(1, 1 - holdCamera))}>
+                      terlihat karena strap bukan kamera.
+                      R77 lanjutan (audit ulang v1): chestCam=0 menyembunyikan
+                      kamera dada saat kamera ada DI MEJA (kamar gelap S09/
+                      S11/S21) — satu kamera per shot, yang di meja. */}
+                  <g opacity={Math.max(0, Math.min(1, chestCam * (1 - holdCamera)))}>
                     {/* kamera analog menggantung di dada (bodi + lensa) */}
                     <rect x="168" y="300" width="52" height="36" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.65)" strokeWidth="2.5" />
                     <circle cx="194" cy="318" r="12" fill="#1a2436" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
@@ -662,8 +667,11 @@ export const Figure: React.FC<{
               )}
               {/* leher (massa lebar, tanpa celah terang) */}
               <path d="M130 184 L138 142 L178 142 L186 184 Z" fill={INK} />
-              {/* kepala (profil menghadap kanan) */}
-              <g transform={`rotate(${headTilt} 156 152)`}>
+              {/* kepala (profil menghadap kanan). M4 (Shot 16): headFlip 0..1
+                  = kepala menoleh ke KIRI (cermin di sumbu x=156) — ramp
+                  0→1 menganimasikan kepala berputar ke orang di belakang;
+                  headFlip=0 sama persis dengan rotate lama (tidak berubah). */}
+              <g transform={`translate(156 152) scale(${1 - 2 * Math.max(0, Math.min(1, headFlip))} 1) rotate(${headTilt}) translate(-156 -152)`}>
                 <circle cx="160" cy={headCY} r={headR} fill={INK} />
                 <path d={`M${noseX} ${headCY - 6} L${noseX + noseLen} ${headCY + 8} L${noseX} ${headCY + noseLen + 2} Z`} fill={INK} />
                 {/* rim light tepi wajah (sisi lampu) — R73: diperkuat untuk
@@ -980,18 +988,30 @@ export const Figure: React.FC<{
                   <circle cx="-8" cy="26" r="8" fill={INK} />
                 </g>
               )}
-              {/* ROL FILM di genggaman (Raka Memotret): silinder kecil +
-                  lidah film menjuntai — jangkar = tangan HASIL HITUNG (R64). */}
+              {/* ROL FILM di genggaman (Raka Memotret): SILINDER + lidah film
+                  berlubang — jangkar = tangan HASIL HITUNG (R64).
+                  C2 (audit ulang v1): DIGAMBAR ULANG — versi lama (kotak +
+                  lingkaran mirip lensa) sekali lirik terbaca sebagai KAMERA
+                  KEDUA. Sekarang: badan silinder (tutup atas ELIPS = bukti
+                  silinder, bukan kotak datar) + pita label kuningan +
+                  lidah film strip dengan lubang sprocket di kedua tepi.
+                  TANPA lingkaran lensa/viewfinder — bentuk beda tegas dari
+                  kamera. */}
               {holdRoll > 0.05 && (
                 <g opacity={holdRoll} transform={`translate(${handX} ${handY})`}>
                   {/* R73: rol film DIPERBESAR (+25%) + rim diperkuat supaya
                       objek kunci terbaca sekali lirik */}
-                  <rect x="-20" y="-40" width="40" height="54" rx="6" fill="#1a1a1a" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
-                  <rect x="-20" y="-40" width="40" height="12" rx="6" fill="#3a3a3a" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
-                  <path d="M-8 14 L-12 54 L8 54 L4 14 Z" fill="#c9b896" stroke="rgba(255,214,130,0.6)" strokeWidth="1.5" />
-                  <path d="M-12 28 L8 28" stroke="rgba(60,45,20,0.5)" strokeWidth="1.5" />
-                  <circle cx="0" cy="-13" r="11" fill={INK} />
-                  <circle cx="0" cy="-13" r="5" fill="#3a3a3a" />
+                  <rect x="-20" y="-40" width="40" height="54" rx="6" fill="#2a2a2e" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
+                  <ellipse cx="0" cy="-40" rx="20" ry="6" fill="#4a4a52" stroke="rgba(255,214,130,0.7)" strokeWidth="2" />
+                  <ellipse cx="0" cy="14" rx="20" ry="5" fill="#1a1a1e" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" />
+                  <rect x="-20" y="-14" width="40" height="10" fill="#8a7a4a" stroke="rgba(255,214,130,0.5)" strokeWidth="1" />
+                  <rect x="-10" y="14" width="20" height="40" fill="#c9b896" stroke="rgba(255,214,130,0.6)" strokeWidth="1.5" />
+                  <g fill="rgba(60,45,20,0.7)">
+                    <rect x="-8" y="20" width="3.5" height="4" /><rect x="4.5" y="20" width="3.5" height="4" />
+                    <rect x="-8" y="30" width="3.5" height="4" /><rect x="4.5" y="30" width="3.5" height="4" />
+                    <rect x="-8" y="40" width="3.5" height="4" /><rect x="4.5" y="40" width="3.5" height="4" />
+                  </g>
+                  <path d="M-10 28 L10 28" stroke="rgba(60,45,20,0.5)" strokeWidth="1.5" />
                 </g>
               )}
               {/* FOTO CETAK di genggaman (Raka Memotret): kertas foto +
@@ -1135,6 +1155,7 @@ export const CharacterStage: React.FC<{
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   holdCamera?: number; holdRoll?: number; holdPhoto?: number;
+  chestCam?: number; headFlip?: number;
   holdPhotoKind?: 'jendela' | 'dariDalam' | 'kosong';
 }> = (props) => {
   const {frame, g, x, variant, speaker, width = 300, ground = 1460, flip = false, shadow = true} = props;
@@ -1167,6 +1188,7 @@ export const CharacterStage: React.FC<{
           stepBack={props.stepBack} jawSet={props.jawSet} rope={props.rope} bucket={props.bucket} pail={props.pail} gapit={props.gapit}
           leanIn={props.leanIn} holdLetter={props.holdLetter} hugChild={props.hugChild} coverMouth={props.coverMouth} doll={props.doll}
           holdCamera={props.holdCamera} holdRoll={props.holdRoll} holdPhoto={props.holdPhoto} holdPhotoKind={props.holdPhotoKind}
+          chestCam={props.chestCam} headFlip={props.headFlip}
         />
       </div>
     </div>

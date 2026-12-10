@@ -200,7 +200,7 @@ const Shot09: React.FC<{g: number}> = ({g}) => {
         {/* R73 frame-check f1290: Raka gelap-di-atas-gelap di kamar gelap */}
         <div style={{position: 'absolute', left: 370, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,120,120,0.18) 0%, rgba(255,120,120,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
         <ContactShadow x={580} opacity={0.5} />
-        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} reachDown={0.5 + lift * 0.3} headDown={0.3} />
+        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} reachDown={0.5 + lift * 0.3} headDown={0.3} chestCam={0} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
@@ -222,14 +222,18 @@ const Shot10: React.FC<{g: number}> = ({g}) => {
 
 /* ================= SHOT 11 (baris 11) — Raka menghitung foto, kok 37? ================= */
 const Shot11: React.FC<{g: number}> = ({g}) => {
-  const p37 = interpolate(g, [STARTS[10] + 60, STARTS[10] + 95], [0, 1], CL);
+  // M1 (audit ulang v1): foto ke-37 WAJIB terlihat SELAMA beat menghitung —
+  // ramp lama [60,95] baru muncul di ujung shot (f1590 opacity ~0,11).
+  // Ramp baru [5,35]: foto terpisah penuh di meja sejak awal hitungan.
+  const p37 = interpolate(g, [STARTS[10] + 5, STARTS[10] + 35], [0, 1], CL);
   const count = ramp(g, STARTS[10] + 5, STARTS[10] + 25, STARTS[10] + 55, STARTS[10] + 75);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <Cam g={g} shots={[{from: 1526, to: 1655, scale: 1.4, push: 1.03, ox: 540, oy: 1350}]}>
         <DarkroomSet frame={g} photos={5} photo37={p37} />
         <ContactShadow x={570} opacity={0.5} />
-        <RakaMemotret frame={g} g={g} x={420} reachDown={0.4} countThree={count * 0.5} headDown={0.35} />
+        {/* R77: kamera dada disembunyikan — kamera ada DI MEJA (set) */}
+        <RakaMemotret frame={g} g={g} x={420} reachDown={0.4} countThree={count * 0.5} headDown={0.35} chestCam={0} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
@@ -308,13 +312,18 @@ const Shot16: React.FC<{g: number}> = ({g}) => {
   const walkX = interpolate(g, [STARTS[15], STARTS[15] + 110], [380, 560], CL);
   const walkAmt = interpolate(g, [STARTS[15], STARTS[15] + 12, STARTS[15] + 98, STARTS[15] + 110], [0, 1, 1, 0], CL);
   const walkPhase = (walkX - 380) / 53;
+  // M4 (audit ulang v1): Raka MENOLEH ke Bu Minah sambil bicara — kepala
+  // berputar ke kiri (headFlip ramp 0→1 di awal dialog, kembali 0 di
+  // ujung) sambil badan tetap berjalan ke kanan. Bukan flip badan
+  // (itu jalan mundur — lihat Shot15).
+  const lookBack = ramp(g, STARTS[15] + 5, STARTS[15] + 15, STARTS[15] + 95, STARTS[15] + 110);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
       <Cam g={g} shots={[{from: 2267, to: 2429, scale: 1.15, push: 1.03, ox: 540, oy: 1056}]}>
         <GangSet frame={g} time="malam" fog={0.4} windowLit={1.2} houseWarm={1} />
         <BuMinah frame={g} g={g} x={180} headDown={0.3} />
         <ContactShadow x={walkX + 150} opacity={0.5} />
-        <RakaMemotret frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} jawSet={0.4} />
+        <RakaMemotret frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.3} jawSet={0.4} headFlip={lookBack} />
         <Dust frame={g} />
         <Fog frame={g} opacity={0.3} />
       </Cam>
@@ -357,7 +366,12 @@ const Shot19: React.FC<{g: number}> = ({g}) => {
   const lit = g < EVENTS.rana_19 + 2 ? 1.2 : 0;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2724, to: 2882, scale: 2.0, push: 1.02, ox: 640, oy: 1020}]}>
+      {/* M5 (audit ulang v1): framing storyboard = close-up tangan+kamera.
+          Scale 2,4 (oy 1020) MEMOTONG jendela menyala di atas frame —
+          beat "jendela padam" hilang. Kompromi: scale 2,2 + oy 950
+          (jendela penuh tetap di frame, tangan+kamera lebih besar).
+          Dicek still f2735/f2750; bila jendela terpotong, kembalikan 2,0. */}
+      <Cam g={g} shots={[{from: 2724, to: 2882, scale: 2.2, push: 1.02, ox: 640, oy: 950}]}>
         <GangSet frame={g} time="malam" fog={0.3} windowLit={lit} flash={fl} />
         <ContactShadow x={580} opacity={0.5} />
         <RakaMemotret frame={g} g={g} x={430} holdCamera={1} />
@@ -395,7 +409,10 @@ const Shot21: React.FC<{g: number}> = ({g}) => {
         {/* R73 frame-check f3060: Raka menyatu dengan dinding kamar gelap */}
         <div style={{position: 'absolute', left: 370, top: 880, width: 420, height: 560, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,120,120,0.18) 0%, rgba(255,120,120,0) 70%)', filter: 'blur(12px)', pointerEvents: 'none'}} />
         <ContactShadow x={580} opacity={0.5} />
-        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} tremble={0.55} holdRoll={0.8} headDown={0.3} />
+        {/* R77: kamera dada disembunyikan — kamera ada DI MEJA (set).
+            M2: reachDown 0,8 = tangan + rol turun mencelup ke nampan
+            (holdRoll ikut reachDown — lihat Figure.tsx). */}
+        <RakaMemotret frame={g} g={g} x={430} leanFwd={0.5} tremble={0.55} holdRoll={0.8} headDown={0.3} chestCam={0} reachDown={0.8} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>

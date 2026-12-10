@@ -26,6 +26,7 @@ export type RakaMemotretProps = {
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   holdCamera?: number; holdRoll?: number; holdPhoto?: number;
+  chestCam?: number; headFlip?: number;
   holdPhotoKind?: 'jendela' | 'dariDalam' | 'kosong';
   width?: number;
 };
