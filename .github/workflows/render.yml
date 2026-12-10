@@ -13,19 +13,19 @@
 # - Browser HARUS Chromium full (Playwright), BUKAN headless-shell Remotion.
 # - --gl=swangle (software GL) di semua render.
 # - Mux pakai -shortest: potongan tes (mis. 150 frame) audionya dipotong mengikuti
-#   durasi video; render penuh tidak terpengaruh berarti (mix 159,802 dtk vs video
-#   159,8 dtk — selisih ~2 frame di ekor kartu penutup).
+#   durasi video; render penuh tidak terpengaruh berarti (mix 162,628 dtk vs video
+#   162,6 dtk — selisih ~2 frame di ekor kartu penutup).
 #
 # Tes kecil dulu sebelum render penuh (WAJIB):
-#   composition=BersiulKebunTeh, total_frames=4426, chunks=1,
+#   composition=OjekOnline, total_frames=4879, chunks=1,
 #   first_frame=0, last_frame=49, label=test50, with_audio=false
 #   -> 1 job render ~50 frame, combine menghasilkan video-only 1,67 detik.
 # Tes audio (WAJIB sebelum render penuh episode):
-#   composition=BersiulKebunTeh, total_frames=4426, chunks=1,
+#   composition=OjekOnline, total_frames=4879, chunks=1,
 #   first_frame=0, last_frame=149, label=audio150, with_audio=true,
 #   voice_file=public/assets/mix.wav
 #   -> final 5,00 detik DENGAN audio; cek level (volumedetect) harus mendekati
-#   mix asli (mean -17,3 dB / -15,75 LUFS), BUKAN -14 LUFS hasil loudnorm.
+#   mix asli (mean -17,3 dB / -15,99 LUFS), BUKAN -14 LUFS hasil loudnorm.
 name: Render kartun (Remotion)
 
 on:
@@ -34,11 +34,11 @@ on:
       composition:
         description: 'ID komposisi Remotion (lihat src/Root.tsx)'
         required: false
-        default: 'BersiulKebunTeh'
+        default: 'OjekOnline'
       total_frames:
         description: 'Jumlah total frame video (frame 0 .. total-1)'
         required: true
-        default: '4426'
+        default: '4879'
         type: number
       chunks:
         description: 'Jumlah job paralel (maks 20 jalan bareng di akun gratis)'
@@ -227,7 +227,7 @@ jobs:
           fi
           echo "Mix: $VOICE (dimux apa adanya, tanpa perubahan level)"
           # -shortest: potongan tes audionya dipotong mengikuti durasi video
-          # (mix penuh 159,8 dtk vs video tes 5 dtk). Render penuh tidak
+          # (mix penuh 162,6 dtk vs video tes 5 dtk). Render penuh tidak
           # terpengaruh berarti (selisih ~2 frame di ekor kartu penutup).
           "$FF" -v error -y -i video.mp4 -i "$VOICE" \
             -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart final.mp4
