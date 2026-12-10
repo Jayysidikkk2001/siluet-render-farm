@@ -1,4 +1,4 @@
-export const TOTAL_FRAMES = 4632;
-export const SCENES = {opening: {from: 0, dur: 156}, s1: {from: 156, dur: 166}, s2: {from: 322, dur: 953}, s3: {from: 1275, dur: 625}, s4: {from: 1900, dur: 774}, s5: {from: 2674, dur: 944}, s6: {from: 3618, dur: 963}, closing: {from: 4581, dur: 51}};
-export const EVENTS = {bucket_creak_1: 48, lantern_edge: 171, steps_fence: 337, rope_creak_8: 1296, drip_9: 1460, rope_slack_11: 1767, rope_tight_13: 2049, bucket_creak_16: 2523, rope_tie_19: 3067, pour_20: 3248, steps_home: 3308, hush: 3582, steps_morning: 3633, birds_morning: 3639, bucket_creak_25: 4194, endcard: 4328};
-export const STARTS: Record<number, number> = {0: 18, 1: 162, 2: 328, 3: 492, 4: 682, 5: 848, 6: 1078, 7: 1281, 8: 1430, 9: 1602, 10: 1752, 11: 1906, 12: 2034, 13: 2179, 14: 2356, 15: 2508, 16: 2680, 17: 2869, 18: 3052, 19: 3233, 20: 3436, 21: 3624, 22: 3804, 23: 3999, 24: 4179, 25: 4337};
+export const TOTAL_FRAMES = 4933;
+export const SCENES = {opening: {from: 0, dur: 272}, s1: {from: 272, dur: 604}, s2: {from: 876, dur: 704}, s3: {from: 1580, dur: 842}, s4: {from: 2422, dur: 718}, s5: {from: 3140, dur: 1006}, s6: {from: 4146, dur: 736}, closing: {from: 4882, dur: 51}};
+export const EVENTS = {knock_8: 1352, knock_25: 4385, gong_24: 4167, hush: 4110, endcard: 4599};
+export const STARTS: Record<number, number> = {0: 18, 1: 278, 2: 489, 3: 684, 4: 882, 5: 1022, 6: 1148, 7: 1337, 8: 1586, 9: 1697, 10: 1802, 11: 2020, 12: 2100, 13: 2219, 14: 2428, 15: 2596, 16: 2713, 17: 2900, 18: 3146, 19: 3313, 20: 3495, 21: 3711, 22: 3897, 23: 4152, 24: 4370, 25: 4608};

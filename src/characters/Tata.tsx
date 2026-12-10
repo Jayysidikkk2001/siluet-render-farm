@@ -3,17 +3,11 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* BAGAS — pemuda Klaten, 26 tahun, PROTAGONIS (modul karakter bersama;
-   SEMUA scene import ini, jangan gambar ulang). Kemeja gelap lengan panjang
-   digulung siku + kerah + 2 kancing amber, celana digulung betis, sandal
-   jepit. Rambut pendek R66: belahan + helai terlihat, garis amber tipis.
-   Signature props: TIMBA KAYU (di tangan saat menimba; ditarik ke atas
-   dengan kedua tangan di klimaks), TALI TAMBANG (di tangan — mengendur
-   lalu menegang sendiri; diikat ke tiang sumur di klimaks), EMBER SENG
-   (di tanah samping sumur; diisi penuh di klimaks; dibawa pulang penuh).
-   Pose baru: pullRope, pullBoth, tieRope, pour, stepBack, jawSet.
-   Suara m28. */
-export type BagasProps = {
+/* TATA — anak perempuan ~7-8 tahun, putri Santi-Edo.
+   JAUH lebih kecil dari dewasa (lebar 190, ~64% tinggi Fajar),
+   rambut sebahu + jepit amber, gaun anak, mata besar. Signature props:
+   boneka/kain kecil (Shot 07), selimut (Shot 10). */
+export type TataProps = {
   frame: number; g: number; x: number; ground?: number; flip?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
@@ -29,9 +23,11 @@ export type BagasProps = {
   basket?: number; staff?: number; earCover?: number;
   pullRope?: number; pullBoth?: number; tieRope?: number; pour?: number;
   stepBack?: number; jawSet?: number; rope?: number; bucket?: number; pail?: number;
-  width?: number; // lebar wrapper (default 300; siluet jauh lebih kecil)
+  gapit?: number;
+  leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
+  width?: number;
 };
 
-export const Bagas: React.FC<BagasProps> = (props) => (
-  <CharacterStage {...props} variant="bagas" speaker="BAGAS" width={props.width ?? 300} />
+export const Tata: React.FC<TataProps> = (props) => (
+  <CharacterStage {...props} variant="tata" speaker="TATA" width={props.width ?? 190} />
 );

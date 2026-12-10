@@ -17,7 +17,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
    Pose duduk = blend numerik (sitAmt 0..1) dari POSE_LEGS.
    Lengan dua segmen, siku terlihat di SEMUA pose. Idle hidup wajib:
    napas, kedip (tiap ~115 frame), gerak kepala, goyang lengan. */
-export type Variant = 'raka' | 'mbahsari' | 'darto' | 'pakhaji' | 'pakwiryo' | 'bulastri' | 'rangga' | 'nenek' | 'bundo' | 'ranggakecil' | 'saut' | 'opung' | 'deden' | 'embahimas' | 'bagas' | 'mbahwiryo';
+export type Variant = 'raka' | 'mbahsari' | 'darto' | 'pakhaji' | 'pakwiryo' | 'bulastri' | 'rangga' | 'nenek' | 'bundo' | 'ranggakecil' | 'saut' | 'opung' | 'deden' | 'embahimas' | 'bagas' | 'mbahwiryo' | 'sastro' | 'fajar' | 'edo' | 'tata';
 
 export const Figure: React.FC<{
   frame: number;
@@ -59,6 +59,8 @@ export const Figure: React.FC<{
   basket?: number; staff?: number; earCover?: number;
   pullRope?: number; pullBoth?: number; tieRope?: number; pour?: number;
   stepBack?: number; jawSet?: number; rope?: number; bucket?: number; pail?: number;
+  gapit?: number;
+  leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
 }> = ({
   frame, variant, subs, pose = 'stand', sitAmt, crouchAmt, sitFloorAmt, bobY = 0,
   walkAmt = 0, walkPhase, walkSwing = 27, walkKnee = 44, speaking = false, speakBob: sb = 0,
@@ -71,10 +73,11 @@ export const Figure: React.FC<{
   countThree = 0, whistle = 0, headShake = 0, headNod = 0,
   basket = 0, staff = 0, earCover = 0,
   pullRope = 0, pullBoth = 0, tieRope = 0, pour = 0,
-  stepBack = 0, jawSet = 0, rope = 0, bucket = 0, pail = 0,
+  stepBack = 0, jawSet = 0, rope = 0, bucket = 0, pail = 0, gapit = 0,
+  leanIn = 0, holdLetter = 0, hugChild = 0, coverMouth = 0, doll = 0,
 }) => {
   const ph = walkPhase ?? frame * 0.24;
-  const slim = variant === 'raka' ? 0.94 : variant === 'pakhaji' ? 1.06 : variant === 'bundo' || variant === 'opung' || variant === 'embahimas' ? 0.97 : 1; // Raka ramping; Darto/Wiryo/Lastri penuh; Pak Haji torso lebih lebar
+  const slim = variant === 'raka' ? 0.94 : variant === 'pakhaji' ? 1.06 : variant === 'edo' ? 1.07 : variant === 'fajar' ? 0.97 : variant === 'tata' ? 0.62 : variant === 'bundo' || variant === 'opung' || variant === 'embahimas' || variant === 'sastro' ? 0.97 : 1;
   const sitA = pose === 'sit' ? (sitAmt ?? 1) : 0;
   const crouchA = pose === 'crouch' ? (crouchAmt ?? 1) : 0;
   const sitFloorA = pose === 'sitFloor' ? (sitFloorAmt ?? 1) : 0;
@@ -116,13 +119,13 @@ export const Figure: React.FC<{
   // -> jalan terbaca robotik/manekin. Ayun berlawanan fase dengan lengan
   // belakang, hanya saat tangan bebas (tidak menunjuk/meraih/memegang/
   // melambai). Gerak elips: tangan maju-mundur + naik-turun.
-  const walkGate = walkAmt * (1 - Math.max(point, holdUp, offer, lantern, mirror, grip, wave, reachDown, pointUp, tray, songket, ulos, shield, holdBack, countThree, earCover, pullRope, pullBoth, tieRope, pour, pail));
+  const walkGate = walkAmt * (1 - Math.max(point, holdUp, offer, lantern, mirror, grip, wave, reachDown, pointUp, tray, songket, ulos, shield, holdBack, countThree, earCover, pullRope, pullBoth, tieRope, pour, pail, holdLetter, hugChild, coverMouth, doll));
   const frontArmSwing = Math.sin(ph) * 14 * walkGate;
   // Raka TIDAK BOLEH benar-benar menoleh: kepala hanya hampir berputar
   // lalu tertahan (almostTurn max ~0.45 dari headTurn penuh).
   const cappedTurn = Math.min(headTurn + almostTurn * 0.45, 0.5);
-  const lean = headDown * 9 - headUp * 6 + walkAmt * 3 - Math.sin(ph) * 1.5 * walkAmt + Math.sin(frame * 0.055 + 0.6) * 0.8 * idleAmp + leanFwd * 14 + runLean * 18;
-  const headTilt = headDown * 26 - headUp * 26 + cappedTurn * 7 + Math.sin(frame * 0.055 + 1.2) * 0.9 * idleAmp + headDrift
+  const lean = headDown * 9 - headUp * 6 + leanIn * 12 + walkAmt * 3 - Math.sin(ph) * 1.5 * walkAmt + Math.sin(frame * 0.055 + 0.6) * 0.8 * idleAmp + leanFwd * 14 + runLean * 18;
+  const headTilt = headDown * 26 - headUp * 26 + leanIn * 10 + cappedTurn * 7 + Math.sin(frame * 0.055 + 1.2) * 0.9 * idleAmp + headDrift
     + (headShake > 0 ? Math.sin(frame * 0.55) * 7 * headShake : 0)
     + (headNod > 0 ? Math.sin(frame * 0.45) * 4 * headNod : 0)
     - whistle * 7; // bersiul: dagu sedikit mendongak
@@ -177,6 +180,22 @@ export const Figure: React.FC<{
     elbX = mix(elbX, 208, pour); elbY = mix(elbY, 268, pour);
   }
   if (grip > 0) { handX = mix(handX, 262, grip); handY = mix(handY, 336, grip); elbX = mix(elbX, 214, grip); elbY = mix(elbY, 262, grip); }
+  if (holdLetter > 0) { // surat dipegang dua tangan di depan dada (dibaca)
+    handX = mix(handX, 236, holdLetter); handY = mix(handY, 330, holdLetter);
+    elbX = mix(elbX, 200, holdLetter); elbY = mix(elbY, 262, holdLetter);
+  }
+  if (hugChild > 0) { // memeluk anak di samping: lengan melingkar ke samping-bawah
+    handX = mix(handX, 252, hugChild); handY = mix(handY, 330, hugChild);
+    elbX = mix(elbX, 214, hugChild); elbY = mix(elbY, 266, hugChild);
+  }
+  if (coverMouth > 0) { // tangan menutup mulut
+    handX = mix(handX, 198, coverMouth); handY = mix(handY, 132, coverMouth);
+    elbX = mix(elbX, 192, coverMouth); elbY = mix(elbY, 210, coverMouth);
+  }
+  if (doll > 0) { // boneka/kain kecil digenggam di tangan depan, rendah
+    handX = mix(handX, 176, doll); handY = mix(handY, 356, doll);
+    elbX = mix(elbX, 176, doll); elbY = mix(elbY, 268, doll);
+  }
   if (wave > 0) {
     const wv = Math.sin(frame * 0.55) * 14 * wave;
     handX = mix(handX, 250, wave); handY = mix(handY, 118 + wv * 0.4, wave);
@@ -200,7 +219,7 @@ export const Figure: React.FC<{
   // ayunan lengan depan saat jalan (lihat frontArmSwing di atas)
   handX += frontArmSwing * 0.6; handY += frontArmSwing * 0.4;
   elbX += frontArmSwing * 0.3; elbY += frontArmSwing * 0.4;
-  const freeFront = idleAmp * (1 - Math.max(point, holdUp, offer, lantern, mirror, grip, wave, reachDown, pointUp, tray, songket, ulos, shield, holdBack, countThree, earCover, pullRope, pullBoth, tieRope, pour, pail));
+  const freeFront = idleAmp * (1 - Math.max(point, holdUp, offer, lantern, mirror, grip, wave, reachDown, pointUp, tray, songket, ulos, shield, holdBack, countThree, earCover, pullRope, pullBoth, tieRope, pour, pail, holdLetter, hugChild, coverMouth, doll));
   const armSwayX = Math.sin(frame * 0.065 + 0.5) * 3 * freeFront + Math.sin(frame * 0.06) * 1.5 * idleAmp * lantern;
   const armSwayY = Math.sin(frame * 0.065 + 2.2) * 3.5 * freeFront + Math.sin(frame * 0.06 + 1.0) * 1.5 * idleAmp * lantern;
   handX += armSwayX; handY += armSwayY; elbX += armSwayX * 0.5; elbY += armSwayY * 0.5;
@@ -265,17 +284,21 @@ export const Figure: React.FC<{
   const isEmbah = variant === 'embahimas';
   const isBagas = variant === 'bagas';
   const isMbahWiryo = variant === 'mbahwiryo';
-  const isMale = isRaka || isDarto || isPakHaji || isRangga || isSaut || isDeden || isBagas || isMbahWiryo;
-  const headR = isRanggaKecil ? 48 : isMale ? 44 : 42;
-  const headCY = isRanggaKecil ? 100 : isMale ? 112 : 114;
-  const eyeX = isRanggaKecil ? 178 : isMale ? 180 : 178;
-  const eyeY = isRanggaKecil ? 102 : isMale ? 114 : 116;
-  const eyeRX = isRanggaKecil ? 4.4 : isMale ? 4.0 : 3.6;
-  const eyeRY = (isRanggaKecil ? 5.6 : isMale ? 5.2 : 4.4) * blink;
+  const isSastro = variant === 'sastro';
+  const isFajar = variant === 'fajar';
+  const isEdo = variant === 'edo';
+  const isTata = variant === 'tata';
+  const isMale = isRaka || isDarto || isPakHaji || isRangga || isSaut || isDeden || isBagas || isMbahWiryo || isSastro || isFajar || isEdo;
+  const headR = isTata ? 46 : isRanggaKecil ? 48 : isMale ? 44 : 42;
+  const headCY = isTata ? 102 : isRanggaKecil ? 100 : isMale ? 112 : 114;
+  const eyeX = isTata ? 178 : isRanggaKecil ? 178 : isMale ? 180 : 178;
+  const eyeY = isTata ? 104 : isRanggaKecil ? 102 : isMale ? 114 : 116;
+  const eyeRX = isTata ? 4.5 : isRanggaKecil ? 4.4 : isMale ? 4.0 : 3.6;
+  const eyeRY = (isTata ? 6.0 : isRanggaKecil ? 5.6 : isMale ? 5.2 : 4.4) * blink;
   // v4: mata membesar saat panik (tremble) / membulat saat membeku (freeze)
   const eyeRYx = eyeRY * (1 + (tremble > 0.3 ? 0.15 : 0) + (freeze > 0.5 ? 0.10 : 0));
-  const mouthX = isRanggaKecil ? 188 : isMale ? 190 : 189;
-  const mouthY = isRanggaKecil ? 122 : isMale ? 132 : 131;
+  const mouthX = isTata ? 188 : isRanggaKecil ? 188 : isMale ? 190 : 189;
+  const mouthY = isTata ? 124 : isRanggaKecil ? 122 : isMale ? 132 : 131;
   const noseX = isRanggaKecil ? 196 : isMale ? 198 : 194;
   return (
     <svg viewBox="0 0 300 560" style={{width: '100%', height: '100%', overflow: 'visible'}}>
@@ -349,7 +372,44 @@ export const Figure: React.FC<{
                 </g>
               )}
               {/* badan */}
-              {isRaka || isRanggaKecil ? (
+              {isFajar ? (
+                /* FAJAR: kemeja gelap lengan panjang (kerah + 2 kancing amber),
+                   lebih ramping dari Edo; celana panjang gelap (kaki rig). */
+                <>
+                  <path d="M94 300 C96 250 100 206 108 172 C138 160 176 160 206 172 C214 206 218 250 220 300 L222 372 L92 372 Z" fill={INK} />
+                  <path d="M140 170 L156 196 L174 170" stroke="rgba(255,225,160,0.45)" strokeWidth="3" fill="none" />
+                  <circle cx="156" cy="240" r="4" fill="rgba(255,214,130,0.6)" />
+                  <circle cx="156" cy="280" r="4" fill="rgba(255,214,130,0.6)" />
+                  <path d="M120 210 L118 360 M192 210 L194 360" stroke="rgba(255,214,130,0.18)" strokeWidth="2" fill="none" />
+                  <path d="M206 172 C214 206 218 250 220 300" stroke="rgba(255,205,110,0.45)" strokeWidth="4" fill="none" />
+                  <path d="M108 172 C102 210 98 250 96 296" stroke="rgba(255,205,110,0.30)" strokeWidth="4" fill="none" />
+                </>
+              ) : isEdo ? (
+                /* EDO: kaos gelap lengan pendek + CELANA RUMAH longgar sampai
+                   mata kaki (pakaian rumah, pembeda dari kemeja Fajar);
+                   torso lebih berisi (slim 1,07), bahu lebih lebar. */
+                <>
+                  <path d="M88 300 C90 250 94 206 102 172 C134 158 180 158 212 172 C220 206 224 250 226 300 L228 372 L86 372 Z" fill={INK} />
+                  <path d="M102 172 C94 210 90 250 88 296" stroke="rgba(255,205,110,0.30)" strokeWidth="4" fill="none" />
+                  <path d="M212 172 C220 206 224 250 226 300" stroke="rgba(255,205,110,0.45)" strokeWidth="4" fill="none" />
+                  <path d="M100 300 L214 300" stroke="rgba(0,0,0,0.25)" strokeWidth="2" fill="none" />
+                  {/* celana rumah longgar menutupi pangkal paha */}
+                  <path d="M86 360 L228 360 L232 420 L82 420 Z" fill={INK} />
+                </>
+              ) : isTata ? (
+                /* TATA: gaun/daster anak gelap selutut + lengan pendek;
+                   gaun menutupi pangkal paha (overlap >=20). */
+                <>
+                  <path d="M92 300 C94 250 98 206 106 172 C134 160 178 160 206 172 C214 206 218 250 220 300 L226 452 C196 462 116 462 86 452 Z" fill={INK} />
+                  <path d="M146 168 L158 200 L170 168" stroke="rgba(255,225,160,0.35)" strokeWidth="3" fill="none" />
+                  <path d="M206 172 C214 206 218 250 220 300" stroke="rgba(255,205,110,0.45)" strokeWidth="4" fill="none" />
+                  <path d="M106 172 C100 210 96 250 94 296" stroke="rgba(255,205,110,0.30)" strokeWidth="4" fill="none" />
+                  <path d="M96 442 C130 450 182 450 218 442" stroke="rgba(255,225,160,0.18)" strokeWidth="4" fill="none" />
+                  {/* lengan pendek: lengan rig tetap dua segmen, gaun menutup bahu */}
+                  <path d="M106 172 L92 220 L112 228 L124 184 Z" fill={INK} />
+                  <path d="M208 172 L222 220 L202 228 L190 184 Z" fill={INK} />
+                </>
+              ) : isRaka || isRanggaKecil ? (
                 /* Raka: baju gelap lengan panjang, sarung diselempang di bahu
                    (pita diagonal), celana gelap di bawah (kaki rig).
                    Rangga Kecil: baju sama TANPA sarung (anak). */
@@ -478,6 +538,33 @@ export const Figure: React.FC<{
                   <path d="M140 360 L138 528 M172 360 L174 528" stroke="rgba(255,214,130,0.16)" strokeWidth="2" fill="none" />
                   <path d="M88 528 L226 528" stroke="rgba(255,225,160,0.35)" strokeWidth="3" fill="none" />
                 </>
+              ) : isSastro ? (
+                /* SASTRO: beskap Jawa gelap lengan panjang (kerah tegak +
+                   2 kancing amber + lurik halus vertikal) + sabuk kain di
+                   pinggang. Sarung batik HANYA saat duduk bersila
+                   (opacity = sitFloorA) — saat berdiri/berjalan kaki rig
+                   terlihat sebagai celana gelap, bukan sarung menutupi
+                   kaki (beda dari Mbah Wiryo yang tidak pernah jalan). */
+                <>
+                  <path d="M94 300 C96 250 100 206 108 172 C138 160 176 160 206 172 C214 206 218 250 220 300 L222 372 L92 372 Z" fill={INK} />
+                  {/* kerah tegak beskap */}
+                  <path d="M138 168 L156 158 L176 168 L172 186 L156 178 L142 186 Z" fill={INK} stroke="rgba(255,225,160,0.45)" strokeWidth="2.5" />
+                  <circle cx="156" cy="240" r="4" fill="rgba(255,214,130,0.6)" />
+                  <circle cx="156" cy="280" r="4" fill="rgba(255,214,130,0.6)" />
+                  {/* lurik halus vertikal */}
+                  <path d="M120 210 L118 360 M140 206 L140 360 M172 206 L174 360 M192 210 L194 360" stroke="rgba(255,214,130,0.16)" strokeWidth="2" fill="none" />
+                  {/* sabuk kain di pinggang */}
+                  <path d="M92 330 L222 330 L222 348 L92 348 Z" fill={INK} stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+                  <path d="M206 172 C214 206 218 250 220 300" stroke="rgba(255,205,110,0.45)" strokeWidth="4" fill="none" />
+                  <path d="M108 172 C102 210 98 250 96 296" stroke="rgba(255,205,110,0.30)" strokeWidth="4" fill="none" />
+                  {/* sarung batik menutupi pangkal paha saat duduk bersila */}
+                  <g opacity={sitFloorA}>
+                    <path d="M92 360 L222 360 L234 500 L80 500 Z" fill={INK} />
+                    <path d="M92 400 L224 400 M88 440 L230 440 M84 480 L232 480" stroke="rgba(255,214,130,0.22)" strokeWidth="3" fill="none" />
+                    <path d="M140 360 L138 500 M172 360 L174 500" stroke="rgba(255,214,130,0.16)" strokeWidth="2" fill="none" />
+                    <path d="M80 500 L234 500" stroke="rgba(255,225,160,0.35)" strokeWidth="3" fill="none" />
+                  </g>
+                </>
               ) : isBuLastri || isNenek || isBundo || isOpung || isEmbah ? (
                 /* BU LASTRI / NENEK / BUNDO / OPUNG: kebaya/daster gelap panjang +
                    SELENDANG (pita diagonal bahu kanan -> pinggul kiri) */
@@ -560,6 +647,23 @@ export const Figure: React.FC<{
                     {/* rim light tepi blangkon */}
                     <path d="M118 96 C140 74 180 74 200 96" stroke="rgba(255,214,130,0.45)" strokeWidth="3" fill="none" />
                   </>
+                ) : isSastro ? (
+                  <>
+                    {/* BLANGKON Sastro (R66): lipatan kain depan TINGGI +
+                        runcing + simpul belakang KECIL + garis amber tipis
+                        — TANPA rambut putih (lebih muda dari Mbah Wiryo),
+                        WAJIB terbaca sekali lirik sebagai blangkon dalang */}
+                    <path d="M114 120 C106 70 130 44 160 44 C192 44 208 72 204 118 C198 92 184 76 160 76 C136 76 120 92 114 120 Z" fill={INK} />
+                    {/* lipatan kain depan tinggi */}
+                    <path d="M122 78 C140 60 180 60 198 78" stroke="rgba(255,225,160,0.55)" strokeWidth="3" fill="none" />
+                    <path d="M132 62 C146 50 174 50 188 62" stroke="rgba(255,225,160,0.4)" strokeWidth="2.5" fill="none" />
+                    {/* puncak runcing blangkon dalang */}
+                    <path d="M160 44 L166 58 L154 58 Z" fill={INK} stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+                    {/* simpul belakang kecil */}
+                    <circle cx="110" cy="88" r="7" fill={INK} stroke="rgba(255,214,130,0.55)" strokeWidth="2" />
+                    {/* rim light tepi blangkon */}
+                    <path d="M116 92 C138 68 182 68 202 92" stroke="rgba(255,214,130,0.45)" strokeWidth="3" fill="none" />
+                  </>
                 ) : isBuLastri || isNenek || isOpung || isEmbah ? (
                   <>
                     {/* KERUDUNG Bu Lastri / Nenek / Opung (menutup rambut, jepit amber) —
@@ -592,6 +696,39 @@ export const Figure: React.FC<{
                     <path d="M118 96 C140 74 180 74 200 96" stroke="rgba(255,214,130,0.35)" strokeWidth="3" fill="none" />
                     <path d="M126 130 C122 160 122 180 126 200" stroke="rgba(255,205,110,0.3)" strokeWidth="3" fill="none" />
                     <path d="M194 130 C198 160 198 180 194 200" stroke="rgba(255,205,110,0.3)" strokeWidth="3" fill="none" />
+                  </>
+                ) : isFajar ? (
+                  <>
+                    {/* FAJAR (R66): rambut pendek RAPI menempel kepala — belahan
+                        rambut + 2-3 helai terlihat, garis amber tipis. */}
+                    <path d="M116 118 C110 74 132 50 160 50 C190 50 206 76 202 116 C196 94 184 82 160 82 C136 82 122 94 116 118 Z" fill={INK} />
+                    <path d="M118 96 C140 74 180 74 200 96" stroke="rgba(255,214,130,0.35)" strokeWidth="3" fill="none" />
+                    <path d="M160 52 L156 82" stroke="rgba(255,225,160,0.55)" strokeWidth="2.5" fill="none" />
+                    <path d="M138 62 C146 70 152 76 158 80" stroke="rgba(255,225,160,0.45)" strokeWidth="2" fill="none" />
+                    <path d="M182 62 C174 70 168 76 162 80" stroke="rgba(255,225,160,0.45)" strokeWidth="2" fill="none" />
+                  </>
+                ) : isEdo ? (
+                  <>
+                    {/* EDO (R66): rambut pendek BERANTAKAN — helai acak ke
+                        berbagai arah + garis amber tipis (pembeda Fajar). */}
+                    <path d="M114 120 C106 72 132 48 160 48 C190 48 208 74 204 118 C198 92 184 80 160 80 C134 80 120 94 114 120 Z" fill={INK} />
+                    <path d="M118 96 C140 72 182 72 202 96" stroke="rgba(255,214,130,0.35)" strokeWidth="3" fill="none" />
+                    <path d="M132 56 L142 78" stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
+                    <path d="M160 48 L164 74" stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
+                    <path d="M188 56 L176 78" stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
+                    <path d="M146 52 L140 70 M176 52 L182 70" stroke="rgba(255,214,130,0.4)" strokeWidth="2" fill="none" />
+                  </>
+                ) : isTata ? (
+                  <>
+                    {/* TATA (R66): rambut panjang SEBAHU + JEPIT/PITA KECIL amber
+                        di sisi kanan kepala — penanda gender + usia. */}
+                    <path d="M112 210 C106 130 112 70 140 52 C152 44 168 44 180 52 C208 70 214 130 208 210 L192 208 C198 160 196 110 184 92 C174 78 146 78 136 92 C124 110 122 160 128 208 Z" fill={INK} />
+                    <path d="M118 96 C140 74 180 74 200 96" stroke="rgba(255,214,130,0.35)" strokeWidth="3" fill="none" />
+                    <path d="M126 130 C122 160 122 180 126 200" stroke="rgba(255,205,110,0.3)" strokeWidth="3" fill="none" />
+                    <path d="M194 130 C198 160 198 180 194 200" stroke="rgba(255,205,110,0.3)" strokeWidth="3" fill="none" />
+                    {/* jepit/pita kecil amber di sisi kanan kepala */}
+                    <path d="M196 108 L204 118 L196 128 L188 118 Z" fill="#FFD666" stroke="rgba(120,70,0,0.6)" strokeWidth="1.5" />
+                    <circle cx="196" cy="118" r="2.5" fill="rgba(255,244,200,0.9)" />
                   </>
                 ) : isRaka || isRangga || isRanggaKecil || isSaut || isDeden ? (
                   <>
@@ -659,6 +796,43 @@ export const Figure: React.FC<{
                 <g opacity={rope}>
                   <path d={`M${handX} -60 L${handX} 575`} stroke="#6b4a22" strokeWidth="7" strokeLinecap="round" />
                   <path d={`M${handX} -60 L${handX} 575`} stroke="rgba(255,225,160,0.35)" strokeWidth="2" strokeDasharray="6 8" />
+                </g>
+              )}
+              {/* gapit kayu wayang di genggaman (Wayang Dalang): batang kayu
+                  turun dari tangan ke tikar — digambar dari koordinat
+                  tangan HASIL HITUNG (R64: gapit WAJIB nempel di
+                  genggaman di semua frame, termasuk saat bergetar dan
+                  saat ditarik dari layar). */}
+              {gapit > 0.05 && (
+                <g opacity={gapit} transform={`translate(${handX} ${handY})`}>
+                  <path d="M0 0 L14 210" stroke="#6b4a22" strokeWidth="9" strokeLinecap="round" />
+                  <path d="M0 0 L14 210" stroke="rgba(255,225,160,0.35)" strokeWidth="2" strokeDasharray="8 10" />
+                  <circle cx="0" cy="0" r="10" fill={INK} stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+                </g>
+              )}
+              {/* SURAT di genggaman (Rumah Tanpa Bayangan): kertas putih
+                  terbuka di tangan depan — jangkar = koordinat tangan HASIL
+                  HITUNG (R64: surat WAJIB nempel di genggaman di semua
+                  frame). Tremble = gemetar halus saat membaca. */}
+              {holdLetter > 0.05 && (
+                <g opacity={holdLetter} transform={`translate(${handX} ${handY}) rotate(${-6 + (tremble > 0 ? Math.sin(frame * 7.7) * 2 * tremble : 0)})`}>
+                  <rect x="-8" y="-150" width="96" height="128" rx="4" fill="#efe8d2" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
+                  <path d="M0 -150 L0 -22" stroke="rgba(120,90,40,0.35)" strokeWidth="1.5" />
+                  <g stroke="rgba(60,45,20,0.55)" strokeWidth="2" fill="none">
+                    <path d="M6 -132 L76 -132 M6 -118 L76 -118 M6 -104 L76 -104 M6 -90 L60 -90 M6 -76 L76 -76 M6 -62 L66 -62 M6 -48 L76 -48" />
+                  </g>
+                  <path d="M-8 -86 L88 -86" stroke="rgba(120,90,40,0.3)" strokeWidth="1" />
+                  {/* jari menahan tepi bawah surat */}
+                  <circle cx="6" cy="-24" r="9" fill={INK} />
+                  <circle cx="30" cy="-22" r="9" fill={INK} />
+                </g>
+              )}
+              {/* boneka/kain kecil di genggaman Tata (Shot 07) */}
+              {doll > 0.05 && (
+                <g opacity={doll} transform={`translate(${handX} ${handY + 18})`}>
+                  <circle cx="0" cy="-26" r="12" fill={INK} stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+                  <path d="M-10 -14 L10 -14 L6 16 L-6 16 Z" fill={INK} stroke="rgba(255,214,130,0.45)" strokeWidth="2" />
+                  <path d="M-10 -8 L-20 6 M10 -8 L20 6" stroke={INK} strokeWidth="7" strokeLinecap="round" />
                 </g>
               )}
               {/* timba kayu di genggaman (Sumur Tua): tergantung di tali
@@ -759,6 +933,8 @@ export const CharacterStage: React.FC<{
   basket?: number; staff?: number; earCover?: number;
   pullRope?: number; pullBoth?: number; tieRope?: number; pour?: number;
   stepBack?: number; jawSet?: number; rope?: number; bucket?: number; pail?: number;
+  gapit?: number;
+  leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
 }> = (props) => {
   const {frame, g, x, variant, speaker, width = 300, ground = 1460, flip = false, shadow = true} = props;
   const height = (width * 560) / 300;
@@ -787,7 +963,8 @@ export const CharacterStage: React.FC<{
           countThree={props.countThree} whistle={props.whistle} headShake={props.headShake} headNod={props.headNod}
           basket={props.basket} staff={props.staff} earCover={props.earCover}
           pullRope={props.pullRope} pullBoth={props.pullBoth} tieRope={props.tieRope} pour={props.pour}
-          stepBack={props.stepBack} jawSet={props.jawSet} rope={props.rope} bucket={props.bucket} pail={props.pail}
+          stepBack={props.stepBack} jawSet={props.jawSet} rope={props.rope} bucket={props.bucket} pail={props.pail} gapit={props.gapit}
+          leanIn={props.leanIn} holdLetter={props.holdLetter} hugChild={props.hugChild} coverMouth={props.coverMouth} doll={props.doll}
         />
       </div>
     </div>

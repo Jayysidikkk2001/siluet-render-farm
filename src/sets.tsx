@@ -1,26 +1,23 @@
 import React from 'react';
 
-/* ---------------- set bersama: halaman sumur tua, Klaten ----------------
-   Koordinat SVG 1080x1920, garis lantai (tanah halaman) y=1460.
-   Waktu cerita: magrib jingga (opening-s2) -> malam, lampu minyak
-   satu-satunya titik hangat (s3-s5) -> pagi kebiruan (s6).
-   R65: SEMUA glow/kabut = radial gradient memudar ke transparan di tepi —
-   JANGAN PERNAH elips/bidang fill seragam bertepi keras.
-   Semua deterministik (seed dari sin, tanpa Math.random).
-   Ancaman TIDAK PERNAH tampil jelas: wajah di dalam air hanya refleksi
-   samar (elips radial gradient memudar, bukan sosok, bukan wajah jelas). */
+/* ---------------- set bersama: RUMAH SANTI-EDO ----------------
+   Koordinat SVG 1080x1920, garis lantai y=1460 (DIKUNCI, R06).
+   Layout DIKUNCI: pintu kamar kosong tengah lorong x=390-690
+   y=560-1460; foto Santi di dinding ruang tengah x=440-640 y=560-860;
+   jendela kanan ruang tengah x=800-1020 y=520-920; tikar tengah
+   x=190-890 y=1460-1620; meja lampu ruang tengah x=180-360;
+   ranjang kamar Tata x=280-800 y=1280-1460.
+   R65: SEMUA glow/kabut = radial gradient memudar — JANGAN elips fill
+   seragam bertepi keras. Santi TIDAK PERNAH figur utuh: hanya foto,
+   bayangan tangan/rambut, ketukan. */
 
-const sr = (i: number, salt = 0) => {
-  const s = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
-  return s - Math.floor(s);
-};
+export type RumahTime = 'sore' | 'malam' | 'pagi';
+export type RumahRoom = 'tengah' | 'lorong' | 'kamarTata' | 'jendela';
 
-export type WellTime = 'magrib' | 'malam' | 'pagi';
-
-const SKY: Record<WellTime, [string, string, string, string]> = {
-  magrib: ['#1a1028', '#3a2036', '#6a3226', '#8a4a20'],
-  malam: ['#04060e', '#070a1c', '#0d0f1e', '#0a0a12'],
-  pagi: ['#5a6e80', '#8fa0ac', '#bcc4c6', '#d8d5c6'],
+const SKY: Record<RumahTime, [string, string, string]> = {
+  sore: ['#c96a2e', '#8a4a22', '#3a2412'],
+  malam: ['#04060e', '#070a1c', '#0d0f1e'],
+  pagi: ['#7a9cc6', '#a8bdd4', '#d8d5c6'],
 };
 
 /* Bayangan kontak lembut di tanah (HTML div, radial-gradient). */
@@ -28,390 +25,404 @@ export const ContactShadow: React.FC<{x: number; y?: number; rx?: number; ry?: n
   <div style={{position: 'absolute', left: x - rx, top: y - ry, width: rx * 2, height: ry * 2, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0) 70%)', opacity, pointerEvents: 'none'}} />
 );
 
-/* Kartu judul / penutup — teks amber gaya kelir, tengah frame. */
-export const TitleCard: React.FC<{frame: number; lines: string[]; small?: string; show?: number}> = ({frame, lines, small, show = 1}) => {
+/* Kartu judul / penutup — teks amber, tengah frame. */
+export const TitleCard: React.FC<{frame: number; lines: string[]; small?: string; show?: number; size?: number; top?: string}> = ({frame, lines, small, show = 1, size = 92, top = '30%'}) => {
   const shimmer = 0.85 + 0.15 * Math.sin(frame * 0.05);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: '34%', textAlign: 'center', opacity: show, pointerEvents: 'none'}}>
+    <div style={{position: 'absolute', left: 0, right: 0, top, textAlign: 'center', opacity: show, pointerEvents: 'none'}}>
       {small && <div style={{fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: 26, letterSpacing: 8, color: 'rgba(255,225,160,0.75)', textShadow: '0 2px 0 #000, 0 0 16px rgba(0,0,0,0.9)', marginBottom: 26}}>{small}</div>}
       {lines.map((ln, i) => (
-        <div key={i} style={{fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 900, fontSize: 92, lineHeight: 1.12, letterSpacing: 4, color: `rgba(255,214,90,${shimmer})`, textShadow: '0 4px 0 #000, 0 0 34px rgba(255,190,80,0.45), 0 0 12px rgba(0,0,0,0.9)'}}>{ln}</div>
+        <div key={i} style={{fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 900, fontSize: size, lineHeight: 1.12, letterSpacing: 4, color: `rgba(255,214,90,${shimmer})`, textShadow: '0 4px 0 #000, 0 0 34px rgba(255,190,80,0.45), 0 0 12px rgba(0,0,0,0.9)'}}>{ln}</div>
       ))}
     </div>
   );
 };
 
-/* ---------------- RUMAH JOGLO KECIL + JENDELA BERCAHAYA ----------------
-   Rumah di belakang sumur (shot jendela untuk transisi waktu magrib ->
-   malam -> pagi). x = tengah rumah, baseY = garis tanah rumah. */
-export const JogloSet: React.FC<{x?: number; baseY?: number; frame: number; time?: WellTime; scale?: number}> = ({x = 780, baseY = 1240, frame, time = 'magrib', scale = 1}) => {
-  const flick = 0.92 + 0.08 * Math.sin(frame * 0.9) * Math.sin(frame * 0.37);
-  const lit = time === 'magrib' || time === 'malam';
-  const wall = time === 'pagi' ? '#4a3a28' : '#0d0805';
-  const roof = time === 'pagi' ? '#3a2c1c' : '#080503';
+/* Kabut di lantai — radial gradient memudar (R65). */
+export const FogBank: React.FC<{frame: number; x?: number; y?: number; w?: number; h?: number; opacity?: number}> = ({frame, x = 540, y = 1500, w = 900, h = 260, opacity = 0.5}) => {
+  const drift = Math.sin(frame * 0.008) * 24;
   return (
-    <g transform={`translate(${x} ${baseY}) scale(${scale})`}>
-      {/* badan rumah */}
-      <path d="M-150 0 L-150 -190 L150 -190 L150 0 Z" fill={wall} />
-      {/* atap joglo: dua tingkat */}
-      <path d="M-185 -190 L0 -300 L185 -190 Z" fill={roof} />
-      <path d="M-110 -300 L0 -360 L110 -300 Z" fill={roof} />
-      <path d="M-185 -190 L0 -300 L185 -190" stroke="rgba(255,214,130,0.3)" strokeWidth="4" fill="none" />
-      <path d="M-110 -300 L0 -360 L110 -300" stroke="rgba(255,214,130,0.3)" strokeWidth="3" fill="none" />
-      {/* tiang-tiang joglo */}
-      <g stroke={time === 'pagi' ? 'rgba(40,30,16,0.6)' : 'rgba(0,0,0,0.55)'} strokeWidth="4">
-        <path d="M-110 -190 L-110 0 M-40 -190 L-40 0 M40 -190 L40 0 M110 -190 L110 0" fill="none" />
+    <div style={{position: 'absolute', left: x - w / 2 + drift, top: y - h / 2, width: w, height: h, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(200,215,230,0.16) 0%, rgba(200,215,230,0) 70%)', opacity, filter: 'blur(14px)', pointerEvents: 'none'}} />
+  );
+};
+
+/* ---------------- FOTO SANTI (satu-satunya wajah Santi yang jelas) ----------------
+   Bingkai kayu + perempuan muda rambut panjang, wajah tenang.
+   bruise 0..1 = lebam gelap samar di sekitar mata (Shot 04). */
+export const FotoSanti: React.FC<{x?: number; y?: number; w?: number; h?: number; bruise?: number}> = ({x = 440, y = 560, w = 200, h = 300, bruise = 0}) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x="-14" y="-14" width={w + 28} height={h + 28} rx="6" fill="#2a1c08" stroke="rgba(255,214,130,0.65)" strokeWidth="3" />
+    <rect x="0" y="0" width={w} height={h} fill="#1a1410" stroke="rgba(255,214,130,0.35)" strokeWidth="2" />
+    {/* wajah tenang: rambut panjang membingkai wajah */}
+    <path d={`M${w / 2 - 52} ${h - 40} C${w / 2 - 62} ${h * 0.42} ${w / 2 - 48} ${h * 0.18} ${w / 2} ${h * 0.14} C${w / 2 + 48} ${h * 0.18} ${w / 2 + 62} ${h * 0.42} ${w / 2 + 52} ${h - 40} L${w / 2 + 34} ${h - 40} C${w / 2 + 40} ${h * 0.55} ${w / 2 + 30} ${h * 0.34} ${w / 2} ${h * 0.30} C${w / 2 - 30} ${h * 0.34} ${w / 2 - 40} ${h * 0.55} ${w / 2 - 34} ${h - 40} Z`} fill="#04060a" />
+    <ellipse cx={w / 2} cy={h * 0.44} rx="34" ry="42" fill="#0a0805" />
+    <path d={`M${w / 2 + 26} ${h * 0.44 - 26} A34 42 0 0 1 ${w / 2 + 30} ${h * 0.44 + 30}`} stroke="rgba(255,214,130,0.55)" strokeWidth="3" fill="none" />
+    {/* mata tenang + lebam (Shot 04) */}
+    <ellipse cx={w / 2 - 13} cy={h * 0.42} rx="5" ry="6" fill="rgba(255,240,200,0.9)" />
+    <ellipse cx={w / 2 + 13} cy={h * 0.42} rx="5" ry="6" fill="rgba(255,240,200,0.9)" />
+    <g opacity={bruise}>
+      <ellipse cx={w / 2 - 13} cy={h * 0.42} rx="11" ry="13" fill="rgba(20,8,20,0.85)" />
+      <ellipse cx={w / 2 + 13} cy={h * 0.42} rx="11" ry="13" fill="rgba(20,8,20,0.85)" />
+      <ellipse cx={w / 2 - 13} cy={h * 0.42} rx="5" ry="6" fill="rgba(255,240,200,0.9)" />
+      <ellipse cx={w / 2 + 13} cy={h * 0.42} rx="5" ry="6" fill="rgba(255,240,200,0.9)" />
+    </g>
+    <path d={`M${w / 2 - 6} ${h * 0.56} Q${w / 2} ${h * 0.58} ${w / 2 + 6} ${h * 0.56}`} stroke="rgba(255,240,200,0.7)" strokeWidth="2" fill="none" />
+    {/* bahu + baju */}
+    <path d={`M${w / 2 - 44} ${h} C${w / 2 - 40} ${h * 0.72} ${w / 2 - 22} ${h * 0.66} ${w / 2} ${h * 0.66} C${w / 2 + 22} ${h * 0.66} ${w / 2 + 40} ${h * 0.72} ${w / 2 + 44} ${h} Z`} fill="#04060a" />
+    <path d={`M${w / 2 - 40} ${h * 0.78} L${w / 2} ${h * 0.70} L${w / 2 + 40} ${h * 0.78}`} stroke="rgba(255,214,130,0.35)" strokeWidth="2" fill="none" />
+  </g>
+);
+
+/* ---------------- BAYANGAN SANTI (bukan figur utuh) ----------------
+   Rambut panjang samar bergoyang di celah gelap — harus kebaca sebagai
+   rambut, bukan gumpalan (R66). Hanya helai + tepi amber samar. */
+export const SantiHairShadow: React.FC<{frame: number; x?: number; y?: number; opacity?: number; scale?: number}> = ({frame, x = 540, y = 700, opacity = 0.6, scale = 1}) => {
+  const sway = Math.sin(frame * 0.05) * 6;
+  return (
+    <g transform={`translate(${x + sway} ${y}) scale(${scale})`} opacity={opacity}>
+      <path d="M-46 -120 C-70 -40 -58 60 -40 140 C-30 90 -20 40 -8 0 C-4 -30 4 -30 8 0 C20 40 30 90 40 140 C58 60 70 -40 46 -120 C30 -150 -30 -150 -46 -120 Z" fill="#04060a" />
+      <path d="M-40 -100 C-52 -30 -44 50 -32 120" stroke="rgba(255,214,130,0.30)" strokeWidth="2.5" fill="none" />
+      <path d="M-12 -110 C-18 -40 -12 50 -4 120" stroke="rgba(255,214,130,0.22)" strokeWidth="2" fill="none" />
+      <path d="M16 -110 C22 -40 16 50 8 120" stroke="rgba(255,214,130,0.22)" strokeWidth="2" fill="none" />
+      <path d="M40 -100 C52 -30 44 50 32 120" stroke="rgba(255,214,130,0.30)" strokeWidth="2.5" fill="none" />
+    </g>
+  );
+};
+
+/* Bayangan jari menekan dari celah bawah pintu (Shot 01/26) — hanya
+   bayangan, tanpa tangan jelas. */
+export const KnockShadow: React.FC<{frame: number; x?: number; y?: number; opacity?: number; fromTop?: boolean}> = ({frame, x = 540, y = 1420, opacity = 0.7, fromTop = false}) => {
+  const press = 0.6 + 0.4 * Math.abs(Math.sin(frame * 0.35));
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={opacity * press}>
+      {[0, 1, 2, 3].map((i) => (
+        <ellipse key={i} cx={(i - 1.5) * 26} cy={fromTop ? -8 : 8} rx="9" ry={fromTop ? 22 : 26} fill="#04060a" />
+      ))}
+      <ellipse cx="0" cy={fromTop ? -26 : 26} rx="62" ry="14" fill="rgba(0,0,0,0.5)" />
+    </g>
+  );
+};
+
+/* ---------------- PINTU KAMAR (motif simetris Shot 01 = Shot 26) ----------------
+   Daun pintu kayu x=390-690 y=560-1460. shake = getar pelan (ketukan),
+   open 0..1 = terbuka sendiri (celah gelap + kabut keluar). */
+export const DoorG: React.FC<{frame: number; shake?: number; open?: number; x?: number; y?: number; w?: number; h?: number; ribbon?: boolean}> = ({frame, shake = 0, open = 0, x = 390, y = 560, w = 300, h = 900, ribbon = false}) => {
+  const vib = shake > 0 ? Math.sin(frame * 1.1) * 4 * shake + Math.sin(frame * 2.3) * 2 * shake : 0;
+  const openX = open * w * 0.55;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {/* kusen */}
+      <rect x="-18" y="-18" width={w + 36} height={h + 18} fill="#1a1206" stroke="rgba(255,214,130,0.5)" strokeWidth="3" />
+      {/* celah gelap di balik pintu (terlihat saat terbuka) */}
+      <rect x="0" y="0" width={w} height={h} fill="#000000" />
+      <ellipse cx={w / 2} cy={h * 0.85} rx={w * 0.42} ry="60" fill="rgba(200,215,230,0.10)" />
+      {/* daun pintu (bergeser saat terbuka) */}
+      <g transform={`translate(${openX + vib} 0)`}>
+        <rect x="0" y="0" width={w} height={h} fill="#2e2010" stroke="rgba(255,214,130,0.55)" strokeWidth="3" />
+        <g stroke="rgba(255,214,130,0.28)" strokeWidth="2.5" fill="none">
+          <path d={`M24 24 L${w - 24} 24 L${w - 24} ${h / 2 - 24} L24 ${h / 2 - 24} Z`} />
+          <path d={`M24 ${h / 2 + 24} L${w - 24} ${h / 2 + 24} L${w - 24} ${h - 24} L24 ${h - 24} Z`} />
+        </g>
+        <path d={`M0 ${h * 0.28} L${w} ${h * 0.28} M0 ${h * 0.72} L${w} ${h * 0.72}`} stroke="rgba(0,0,0,0.35)" strokeWidth="3" />
+        {/* gagang pintu */}
+        <circle cx={w - 34} cy={h * 0.52} r="12" fill="#0a0805" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
+        {/* rim light amber di tepi kusen (sisi lampu) */}
+        <path d={`M2 0 L2 ${h}`} stroke="rgba(255,214,130,0.55)" strokeWidth="4" />
       </g>
-      {/* jendela bercahaya hangat — shot jendela untuk transisi waktu */}
-      <rect x="-88" y="-150" width="56" height="66" fill={lit ? `rgba(255,196,92,${0.55 * flick})` : 'rgba(160,180,200,0.25)'} stroke="rgba(255,214,130,0.4)" strokeWidth="3" />
-      <path d="M-60 -150 L-60 -84 M-88 -117 L-32 -117" stroke="rgba(0,0,0,0.6)" strokeWidth="3" />
-      <rect x="34" y="-150" width="56" height="66" fill={lit ? `rgba(255,196,92,${0.45 * flick})` : 'rgba(160,180,200,0.22)'} stroke="rgba(255,214,130,0.4)" strokeWidth="3" />
-      <path d="M62 -150 L62 -84 M34 -117 L90 -117" stroke="rgba(0,0,0,0.6)" strokeWidth="3" />
-      {/* pintu */}
-      <rect x="-24" y="-110" width="48" height="110" fill="#080503" stroke="rgba(255,214,130,0.25)" strokeWidth="2" />
-      {/* lentera gantung di depan rumah */}
-      {lit && (
-        <g>
-          <path d="M0 -190 L0 -162" stroke="#0a0805" strokeWidth="5" />
-          <ellipse cx="0" cy="-118" rx="24" ry="10" fill="rgba(255,214,130,0.9)" opacity={flick} />
-          <path d="M-16 -162 L16 -162 L10 -140 L-10 -140 Z" fill="#0a0805" stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
+      {/* jepit/pita kecil Tata di gagang (Shot 26 — pintu kamar Tata) */}
+      {ribbon && (
+        <g transform={`translate(${w - 34} ${h * 0.52 + 26})`}>
+          <path d="M0 0 L-14 18 L0 12 L14 18 Z" fill="#FFD666" stroke="rgba(120,70,0,0.6)" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="5" fill="#FFD666" />
         </g>
       )}
     </g>
   );
 };
 
-/* ---------------- PAGAR BAMBU (tepi halaman) ----------------
-   Deret bambu vertikal + 2 rel horizontal. y = garis tanah pagar. */
-export const BambooFence: React.FC<{y?: number; fromX?: number; toX?: number; frame?: number; time?: WellTime}> = ({y = 1460, fromX = 0, toX = 1080, frame = 0, time = 'magrib'}) => {
-  const tone = time === 'pagi' ? '#5a4a30' : '#241a0c';
-  const poles = [];
-  const n = Math.floor((toX - fromX) / 46);
-  for (let i = 0; i <= n; i++) {
-    const px = fromX + i * 46 + (sr(i, 3) - 0.5) * 10;
-    const h = 150 + sr(i, 7) * 40;
-    poles.push(
-      <g key={i}>
-        <rect x={px - 7} y={y - h} width="14" height={h} rx="6" fill={tone} stroke="rgba(255,214,130,0.18)" strokeWidth="1.5" />
-        <path d={`M${px - 7} ${y - h * 0.55} L${px + 7} ${y - h * 0.55} M${px - 7} ${y - h * 0.25} L${px + 7} ${y - h * 0.25}`} stroke="rgba(0,0,0,0.5)" strokeWidth="2" />
-      </g>
-    );
-  }
+/* ---------------- LAMPU MINYAK DI MEJA (satu-satunya, R17) ----------------
+   Glow radial amber (R49/R65) + api nempel di badan lampu. */
+export const LampTable: React.FC<{frame: number; x?: number; y?: number; scale?: number}> = ({frame, x = 220, y = 1330, scale = 1}) => {
+  const flick = 0.94 + 0.06 * Math.sin(frame * 0.55) * Math.sin(frame * 0.21 + 1.3);
+  const flame = 0.85 + 0.15 * Math.sin(frame * 2.3);
   return (
-    <g>
-      {poles}
-      <path d={`M${fromX} ${y - 60} L${toX} ${y - 60} M${fromX} ${y - 120} L${toX} ${y - 120}`} stroke={tone} strokeWidth="10" strokeLinecap="round" />
+    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={flick}>
+      <circle cx="0" cy="-30" r="190" fill="url(#rm-lampglow)" />
+      <ellipse cx="0" cy="130" rx="220" ry="42" fill="url(#rm-lampglow-ground)" />
+      {/* meja kecil */}
+      <path d="M-90 0 L90 0 L82 130 L-82 130 Z" fill="#241708" stroke="rgba(255,214,130,0.5)" strokeWidth="2.5" />
+      <path d="M-90 0 L90 0" stroke="rgba(255,214,130,0.55)" strokeWidth="3" />
+      {/* badan lampu */}
+      <ellipse cx="0" cy="-14" rx="30" ry="20" fill="#04060a" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+      <rect x="-8" y="-38" width="26" height="18" rx="4" fill="#04060a" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
+      <ellipse cx="6" cy={-48 * flame} rx="8" ry={13 * flame} fill="#ffe9a8" opacity="0.95" />
+      <ellipse cx="6" cy={-46 * flame} rx="4" ry={7 * flame} fill="#fffbe8" opacity="0.95" />
+      <path d="M-28 -20 A15 15 0 0 1 -28 -4" stroke="#04060a" strokeWidth="6" fill="none" />
     </g>
   );
 };
 
-/* ---------------- TIMBA KAYU (di sumur — standalone) ----------------
-   Timba sumur kayu dengan tali: HARUS terbaca sebagai timba sumur,
-   bukan ember seng. x,y = tengah bibir timba. */
-export const Bucket: React.FC<{x: number; y: number; scale?: number; tilt?: number; opacity?: number}> = ({x, y, scale = 1, tilt = 0, opacity = 1}) => (
-  <g transform={`translate(${x} ${y}) scale(${scale}) rotate(${tilt})`} opacity={opacity}>
-    <path d="M-52 -34 L52 -34 L42 62 L-42 62 Z" fill="#2a1c08" stroke="rgba(255,214,130,0.7)" strokeWidth="4" />
-    <g stroke="rgba(255,214,130,0.4)" strokeWidth="3" fill="none">
-      <path d="M-49 -8 L49 -8 M-46 20 L46 20" />
-      <path d="M-18 -34 L-20 62 M18 -34 L20 62" />
-    </g>
-    <ellipse cx="0" cy="-34" rx="52" ry="13" fill="#0a0805" stroke="rgba(255,214,130,0.7)" strokeWidth="4" />
-    <ellipse cx="0" cy="-34" rx="38" ry="8" fill="#1d2f45" opacity="0.9" />
-    <path d="M-52 -34 C-70 -90 -40 -110 0 -112 C40 -110 70 -90 52 -34" stroke="#6b4a22" strokeWidth="7" fill="none" />
+/* ---------------- EDO TERGELETAK (Shot 17, R20) ----------------
+   Seluruh badan di frame, tidak tertutup prop lain. Telentang,
+   kepala kiri, kaki kanan, tangan di sisi badan, mata tertutup. */
+export const LyingEdo: React.FC<{x?: number; y?: number; scale?: number}> = ({x = 260, y = 1470, scale = 1}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    {/* bayangan tubuh di lantai */}
+    <ellipse cx="290" cy="52" rx="300" ry="26" fill="rgba(0,0,0,0.55)" />
+    {/* kaki (kanan) + sandal lepas satu */}
+    <path d="M520 30 L560 38 L556 58 L516 52 Z" fill="#04060a" />
+    <path d="M520 52 L558 60 L554 78 L518 72 Z" fill="#04060a" />
+    {/* celana rumah + kaos: badan telentang */}
+    <path d="M120 18 L520 18 L520 78 L120 78 Z" fill="#04060a" />
+    <path d="M120 18 L520 18" stroke="rgba(255,214,130,0.45)" strokeWidth="4" />
+    <path d="M120 78 L520 78" stroke="rgba(255,214,130,0.25)" strokeWidth="3" />
+    {/* lengan di sisi badan */}
+    <path d="M150 78 L150 108 M170 78 L170 108" stroke="#04060a" strokeWidth="22" strokeLinecap="round" />
+    <path d="M440 78 L440 108 M460 78 L460 108" stroke="#04060a" strokeWidth="22" strokeLinecap="round" />
+    {/* kepala (kiri) + rambut berantakan */}
+    <circle cx="78" cy="48" r="46" fill="#04060a" />
+    <path d="M78 2 L86 26 M58 12 L70 32 M98 12 L88 32" stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
+    <path d="M78 2 C100 -22 124 -18 132 2 C126 -14 112 -18 96 -12 C86 -8 80 -2 78 2 Z" fill="#04060a" />
+    {/* rim light tepi atas badan (sisi lampu) */}
+    <path d="M120 18 L520 18" stroke="rgba(255,214,130,0.55)" strokeWidth="3" />
+    <path d="M40 20 A46 46 0 0 1 78 2" stroke="rgba(255,214,130,0.5)" strokeWidth="3.5" fill="none" />
+    {/* mata tertutup */}
+    <path d="M58 44 L74 44 M58 56 L74 56" stroke="rgba(255,240,200,0.6)" strokeWidth="2" fill="none" />
   </g>
 );
 
-/* ---------------- EMBER SENG (di tanah — standalone) ----------------
-   Silinder logam + pegangan kawat. HARUS terbaca sebagai ember logam,
-   bukan timba. x,y = tengah dasar ember di tanah. full 0..1 = air penuh. */
-export const EmberSeng: React.FC<{x: number; y?: number; scale?: number; full?: number; opacity?: number}> = ({x, y = 1460, scale = 1, full = 0, opacity = 1}) => (
+/* ---------------- TIGA BENDA RITUAL DI TIKAR (Shot 18) ----------------
+   Foto kecil + sesaji kembang + surat amplop, berjajar BESAR di tikar.
+   Posisi: foto (x0), sesaji (x0+260), surat (x0+520). */
+export const RitualTrio: React.FC<{x?: number; y?: number; scale?: number}> = ({x = 190, y = 1500, scale = 1}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    {/* FOTO SANTI kecil berbingkai */}
+    <g transform="translate(0 0)">
+      <rect x="-12" y="-110" width="150" height="190" rx="6" fill="#2a1c08" stroke="rgba(255,214,130,0.7)" strokeWidth="3" />
+      <rect x="0" y="-98" width="126" height="166" fill="#1a1410" />
+      <path d="M18 60 C10 0 24 -60 63 -66 C102 -60 116 0 108 60 L96 60 C102 10 96 -30 63 -34 C30 -30 24 10 30 60 Z" fill="#04060a" />
+      <ellipse cx="63" cy="-6" rx="26" ry="32" fill="#0a0805" />
+      <path d="M86 -30 A26 32 0 0 1 88 22" stroke="rgba(255,214,130,0.55)" strokeWidth="3" fill="none" />
+      <ellipse cx="52" cy="-8" rx="4" ry="5" fill="rgba(255,240,200,0.9)" />
+      <ellipse cx="74" cy="-8" rx="4" ry="5" fill="rgba(255,240,200,0.9)" />
+      <path d="M30 68 L96 68" stroke="rgba(255,214,130,0.35)" strokeWidth="2" />
+    </g>
+    {/* SESAJI berisi kembang (nampan + kembang pucat + kemenyan utuh) */}
+    <g transform="translate(260 0)">
+      <ellipse cx="63" cy="66" rx="110" ry="26" fill="#14260f" stroke="rgba(255,214,130,0.75)" strokeWidth="3" />
+      <ellipse cx="63" cy="58" rx="96" ry="20" fill="#1d3315" />
+      <circle cx="30" cy="44" r="16" fill="#e8ddc0" opacity="0.9" />
+      <circle cx="60" cy="36" r="14" fill="#e8b4d0" opacity="0.9" />
+      <circle cx="90" cy="46" r="15" fill="#f2ead0" opacity="0.9" />
+      <circle cx="46" cy="52" r="10" fill="#c98a2e" />
+      <circle cx="78" cy="56" r="8" fill="#d94f4f" />
+      {/* kemenyan utuh, TIDAK menyala */}
+      <rect x="14" y="8" width="8" height="34" rx="3" fill="#3a2a12" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" transform="rotate(-12 18 25)" />
+      <rect x="104" y="10" width="8" height="34" rx="3" fill="#3a2a12" stroke="rgba(255,214,130,0.5)" strokeWidth="1.5" transform="rotate(10 108 27)" />
+    </g>
+    {/* SURAT amplop putih (tertutup) */}
+    <g transform="translate(520 0)">
+      <rect x="0" y="-96" width="150" height="110" rx="4" fill="#efe8d2" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
+      <path d="M0 -96 L75 -30 L150 -96" stroke="rgba(120,90,40,0.4)" strokeWidth="2" fill="none" />
+      <path d="M0 14 L58 -30 L150 14" stroke="rgba(120,90,40,0.3)" strokeWidth="2" fill="none" />
+      <circle cx="75" cy="-32" r="10" fill="#8a1f1f" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+    </g>
+  </g>
+);
+
+/* Sesaji saja (Shot 22/24 close-up) — nampan besar di tengah tikar. */
+export const SesajiClose: React.FC<{x?: number; y?: number; scale?: number}> = ({x = 540, y = 1560, scale = 1.6}) => (
+  <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <ellipse cx="0" cy="0" rx="190" ry="46" fill="#14260f" stroke="rgba(255,214,130,0.8)" strokeWidth="4" />
+    <ellipse cx="0" cy="-10" rx="168" ry="36" fill="#1d3315" />
+    <circle cx="-70" cy="-24" r="28" fill="#e8ddc0" opacity="0.9" />
+    <circle cx="0" cy="-34" r="24" fill="#e8b4d0" opacity="0.9" />
+    <circle cx="70" cy="-22" r="26" fill="#f2ead0" opacity="0.9" />
+    <circle cx="-30" cy="-14" r="16" fill="#c98a2e" />
+    <circle cx="40" cy="-10" r="14" fill="#d94f4f" />
+    <rect x="-120" y="-60" width="10" height="48" rx="4" fill="#3a2a12" stroke="rgba(255,214,130,0.5)" strokeWidth="2" transform="rotate(-12 -115 -36)" />
+    <rect x="112" y="-58" width="10" height="48" rx="4" fill="#3a2a12" stroke="rgba(255,214,130,0.5)" strokeWidth="2" transform="rotate(10 117 -34)" />
+  </g>
+);
+
+/* Bayangan Edo samar di dinding (Shot 21-23, memudar) — bukan sosok hidup. */
+export const EdoShadow: React.FC<{x?: number; y?: number; opacity?: number; scale?: number}> = ({x = 850, y = 1460, opacity = 0.35, scale = 1.5}) => (
   <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
-    <ellipse cx="0" cy="4" rx="72" ry="10" fill="rgba(0,0,0,0.55)" />
-    <path d="M-52 -96 L52 -96 L46 0 L-46 0 Z" fill="#3a4048" stroke="rgba(255,214,130,0.65)" strokeWidth="3.5" />
-    <ellipse cx="0" cy="-96" rx="52" ry="14" fill="#565e68" stroke="rgba(255,214,130,0.65)" strokeWidth="3.5" />
-    <ellipse cx="0" cy="-96" rx="40" ry="9" fill="#7fa8c9" opacity={0.25 + full * 0.65} />
-    <path d="M-50 -48 L50 -48" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
-    {/* pegangan kawat */}
-    <path d="M-52 -96 C-70 -150 -40 -168 0 -170 C40 -168 70 -150 52 -96" stroke="rgba(220,225,235,0.8)" strokeWidth="4" fill="none" />
+    <ellipse cx="0" cy="-260" rx="30" ry="34" fill="#04060a" />
+    <path d="M-34 -228 L34 -228 L28 -90 L-28 -90 Z" fill="#04060a" />
+    <path d="M-28 -90 L28 -90 L20 0 L-20 0 Z" fill="#04060a" />
+    <path d="M-34 -220 L-58 -150 M34 -220 L58 -150" stroke="#04060a" strokeWidth="16" strokeLinecap="round" />
   </g>
 );
 
-/* ---------------- AIR SUMUR + WAJAH SAMAR (close-up) ----------------
-   Permukaan air di dalam sumur: elips besar gelap + pantulan lampu
-   (radial gradient memudar, R65) + wajah SAMAR di air (face 0..1):
-   hanya oval pucat + dua kilau mata + riak halus — BUKAN sosok, BUKAN
-   wajah jelas. ripple 0..1 = air beriak saat suara memanggil. */
-export const WellWater: React.FC<{frame: number; x?: number; y?: number; rx?: number; ry?: number; face?: number; ripple?: number; lampGlow?: number; smile?: number}> = ({frame, x = 540, y = 1150, rx = 430, ry = 270, face = 0, ripple = 0, lampGlow = 0.7, smile = 0}) => {
-  const rip = ripple > 0 ? (frame * 0.9) % 60 : 0;
-  return (
-    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
-      <defs>
-        <radialGradient id="ww-water" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0e1a24" />
-          <stop offset="70%" stopColor="#060a10" />
-          <stop offset="100%" stopColor="#030507" />
-        </radialGradient>
-        <radialGradient id="ww-lamp" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255,205,110,0.5)" />
-          <stop offset="55%" stopColor="rgba(255,190,90,0.14)" />
-          <stop offset="100%" stopColor="rgba(255,190,90,0)" />
-        </radialGradient>
-        <radialGradient id="ww-face" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(215,222,232,0.34)" />
-          <stop offset="60%" stopColor="rgba(215,222,232,0.12)" />
-          <stop offset="100%" stopColor="rgba(215,222,232,0)" />
-        </radialGradient>
-      </defs>
-      <g>
-        <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#ww-water)" />
-        <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke="rgba(255,214,130,0.35)" strokeWidth="3" />
-        {/* pantulan lampu minyak di air */}
-        <ellipse cx={x - rx * 0.25} cy={y - ry * 0.3} rx={rx * 0.45} ry={ry * 0.4} fill="url(#ww-lamp)" opacity={lampGlow} />
-        {/* wajah samar di air — hanya refleksi, tanpa tubuh */}
-        <g opacity={face}>
-          <ellipse cx={x} cy={y + 10} rx={rx * 0.34} ry={ry * 0.42} fill="url(#ww-face)" />
-          {/* dua kilau mata */}
-          <ellipse cx={x - rx * 0.13} cy={y - ry * 0.08} rx={16} ry={9} fill="rgba(235,240,248,0.55)" />
-          <ellipse cx={x + rx * 0.13} cy={y - ry * 0.08} rx={16} ry={9} fill="rgba(235,240,248,0.55)" />
-          {/* senyum samar — hanya saat wajah tersenyum (baris 16), bukan saat baru muncul */}
-          <path d={`M${x - rx * 0.12} ${y + ry * 0.22} Q${x} ${y + ry * 0.34} ${x + rx * 0.12} ${y + ry * 0.22}`} stroke="rgba(220,228,238,0.4)" strokeWidth="4" fill="none" opacity={smile} />
-        </g>
-        {/* riak halus saat suara memanggil */}
-        {ripple > 0 && (
-          <g opacity={ripple}>
-            <ellipse cx={x} cy={y} rx={rx * (0.3 + rip / 90)} ry={ry * (0.3 + rip / 90)} fill="none" stroke="rgba(215,222,232,0.35)" strokeWidth="3" />
-            <ellipse cx={x} cy={y} rx={rx * (0.5 + rip / 120)} ry={ry * (0.5 + rip / 120)} fill="none" stroke="rgba(215,222,232,0.2)" strokeWidth="2.5" />
-          </g>
-        )}
-      </g>
-    </svg>
-  );
-};
-
-/* ---------------- SUMUR TUA BATU BATA (semua adegan) ----------------
-   Langit + pohon pisang latar + joglo + pagar bambu + tanah halaman +
-   sumur bundar (bibir bata, katrol kayu, tiang, tali, timba).
-   wellX = tengah sumur. bucketPos 0..1 = timba di dalam sumur (0,
-   tersembunyi di air) s.d. di bibir sumur (1, terangkat ke atas).
-   bucketFree 0..1 = timba naik SENDIRI (tanpa tangan). face 0..1 =
-   wajah samar di air. ropeSway 0..1 = tali bergoyang sendiri.
-   house/fence 0..1 = joglo/pagar terlihat. */
-export const WellSet: React.FC<{
-  frame: number; time?: WellTime; fog?: number; wellX?: number;
-  bucketPos?: number; bucketFree?: number; face?: number; ripple?: number;
-  ropeSway?: number; house?: number; fence?: number; lampOnWell?: number; faceSmile?: number;
-}> = ({frame, time = 'magrib', fog = 0.5, wellX = 540, bucketPos = 0, bucketFree = 0, face = 0, ripple = 0, ropeSway = 0, house = 1, fence = 1, lampOnWell = 1, faceSmile = 0}) => {
-  const [c0, c1, c2, c3] = SKY[time];
-  const flick = 0.92 + 0.08 * Math.sin(frame * 0.9) * Math.sin(frame * 0.37);
-  const sunGlow = time === 'magrib' ? 0.55 : time === 'pagi' ? 0.35 : 0.12;
-  const drift = Math.sin(frame * 0.008) * 24;
-  const sway = ropeSway > 0 ? Math.sin(frame * 0.11) * 10 * ropeSway : 0;
-  const bucketY = 1160 - bucketPos * 220 - bucketFree * 40;
-  const rimY = 1180;
-  const brick = time === 'pagi' ? '#5a4030' : '#2a1a12';
-  const brickDark = time === 'pagi' ? '#3a2a1e' : '#1c110a';
+/* ---------------- RUMAH SET (satu geometri, semua adegan) ---------------- */
+export const RumahSet: React.FC<{
+  frame: number; time?: RumahTime; room?: RumahRoom; fog?: number;
+  doorShake?: number; doorOpen?: number; photoHide?: boolean; bruise?: number;
+  hairShadow?: number; knockShadow?: number; knockFromTop?: boolean;
+  lampAt?: 'tengah' | 'lorong' | 'tata' | 'none';
+  windowPhase?: number; // Shot 25: 0 pagi, 0.5 sore, 1 malam
+  moonShow?: number; // bulan merah gelap di jendela lorong
+  doorRibbon?: boolean; // jepit/pita Tata di gagang pintu (pintu kamar Tata)
+}> = ({frame, time = 'malam', room = 'tengah', fog = 0.5, doorShake = 0, doorOpen = 0, photoHide = false, bruise = 0, hairShadow = 0, knockShadow = 0, knockFromTop = false, lampAt = 'tengah', windowPhase = 0, moonShow = 0, doorRibbon = false}) => {
+  const [c0, c1, c2] = SKY[time];
+  const lampFlick = 0.94 + 0.06 * Math.sin(frame * 0.55) * Math.sin(frame * 0.21 + 1.3);
+  const isJendela = room === 'jendela';
+  const winTime: RumahTime = windowPhase < 0.33 ? 'pagi' : windowPhase < 0.66 ? 'sore' : 'malam';
+  const [w0, w1, w2] = SKY[winTime];
   return (
     <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
       <defs>
-        <linearGradient id="ws-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={c0} />
-          <stop offset="45%" stopColor={c1} />
-          <stop offset="75%" stopColor={c2} />
-          <stop offset="100%" stopColor={c3} />
+        <linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={c0} /><stop offset="55%" stopColor={c1} /><stop offset="100%" stopColor={c2} />
         </linearGradient>
-        <radialGradient id="ws-sunglow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={time === 'pagi' ? 'rgba(255,240,200,0.55)' : 'rgba(255,200,110,0.55)'} />
-          <stop offset="55%" stopColor="rgba(255,200,110,0.16)" />
-          <stop offset="100%" stopColor="rgba(255,200,110,0)" />
-        </radialGradient>
-        <radialGradient id="ws-fogfar" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={time === 'pagi' ? 'rgba(220,228,236,0.30)' : 'rgba(200,212,228,0.22)'} />
-          <stop offset="60%" stopColor={time === 'pagi' ? 'rgba(220,228,236,0.12)' : 'rgba(200,212,228,0.08)'} />
-          <stop offset="100%" stopColor="rgba(200,212,228,0)" />
-        </radialGradient>
-        <radialGradient id="ws-water" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#0e1a24" />
-          <stop offset="70%" stopColor="#060a10" />
-          <stop offset="100%" stopColor="#030507" />
-        </radialGradient>
-        <radialGradient id="ws-lampref" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255,205,110,0.45)" />
-          <stop offset="55%" stopColor="rgba(255,190,90,0.12)" />
-          <stop offset="100%" stopColor="rgba(255,190,90,0)" />
-        </radialGradient>
-        <radialGradient id="ws-face" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(215,222,232,0.55)" />
-          <stop offset="60%" stopColor="rgba(215,222,232,0.22)" />
-          <stop offset="100%" stopColor="rgba(215,222,232,0)" />
-        </radialGradient>
-        <linearGradient id="ws-ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={time === 'pagi' ? '#7a6a50' : '#3a2c18'} />
-          <stop offset="100%" stopColor={time === 'pagi' ? '#5a4a34' : '#241c10'} />
+        <linearGradient id="rm-win" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={w0} /><stop offset="55%" stopColor={w1} /><stop offset="100%" stopColor={w2} />
         </linearGradient>
+        <radialGradient id="rm-lampglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(255,205,110,0.55)" /><stop offset="45%" stopColor="rgba(255,180,70,0.20)" /><stop offset="100%" stopColor="rgba(255,170,60,0)" />
+        </radialGradient>
+        <radialGradient id="rm-lampglow-ground" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(255,200,100,0.30)" /><stop offset="60%" stopColor="rgba(255,180,70,0.10)" /><stop offset="100%" stopColor="rgba(255,180,70,0)" />
+        </radialGradient>
+        <radialGradient id="rm-moonglow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(125,17,9,0.55)" /><stop offset="55%" stopColor="rgba(125,17,9,0.18)" /><stop offset="100%" stopColor="rgba(125,17,9,0)" />
+        </radialGradient>
       </defs>
-      <rect x="0" y="0" width="1080" height="1920" fill="url(#ws-sky)" />
-      {/* matahari rendah / cahaya pagi di cakrawala */}
-      <g opacity={sunGlow * flick}>
-        <circle cx="540" cy={time === 'magrib' ? 880 : 780} r="300" fill="url(#ws-sunglow)" />
-        <circle cx="540" cy={time === 'magrib' ? 880 : 780} r="72" fill={time === 'pagi' ? '#ffe9b0' : '#ffcf7a'} opacity={time === 'malam' ? 0 : 0.9} />
-      </g>
-      {/* pohon pisang latar (parallax jauh) */}
-      <g transform={`translate(${drift * 0.4} 0)`} fill={time === 'pagi' ? '#3a4a30' : '#0e1a0c'}>
-        <path d="M60 1250 C40 1100 90 1000 150 950 C120 1050 140 1150 170 1250 Z" />
-        <path d="M150 1250 C170 1080 230 980 300 940 C260 1060 250 1160 240 1250 Z" />
-        <path d="M1020 1250 C1040 1100 990 1000 930 950 C960 1050 940 1150 910 1250 Z" />
-        <path d="M930 1250 C910 1080 850 980 780 940 C820 1060 830 1160 840 1250 Z" />
-      </g>
-      {/* rumah joglo di belakang sumur */}
-      {house > 0 && (
-        <g opacity={house}>
-          <JogloSet x={800} baseY={1260} frame={frame} time={time} scale={0.9} />
-        </g>
-      )}
-      {/* tanah halaman */}
-      <rect x="0" y="1460" width="1080" height="460" fill="url(#ws-ground)" />
-      <rect x="0" y="1460" width="1080" height="120" fill={time === 'pagi' ? 'rgba(120,130,140,0.25)' : 'rgba(0,0,0,0.35)'} />
-      <g stroke={time === 'pagi' ? 'rgba(60,70,80,0.28)' : 'rgba(255,225,160,0.10)'} strokeWidth="3">
-        {[60, 240, 420, 660, 840, 1020].map((bx) => (
-          <path key={bx} d={`M540 1460 L${bx} 1920`} fill="none" />
+      {/* langit/dinding latar */}
+      <rect x="0" y="0" width="1080" height="1460" fill="url(#rm-sky)" />
+      {/* dinding kayu: papan vertikal */}
+      <g stroke="rgba(0,0,0,0.35)" strokeWidth="3">
+        {Array.from({length: 12}, (_, i) => (
+          <path key={i} d={`M${i * 96 + 20} 0 L${i * 96 + 20} 1460`} />
         ))}
       </g>
-      {/* pagar bambu di tepi halaman */}
-      {fence > 0 && (
-        <g opacity={fence}>
-          <BambooFence y={1460} fromX={0} toX={300} frame={frame} time={time} />
-          <BambooFence y={1460} fromX={780} toX={1080} frame={frame} time={time} />
+      {/* tumpahan cahaya jendela di dinding (sore/pagi) */}
+      {time !== 'malam' && !isJendela && (
+        <rect x="700" y="480" width="380" height="980" fill={time === 'sore' ? 'rgba(201,106,46,0.10)' : 'rgba(122,156,198,0.12)'} />
+      )}
+      {room === 'tengah' && (
+        <>
+          {/* tikar tengah */}
+          <rect x="190" y="1460" width="700" height="160" fill="#3a2a12" stroke="rgba(255,214,130,0.4)" strokeWidth="3" />
+          <g stroke="rgba(255,214,130,0.22)" strokeWidth="2" fill="none">
+            <path d="M190 1500 L890 1500 M190 1540 L890 1540 M190 1580 L890 1580" />
+            <path d="M330 1460 L330 1620 M540 1460 L540 1620 M750 1460 L750 1620" />
+          </g>
+          {/* foto Santi di dinding */}
+          {!photoHide && <FotoSanti bruise={bruise} />}
+          {/* jendela kanan */}
+          <g>
+            <rect x="800" y="520" width="220" height="400" fill="#1a1206" stroke="rgba(255,214,130,0.5)" strokeWidth="3" />
+            <rect x="816" y="536" width="188" height="368" fill="url(#rm-sky)" />
+            {time === 'malam' && (
+              <>
+                <circle cx="910" cy="640" r="120" fill="url(#rm-moonglow)" />
+                <circle cx="910" cy="640" r="52" fill="#7d1109" />
+                <circle cx="892" cy="624" r="10" fill="rgba(0,0,0,0.35)" />
+                <circle cx="926" cy="656" r="7" fill="rgba(0,0,0,0.3)" />
+              </>
+            )}
+            <path d="M910 536 L910 904 M816 720 L1004 720" stroke="#1a1206" strokeWidth="10" />
+          </g>
+          {/* kursi/tikar duduk kanan */}
+          <rect x="860" y="1380" width="160" height="80" rx="8" fill="#241708" stroke="rgba(255,214,130,0.4)" strokeWidth="2.5" />
+        </>
+      )}
+      {room === 'lorong' && (
+        <>
+          {/* dinding lorong kiri-kanan lebih gelap */}
+          <rect x="0" y="0" width="180" height="1460" fill="rgba(0,0,0,0.45)" />
+          <rect x="900" y="0" width="180" height="1460" fill="rgba(0,0,0,0.45)" />
+          {/* jendela ujung lorong: bulan merah gelap */}
+          <g opacity={moonShow}>
+            <rect x="470" y="180" width="140" height="200" fill="#1a1206" stroke="rgba(255,214,130,0.4)" strokeWidth="2.5" />
+            <circle cx="540" cy="280" r="90" fill="url(#rm-moonglow)" />
+            <circle cx="540" cy="280" r="38" fill="#7d1109" />
+          </g>
+          {/* pintu kamar kosong tengah */}
+          <DoorG frame={frame} shake={doorShake} open={doorOpen} ribbon={doorRibbon} />
+          {/* bayangan rambut Santi di celah pintu */}
+          {hairShadow > 0 && <SantiHairShadow frame={frame} x={540 + doorOpen * 60} y={760} opacity={hairShadow * 0.55} scale={0.9} />}
+          {/* bayangan jari mengetuk: dari celah bawah (dalam, Shot 01) atau celah atas (luar, Shot 26) */}
+          {knockShadow > 0 && <KnockShadow frame={frame} x={540} y={knockFromTop ? 640 : 1430} opacity={knockShadow} fromTop={knockFromTop} />}
+          {/* pintu kamar Tata di sisi kanan lorong */}
+          <g transform="translate(880 700)">
+            <rect x="0" y="0" width="150" height="760" fill="#241708" stroke="rgba(255,214,130,0.45)" strokeWidth="3" />
+            <path d="M12 12 L138 12 L138 370 L12 370 Z M12 390 L138 390 L138 748 L12 748 Z" stroke="rgba(255,214,130,0.25)" strokeWidth="2" fill="none" />
+            <circle cx="18" cy="380" r="9" fill="#0a0805" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+          </g>
+        </>
+      )}
+      {room === 'kamarTata' && (
+        <>
+          {/* ranjang kecil */}
+          <g>
+            <rect x="280" y="1300" width="520" height="60" rx="10" fill="#241708" stroke="rgba(255,214,130,0.5)" strokeWidth="3" />
+            <rect x="280" y="1240" width="520" height="60" rx="10" fill="#3a2a12" stroke="rgba(255,214,130,0.45)" strokeWidth="2.5" />
+            {/* selimut kecil */}
+            <path d="M300 1240 L560 1240 L560 1300 L300 1300 Z" fill="#1d3315" stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
+            <path d="M280 1360 L300 1460 M780 1360 L800 1460" stroke="#241708" strokeWidth="14" strokeLinecap="round" />
+          </g>
+          {/* pintu kamar Tata */}
+          <g transform="translate(880 700)">
+            <rect x="0" y="0" width="150" height="760" fill="#241708" stroke="rgba(255,214,130,0.45)" strokeWidth="3" />
+            <circle cx="18" cy="380" r="9" fill="#0a0805" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+          </g>
+          {/* meja kecil + lampu minyak kamar Tata */}
+          {lampAt === 'tata' && <LampTable frame={frame} x={900} y={1180} scale={0.8} />}
+        </>
+      )}
+      {isJendela && (
+        <>
+          {/* JENDELA BESAR — transisi waktu Shot 25 lewat cahaya */}
+          <g>
+            <rect x="240" y="480" width="600" height="720" fill="#1a1206" stroke="rgba(255,214,130,0.55)" strokeWidth="4" />
+            <rect x="264" y="504" width="552" height="672" fill="url(#rm-win)" />
+            {winTime === 'malam' && (
+              <>
+                <circle cx="540" cy="700" r="200" fill="url(#rm-moonglow)" />
+                <circle cx="540" cy="700" r="86" fill="#7d1109" />
+                <circle cx="512" cy="676" r="14" fill="rgba(0,0,0,0.35)" />
+                <circle cx="566" cy="724" r="10" fill="rgba(0,0,0,0.3)" />
+              </>
+            )}
+            {winTime === 'pagi' && (
+              <g fill="rgba(255,255,255,0.5)">
+                <circle cx="700" cy="600" r="26" />
+                <circle cx="740" cy="640" r="18" />
+              </g>
+            )}
+            <path d="M540 504 L540 1176 M264 840 L816 840" stroke="#1a1206" strokeWidth="14" />
+          </g>
+          {/* tumpahan cahaya jendela di lantai */}
+          <rect x="300" y="1460" width="480" height="160" fill={winTime === 'pagi' ? 'rgba(122,156,198,0.16)' : winTime === 'sore' ? 'rgba(201,106,46,0.14)' : 'rgba(125,17,9,0.10)'} />
+          {/* pintu kamar Tata (malam, lorong) */}
+          {windowPhase >= 0.66 && <DoorG frame={frame} shake={doorShake} open={0} ribbon />}
+        </>
+      )}
+      {/* lantai kayu */}
+      <rect x="0" y="1460" width="1080" height="460" fill="#1c1206" />
+      <g stroke="rgba(0,0,0,0.4)" strokeWidth="3">
+        {Array.from({length: 8}, (_, i) => (
+          <path key={i} d={`M0 ${1500 + i * 52} L1080 ${1500 + i * 52}`} />
+        ))}
+      </g>
+      <rect x="0" y="1460" width="1080" height="10" fill="rgba(255,214,130,0.25)" />
+      {/* lampu minyak di meja (satu-satunya per frame, R17) */}
+      {lampAt === 'tengah' && room === 'tengah' && <LampTable frame={frame} x={270} y={1330} />}
+      {lampAt === 'lorong' && room === 'lorong' && <LampTable frame={frame} x={240} y={1330} scale={0.9} />}
+      {/* glow amber lembut di sekitar lampu (hanya bila lampu memang digambar) */}
+      {((lampAt === 'tengah' && room === 'tengah') || (lampAt === 'lorong' && room === 'lorong') || (lampAt === 'tata' && room === 'kamarTata')) && (
+        <circle cx={lampAt === 'tata' ? 900 : lampAt === 'lorong' ? 240 : 270} cy={lampAt === 'tata' ? 1150 : 1300} r="260" fill="url(#rm-lampglow)" opacity={lampFlick * 0.8} />
+      )}
+      {/* kabut tipis di lantai (R65) */}
+      {fog > 0 && (
+        <g opacity={fog}>
+          <ellipse cx={540 + Math.sin(frame * 0.008) * 24} cy="1560" rx="520" ry="90" fill="rgba(200,215,230,0.10)" />
+          <ellipse cx={540 - Math.sin(frame * 0.006) * 30} cy="1700" rx="560" ry="110" fill="rgba(190,205,225,0.08)" />
         </g>
       )}
-      {/* kabut di halaman — R65 radial, bergerak pelan */}
-      <g opacity={fog}>
-        <ellipse cx={540 + Math.sin(frame * 0.011) * 60} cy="1080" rx="560" ry="52" fill="url(#ws-fogfar)" />
-        <ellipse cx={540 - Math.sin(frame * 0.009 + 1) * 80} cy="1300" rx="600" ry="58" fill="url(#ws-fogfar)" />
-      </g>
-      {/* tiang sumur + katrol kayu */}
-      <g>
-        <rect x={wellX - 250} y={860} width="26" height="600" fill={time === 'pagi' ? '#4a3420' : '#1c1206'} stroke="rgba(255,214,130,0.25)" strokeWidth="2" />
-        <rect x={wellX + 224} y={860} width="26" height="600" fill={time === 'pagi' ? '#4a3420' : '#1c1206'} stroke="rgba(255,214,130,0.25)" strokeWidth="2" />
-        <rect x={wellX - 262} y={848} width="524" height="26" rx="6" fill={time === 'pagi' ? '#5a4028' : '#241708'} stroke="rgba(255,214,130,0.3)" strokeWidth="2" />
-        {/* katrol (roda kayu) */}
-        <circle cx={wellX} cy={880} r="34" fill={time === 'pagi' ? '#5a4028' : '#241708'} stroke="rgba(255,214,130,0.5)" strokeWidth="3" />
-        <circle cx={wellX} cy={880} r="12" fill={time === 'pagi' ? '#3a2a18' : '#120a04'} stroke="rgba(255,214,130,0.4)" strokeWidth="2" />
-        {/* atap kecil di atas katrol */}
-        <path d={`M${wellX - 300} 860 L${wellX} 780 L${wellX + 300} 860 Z`} fill={time === 'pagi' ? '#3a2c1c' : '#080503'} stroke="rgba(255,214,130,0.25)" strokeWidth="2" />
-      </g>
-      {/* bibir sumur bundar batu bata */}
-      <g>
-        <path d={`M${wellX - 260} ${rimY} L${wellX - 260} 1460 L${wellX + 260} 1460 L${wellX + 260} ${rimY} Z`} fill={brick} />
-        {/* susunan bata: garis horizontal + sambungan vertikal */}
-        <g stroke={brickDark} strokeWidth="4">
-          <path d={`M${wellX - 260} 1240 L${wellX + 260} 1240 M${wellX - 260} 1310 L${wellX + 260} 1310 M${wellX - 260} 1380 L${wellX + 260} 1380`} fill="none" />
-        </g>
-        <g stroke={brickDark} strokeWidth="3">
-          <path d={`M${wellX - 170} ${rimY} L${wellX - 170} 1240 M${wellX - 60} 1240 L${wellX - 60} 1310 M${wellX + 50} ${rimY} L${wellX + 50} 1240 M${wellX + 160} 1240 L${wellX + 160} 1310 M${wellX - 110} 1310 L${wellX - 110} 1380 M${wellX + 10} 1310 L${wellX + 10} 1380 M${wellX + 120} 1380 L${wellX + 120} 1460 M${wellX - 200} 1380 L${wellX - 200} 1460`} fill="none" />
-        </g>
-        {/* rim light amber di tepi bibir sumur (sisi lampu) */}
-        <path d={`M${wellX - 260} ${rimY} A260 70 0 0 1 ${wellX + 260} ${rimY}`} stroke="rgba(255,214,130,0.5)" strokeWidth="4" fill="none" />
-        {/* permukaan air di dalam sumur */}
-        <ellipse cx={wellX} cy={rimY} rx={228} ry={56} fill="url(#ws-water)" />
-        <ellipse cx={wellX - 60} cy={rimY - 8} rx={110} ry={26} fill="url(#ws-lampref)" opacity={time === 'malam' ? 0.8 : 0.4} />
-        {/* wajah samar di air (hanya refleksi) — digeser ke kanan (faceX)
-            supaya tidak tertutup badan/lengan Bagas yang memegang tali di
-            tengah sumur; air terbuka di kanan tali. */}
-        <g opacity={face}>
-          <ellipse cx={wellX + 150} cy={rimY + 4} rx={84} ry={30} fill="url(#ws-face)" />
-          <ellipse cx={wellX + 150 - 26} cy={rimY - 4} rx={9} ry={5} fill="rgba(235,240,248,0.75)" />
-          <ellipse cx={wellX + 150 + 26} cy={rimY - 4} rx={9} ry={5} fill="rgba(235,240,248,0.75)" />
-          <path d={`M${wellX + 150 - 24} ${rimY + 14} Q${wellX + 150} ${rimY + 22} ${wellX + 150 + 24} ${rimY + 14}`} stroke="rgba(220,228,238,0.65)" strokeWidth="4" fill="none" opacity={faceSmile} />
-        </g>
-        {/* riak halus */}
-        {ripple > 0 && (
-          <ellipse cx={wellX} cy={rimY} rx={120 + ((frame * 0.9) % 60)} ry={30 + ((frame * 0.9) % 60) * 0.25} fill="none" stroke="rgba(215,222,232,0.3)" strokeWidth="2.5" opacity={ripple} />
-        )}
-        {/* bibir sumur: batu bata atas */}
-        <ellipse cx={wellX} cy={rimY} rx={262} ry={72} fill="none" stroke={brick} strokeWidth="22" />
-        <ellipse cx={wellX} cy={rimY} rx={262} ry={72} fill="none" stroke="rgba(255,214,130,0.45)" strokeWidth="3" />
-      </g>
-      {/* tali tambang: dari katrol ke timba (bergoyang sendiri saat ditarik dari bawah) */}
-      <g>
-        <path d={`M${wellX + sway * 0.4} 880 L${wellX + sway} ${bucketY - 30}`} stroke="#6b4a22" strokeWidth="8" strokeLinecap="round" />
-        <path d={`M${wellX + sway * 0.4} 880 L${wellX + sway} ${bucketY - 30}`} stroke="rgba(255,225,160,0.35)" strokeWidth="2" strokeDasharray="6 8" />
-      </g>
-      {/* timba di tali (naik-turun di dalam sumur) */}
-      {bucketPos > 0.02 && (
-        <Bucket x={wellX + sway} y={bucketY} scale={1.15} opacity={Math.min(1, bucketPos * 3)} />
-      )}
-      {/* lampu minyak di bibir sumur (titik hangat di malam) */}
-      {lampOnWell > 0 && time !== 'pagi' && (
-        <g opacity={lampOnWell} transform={`translate(${wellX + 300} ${rimY - 6})`}>
-          <ellipse cx="0" cy="10" rx="150" ry="30" fill="url(#ws-lampref)" />
-          <ellipse cx="0" cy="-30" rx="24" ry="16" fill="#04060a" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
-          <rect x="-6" y="-50" width="22" height="14" rx="4" fill="#04060a" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
-          <ellipse cx="4" cy={-58 * (0.85 + 0.15 * Math.sin(frame * 2.3))} rx="6" ry={11 * (0.85 + 0.15 * Math.sin(frame * 2.3))} fill="#ffe9a8" opacity="0.95" />
-        </g>
-      )}
-    </svg>
-  );
-};
-
-/* ---------------- LENTERA MINYAK DI TANAH (properti) ----------------
-   Self-contained (defs sendiri) — dipakai saat lentera ditaruh di tanah
-   atau jauh di kejauhan (closing). dim 0..1 = nyala meredup. */
-export const GroundLantern: React.FC<{frame: number; x: number; y?: number; scale?: number; dim?: number}> = ({frame, x, y = 1460, scale = 1, dim = 0}) => {
-  const flick = (0.94 + 0.06 * Math.sin(frame * 0.55) * Math.sin(frame * 0.21 + 1.3)) * (1 - dim * 0.75);
-  const flame = 0.85 + 0.15 * Math.sin(frame * 2.3);
-  return (
-    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
-      <defs>
-        <radialGradient id="gl-lampglow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255,205,110,0.55)" />
-          <stop offset="45%" stopColor="rgba(255,180,70,0.20)" />
-          <stop offset="100%" stopColor="rgba(255,170,60,0)" />
-        </radialGradient>
-        <radialGradient id="gl-lampglow-ground" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255,200,100,0.30)" />
-          <stop offset="60%" stopColor="rgba(255,180,70,0.10)" />
-          <stop offset="100%" stopColor="rgba(255,180,70,0)" />
-        </radialGradient>
-      </defs>
-      <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={flick}>
-        <ellipse cx="60" cy="-6" rx="190" ry="40" fill="url(#gl-lampglow-ground)" />
-        <circle cx="6" cy="-60" r="150" fill="url(#gl-lampglow)" />
-        <ellipse cx="6" cy="-34" rx="26" ry="18" fill="#04060a" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
-        <rect x="-6" y="-56" width="24" height="16" rx="4" fill="#04060a" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
-        <ellipse cx="6" cy={-66 * flame} rx="7" ry={12 * flame} fill="#ffe9a8" opacity="0.95" />
-        <ellipse cx="6" cy={-64 * flame} rx="3.5" ry={6 * flame} fill="#fffbe8" opacity="0.95" />
-        <path d="M-18 -42 A14 14 0 0 1 -18 -26" stroke="#04060a" strokeWidth="6" fill="none" />
-      </g>
-    </svg>
-  );
-};
-
-/* ---------------- KABUT/HALIMUN BERGERAK + BERGETAR (ancaman) ----------------
-   Kabut di depan sumur menebal + bergetar halus saat suara memanggil —
-   BUKAN sosok. R65: radial gradient memudar.
-   vibrate 0..1 = getar halus (suara gaib memanggil). */
-export const FogBank: React.FC<{frame: number; x?: number; y?: number; w?: number; h?: number; opacity?: number; vibrate?: number}> = ({frame, x = 540, y = 1150, w = 700, h = 320, opacity = 0.8, vibrate = 0}) => {
-  const vib = vibrate > 0 ? Math.sin(frame * 1.9) * 5 * vibrate : 0;
-  const drift = Math.sin(frame * 0.01) * 30;
-  return (
-    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
-      <defs>
-        <radialGradient id="fb-fogfar" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(205,216,232,0.22)" />
-          <stop offset="60%" stopColor="rgba(205,216,232,0.08)" />
-          <stop offset="100%" stopColor="rgba(205,216,232,0)" />
-        </radialGradient>
-        <radialGradient id="fb-fognear" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(210,220,235,0.18)" />
-          <stop offset="60%" stopColor="rgba(210,220,235,0.07)" />
-          <stop offset="100%" stopColor="rgba(210,220,235,0)" />
-        </radialGradient>
-      </defs>
-      <g opacity={opacity} transform={`translate(${x + drift + vib} ${y + vib * 0.4})`}>
-        <ellipse cx="0" cy="0" rx={w / 2} ry={h / 2} fill="url(#fb-fogfar)" />
-        <ellipse cx={-w * 0.18} cy={h * 0.14} rx={w * 0.32} ry={h * 0.3} fill="url(#fb-fognear)" />
-        <ellipse cx={w * 0.2} cy={-h * 0.12} rx={w * 0.3} ry={h * 0.28} fill="url(#fb-fognear)" />
-      </g>
     </svg>
   );
 };
