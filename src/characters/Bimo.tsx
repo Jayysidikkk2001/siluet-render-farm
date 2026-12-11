@@ -3,14 +3,15 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* IBU — ibu Dadan, perempuan paruh baya Sunda ~48 th (PERINGATAN).
-   R74: kepala r45/cy117 oval panjang, mata SAYU rx3,4/ry4,8 (ujung luar
-   turun), KERUDUNG IKAT BELAKANG + simpul tengkuk (tanpa bros), DUA
-   GARIS KERUTAN DAHI + tahi lalat di atas bibir kanan. Kebaya gelap +
-   kain batik di pinggang. HANYA di beranda/rumah — TIDAK PERNAH di
-   kuburan. */
-export type IbuProps = {
-  frame: number; g: number; x: number; ground?: number; flip?: boolean;
+/* BIMO — pemuda Grabag ~22 th (PROTAGONIS Sendang).
+   R74: rambut pendek belah samping, PONI LURUS jatuh ke kanan, rahang
+   tegas, ALIS TEBAL LURUS, tanpa kumis. Kemeja kerja digulung + celana
+   gelap + sandal jepit. Suara: Exhilarated Drum m41.
+   Prop: selendang putih (tangan depan / bahu), gayung bambu (tangan
+   depan), kendi (tangan belakang). Lentera TIDAK dibawa (di batu).
+   Bayangan darat: ADA S1 (S01–S10), HILANG S2+ (shadow={false}). */
+export type BimoProps = {
+  frame: number; g: number; x: number; ground?: number; flip?: boolean; shadow?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
   walkAmt?: number; walkPhase?: number; walkSwing?: number; walkKnee?: number; headDown?: number; headTurn?: number;
@@ -28,9 +29,10 @@ export type IbuProps = {
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   finger?: number; flowers?: number; holdWrist?: number;
+  selendang?: number; gayung?: number; kendi?: number; selendangShoulder?: number;
   width?: number;
 };
 
-export const Ibu: React.FC<IbuProps> = (props) => (
-  <CharacterStage {...props} variant="ibu" speaker="IBU" width={props.width ?? 280} />
+export const Bimo: React.FC<BimoProps> = (props) => (
+  <CharacterStage {...props} variant="bimo" speaker="BIMO" width={props.width ?? 300} />
 );

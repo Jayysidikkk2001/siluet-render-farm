@@ -3,16 +3,13 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* DADAN — pemuda desa Sunda ~21 th (PROTAGONIS Kuburan).
-   R74: kepala r43/cy113 lonjong rahang lancip, mata sipit miring NAIK
-   rx4,6/ry3,8, poni depan RATA + helai jatuh, ALIS KANAN PATAH, lesung
-   pipi kiri saat tertawa. Baju koko + celana gelap + sandal jepit.
-   Signature props: LENTERA di tangan kiri (prop `lantern` Figure —
-   pindah ke tangan belakang saat menunjuk, pola Babi/R77) + JARI
-   TELUNJUK KANAN (prop `finger`: 1 normal, 2 kaku, 3 bengkok,
-   4 menunjuk sendiri). */
-export type DadanProps = {
-  frame: number; g: number; x: number; ground?: number; flip?: boolean;
+/* IBU SENDANG — ~45 th.
+   R74: KERUDUNG LILIT LEHER (bukan kerudung bulat), sanggul kecil di
+   belakang, wajah bulat, ALIS TIPIS, TANPA tahi lalat. Daster kampung +
+   kain batik pita horizontal di pinggang. Suara: Uplifting Chime f44.
+   Muncul: S04 (jalan setapak) + S11–S12 (teras terbuka). */
+export type IbuSendangProps = {
+  frame: number; g: number; x: number; ground?: number; flip?: boolean; shadow?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
   walkAmt?: number; walkPhase?: number; walkSwing?: number; walkKnee?: number; headDown?: number; headTurn?: number;
@@ -30,9 +27,10 @@ export type DadanProps = {
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   finger?: number; flowers?: number; holdWrist?: number;
+  selendang?: number; gayung?: number; kendi?: number; selendangShoulder?: number;
   width?: number;
 };
 
-export const Dadan: React.FC<DadanProps> = (props) => (
-  <CharacterStage {...props} variant="dadan" speaker="DADAN" width={props.width ?? 295} />
+export const IbuSendang: React.FC<IbuSendangProps> = (props) => (
+  <CharacterStage {...props} variant="ibusendang" speaker="IBU" width={props.width ?? 290} />
 );

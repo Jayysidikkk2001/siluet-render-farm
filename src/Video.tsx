@@ -3,23 +3,27 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame}
 import {SUBS} from './subs';
 import {SCENES, EVENTS, STARTS} from './timing';
 import {Dust, Fog} from './atmosphere';
-import {Dadan} from './characters/Dadan';
-import {Ibu} from './characters/Ibu';
-import {BerandaSet, ContactShadow, GangSet, InteriorSet, JariCloseup, KembangDiNisan, KembangJatuh, KuburanSet, LenteraLantai, SentuhUkiran, TitleCard} from './sets';
+import {Bimo} from './characters/Bimo';
+import {IbuSendang} from './characters/IbuSendang';
+import {MbahJoyo} from './characters/MbahJoyo';
+import {ContactShadow, FogWater, GayungDiBatu, GenanganAir, KendiDiTanah, LenteraBatu, PerempuanSendang, SelendangDiAir, SelendangOnStone, SendangSet, TerasSet, TitleCard, WaterScreen} from './sets';
 
-/* STORYBOARD: ~/workspace/your_files/video-jangan-menunjuk-kuburan/storyboard-jangan-menunjuk-kuburan.md
-   26 shot = 26 baris naskah, 8 Sequence (dari audio/timeline.json), 4575 frame.
+/* STORYBOARD: ~/workspace/your_files/video-mandi-di-sendang/storyboard-mandi-di-sendang.md
+   26 shot = 26 baris naskah, 8 Sequence (dari audio/timeline.json), 5219 frame.
    Kamera = scale/translate pada canvas 1080x1920; hard cut antar-shot
    DALAM scene (ganti transform di batas frame shot, tanpa crossfade — R69).
-   Geometri DIKUNCI: lantai y=1460, nisan Karmin x=150-320, Sarta x=800-970,
-   NISAN BARU x=440-640 y=1150-1460 (TETAP Shot 19-25), pohon kamboja kiri,
-   pagar bambu, jalan tanah dari kanan bawah. Ibu TIDAK PERNAH di kuburan.
-   R77: lentera SATU wujud per shot (tangan kiri Dadan ATAU di lantai —
-   JANGAN dua-duanya). R69: swap nisan A->B SATU threshold
-   (EVENTS.reveal_23 = frame 3853), tumpang tindih NOL.
-   ASUMSI (dicatat di laporan): pola lentera mengikuti preseden Babi —
-   saat Dadan menunjuk (tangan depan), lentera pindah ke tangan belakang
-   (rig Figure `frontBusy`); satu lentera per shot tetap terjaga. */
+   Geometri DIKUNCI: garis batu tepi y=1460; panel LAYAR AIR x=180-900
+   y=1080-1460; batu selendang x=700-900; air terjun latar kiri x=0-260;
+   jalan setapak masuk dari kanan. R79: dunia air senja magrib berkabut;
+   TANPA bulan merah besar; selendang putih satu-satunya benda terang.
+   R77: selendang/gayung/kendi masing-masing SATU wujud per shot.
+   R69 swap frame-exact (SATU threshold, tumpang tindih NOL):
+   bayangan darat S10->S11 (f1808, hard cut); selendang tangan->air S18
+   (f3250); gayung+kendi tangan->tanah S20 (f3610); reveal bayangan
+   berselendang S22 (EVENTS.reveal_22 = 4020).
+   Bayangan darat Bimo: ADA S01-S10, TIDAK ADA S11-S26 (shadow={false});
+   Ibu + Mbah Joyo SELALU punya bayangan (kontras kunci).
+   Naskah/suara/timing TIDAK berubah. */
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -47,212 +51,219 @@ const Cam: React.FC<{g: number; shots: CamSpec[]; children: React.ReactNode}> = 
 const FadeBlack: React.FC<{opacity: number}> = ({opacity}) =>
   opacity <= 0 ? null : <div style={{position: 'absolute', inset: 0, background: '#000', opacity, pointerEvents: 'none'}} />;
 
-/* ================= SHOT 01 (baris 1) — hook: Dadan menunjuk nisan, lentera kiri ================= */
-const Shot01: React.FC<{g: number}> = ({g}) => {
-  const point = interpolate(g, [STARTS[0] + 10, STARTS[0] + 40], [0, 1], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 0, to: 228, scale: 1.08, push: 1.02, ox: 540, oy: 1056}]}>
-        <KuburanSet frame={g} time="magrib" fog={0.5} />
-        <ContactShadow x={540} opacity={0.5} />
-        <Dadan frame={g} g={g} x={380} width={330} point={point} finger={1} lantern={1} headTurn={0.2} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.4} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
+/* ================= SHOT 01 (baris 1) — hook: Bimo di tepi air, lentera di batu ================= */
+const Shot01: React.FC<{g: number}> = ({g}) => (
+  <AbsoluteFill style={{background: '#05070f'}}>
+    <Cam g={g} shots={[{from: 0, to: 175, scale: 1.08, push: 1, ox: 540, oy: 1056}]}>
+      <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.3} />
+      <LenteraBatu frame={g} x={880} y={1460} />
+      <ContactShadow x={560} opacity={0.5} />
+      <Bimo frame={g} g={g} x={420} headDown={0.15} />
+      <Dust frame={g} />
+      <FogWater frame={g} opacity={0.5} />
+    </Cam>
+  </AbsoluteFill>
+);
 
-/* ================= SHOT 02 (baris 2) — Dadan berjalan di gang ke kuburan ================= */
+/* ================= SHOT 02 (baris 2) — Bimo berjalan masuk ke sendang ================= */
 const Shot02: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[1], STARTS[1] + 150], [700, 340], CL);
+  const walkX = interpolate(g, [STARTS[1], STARTS[1] + 150], [760, 480], CL);
   const walkAmt = interpolate(g, [STARTS[1], STARTS[1] + 12, STARTS[1] + 138, STARTS[1] + 150], [0, 1, 1, 0], CL);
-  const walkPhase = (700 - walkX) / 53;
+  const walkPhase = (760 - walkX) / 53;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 228, to: 408, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -40}]}>
-        <GangSet frame={g} time="magrib" fog={0.4} />
+      <Cam g={g} shots={[{from: 175, to: 434, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -40}]}>
+        <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.3} />
+        <LenteraBatu frame={g} x={880} y={1460} />
         <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} lantern={1} headTurn={0.3} />
+        <Bimo frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} headTurn={0.2} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.35} />
+        <FogWater frame={g} opacity={0.5} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 03 (baris 3) — berjalan di antara nisan, menunjuk-nunjuk ================= */
-const Shot03: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[2], STARTS[2] + 170], [300, 480], CL);
-  const walkAmt = interpolate(g, [STARTS[2], STARTS[2] + 12, STARTS[2] + 158, STARTS[2] + 170], [0, 1, 1, 0], CL);
-  const walkPhase = (walkX - 300) / 53;
-  // menunjuk bergantian ke tiap nisan: dua pulsa point
-  const point = Math.max(
-    ramp(g, STARTS[2] + 20, STARTS[2] + 45, STARTS[2] + 85, STARTS[2] + 110),
-    ramp(g, STARTS[2] + 110, STARTS[2] + 135, STARTS[2] + 170, STARTS[2] + 195)
-  );
-  const headTurn = Math.sin(interpolate(g, [STARTS[2], STARTS[2] + 170], [0, Math.PI * 2], CL)) * 0.3;
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 408, to: 620, scale: 1.1, push: 1.06, ox: 540, oy: 1056}]}>
-        <KuburanSet frame={g} time="magrib" fog={0.5} />
-        <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} point={point} finger={1} lantern={1} headTurn={headTurn} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.4} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
+/* ================= SHOT 03 (baris 3) — Bimo letih, menatap sendang ================= */
+const Shot03: React.FC<{g: number}> = ({g}) => (
+  <AbsoluteFill style={{background: '#05070f'}}>
+    <Cam g={g} shots={[{from: 434, to: 669, scale: 1.3, push: 1.02, ox: 540, oy: 1100}]}>
+      <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.3} />
+      <LenteraBatu frame={g} x={880} y={1460} />
+      <ContactShadow x={620} opacity={0.5} />
+      <Bimo frame={g} g={g} x={480} headDown={0.25} leanFwd={0.1} tremble={0.1} />
+      <Dust frame={g} />
+      <FogWater frame={g} opacity={0.45} />
+    </Cam>
+  </AbsoluteFill>
+);
 
-/* ================= SHOT 04 (baris 4) — MCU Dadan membaca nama Karmin, Sarta ================= */
+/* ================= SHOT 04 (baris 4) — IBU melarang di jalan setapak (dialog) ================= */
 const Shot04: React.FC<{g: number}> = ({g}) => {
-  const point = ramp(g, STARTS[3] + 5, STARTS[3] + 25, STARTS[3] + 80, STARTS[3] + 105);
-  const smile = interpolate(g, [STARTS[3] + 90, STARTS[3] + 120], [0, 0.8], CL);
+  const point = ramp(g, STARTS[3] + 5, STARTS[3] + 25, STARTS[3] + 100, STARTS[3] + 125);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 620, to: 755, scale: 1.4, push: 1.03, ox: 500, oy: 1100}]}>
-        <KuburanSet frame={g} time="magrib" fog={0.4} />
-        <Dadan frame={g} g={g} x={620} flip point={point} finger={1} lantern={1} smile={smile} headDown={0.15} />
+      <Cam g={g} shots={[{from: 669, to: 809, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
+        <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={440} opacity={0.5} />
+        <ContactShadow x={840} opacity={0.5} />
+        <IbuSendang frame={g} g={g} x={300} point={point} leanFwd={0.25} headDown={0.1} />
+        <Bimo frame={g} g={g} x={700} flip headTurn={0.4} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.45} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 05 (baris 5) — BIMO meremehkan (dialog) ================= */
+const Shot05: React.FC<{g: number}> = ({g}) => {
+  const wave = ramp(g, STARTS[4] + 10, STARTS[4] + 30, STARTS[4] + 90, STARTS[4] + 120);
+  const smile = interpolate(g, [STARTS[4], STARTS[4] + 30], [0, 0.9], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 809, to: 952, scale: 1.4, push: 1, ox: 540, oy: 1100}]}>
+        <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={620} opacity={0.5} />
+        <Bimo frame={g} g={g} x={480} wave={wave} smile={smile} headShake={0.3} />
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 05 (baris 5) — wide beranda, Ibu melihat dari jauh ================= */
-const Shot05: React.FC<{g: number}> = ({g}) => (
-  <AbsoluteFill style={{background: '#05070f'}}>
-    <Cam g={g} shots={[{from: 755, to: 902, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
-      <BerandaSet frame={g} time="magrib" />
-      <ContactShadow x={440} opacity={0.5} />
-      <Ibu frame={g} g={g} x={300} headTurn={0.4} leanFwd={0.15} />
-      {/* Dadan siluet kecil jauh di kanan + titik lentera */}
-      <Dadan frame={g} g={g} x={880} width={110} lantern={1} />
-      <Dust frame={g} />
-    </Cam>
-  </AbsoluteFill>
-);
-
-/* ================= SHOT 06 (baris 6) — Ibu menunjuk ke kuburan, memanggil ================= */
+/* ================= SHOT 06 (baris 6) — Bimo JONGKOK di tepi air, air hangat ================= */
 const Shot06: React.FC<{g: number}> = ({g}) => {
-  const point = ramp(g, STARTS[5] + 5, STARTS[5] + 25, STARTS[5] + 100, STARTS[5] + 125);
+  const crouch = interpolate(g, [STARTS[5], STARTS[5] + 40], [0, 1], CL);
+  const reach = ramp(g, STARTS[5] + 50, STARTS[5] + 80, STARTS[5] + 130, STARTS[5] + 160);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 902, to: 1067, scale: 1.5, push: 1, ox: 540, oy: 1100}]}>
-        <BerandaSet frame={g} time="magrib" />
-        <Ibu frame={g} g={g} x={380} point={point} leanFwd={0.3} headDown={0.1} />
+      <Cam g={g} shots={[{from: 952, to: 1140, scale: 1.2, push: 1.03, ox: 540, oy: 1300}]}>
+        <SendangSet frame={g} time="senja" fog={0.7} moonShow={0.2} />
+        <WaterScreen frame={g} glow={0.15} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={560} opacity={0.5} />
+        <Bimo frame={g} g={g} x={420} pose="crouch" crouchAmt={crouch} reachDown={reach * 0.7} headDown={0.55} leanFwd={0.45} />
         <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 07 (baris 7) — Dadan di halaman, melambaikan meremehkan ================= */
-const Shot07: React.FC<{g: number}> = ({g}) => {
-  const wave = ramp(g, STARTS[6] + 10, STARTS[6] + 30, STARTS[6] + 90, STARTS[6] + 120);
-  const smile = interpolate(g, [STARTS[6], STARTS[6] + 30], [0, 0.9], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1067, to: 1212, scale: 1.4, push: 1, ox: 540, oy: 1100}]}>
-        <BerandaSet frame={g} time="magrib" />
-        <Dadan frame={g} g={g} x={420} flip wave={wave} smile={smile} lantern={1} headShake={0.3} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 08 (baris 8) — Ibu melangkah, menunjuk, contoh gigit jari ================= */
-const Shot08: React.FC<{g: number}> = ({g}) => {
-  const stepX = interpolate(g, [STARTS[7], STARTS[7] + 40], [340, 400], CL);
-  const stepAmt = interpolate(g, [STARTS[7], STARTS[7] + 8, STARTS[7] + 32, STARTS[7] + 40], [0, 1, 1, 0], CL);
-  const stepPhase = (stepX - 340) / 53;
-  const point = ramp(g, STARTS[7] + 40, STARTS[7] + 60, STARTS[7] + 110, STARTS[7] + 130);
-  const bite = interpolate(g, [STARTS[7] + 130, STARTS[7] + 160], [0, 0.9], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1212, to: 1402, scale: 1.5, push: 1, ox: 540, oy: 1100}]}>
-        <BerandaSet frame={g} time="magrib" />
-        <Ibu frame={g} g={g} x={stepX} walkAmt={stepAmt} walkPhase={stepPhase} point={point * (1 - bite)} coverMouth={bite} leanFwd={0.25} />
-        <Dust frame={g} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 09 (baris 9) — Dadan berjalan masuk rumah, Ibu pasrah ================= */
-const Shot09: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[8], STARTS[8] + 130], [700, 380], CL);
-  const walkAmt = interpolate(g, [STARTS[8], STARTS[8] + 12, STARTS[8] + 118, STARTS[8] + 130], [0, 1, 1, 0], CL);
-  const walkPhase = (700 - walkX) / 53;
-  const dipOut = interpolate(g, [STARTS[8] + 162, STARTS[8] + 172], [0, 1], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1402, to: 1574, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: 30}]}>
-        <BerandaSet frame={g} time="magrib" />
-        <Ibu frame={g} g={g} x={220} headDown={0.5} leanFwd={0.1} />
-        <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} lantern={1} smile={0.5} headShake={0.2} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.3} />
-      </Cam>
-      <FadeBlack opacity={dipOut} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 10 (baris 10) — INSERT: jari KAKU di atas meja ================= */
-const Shot10: React.FC<{g: number}> = ({g}) => {
-  const dipIn = interpolate(g, [STARTS[9], STARTS[9] + 10], [1, 0], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <JariCloseup frame={g} bend={0} tremble={0.5} light="lamp" />
-      <FadeBlack opacity={dipIn} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 11 (baris 11) — Dadan duduk bersila, menatap jari kaku ================= */
-const Shot11: React.FC<{g: number}> = ({g}) => (
+/* ================= SHOT 07 (baris 7) — perempuan putih di ujung sendang ================= */
+const Shot07: React.FC<{g: number}> = ({g}) => (
   <AbsoluteFill style={{background: '#05070f'}}>
-    <Cam g={g} shots={[{from: 1737, to: 1860, scale: 1.5, push: 1, ox: 540, oy: 1400}]}>
-      <InteriorSet frame={g} time="malam" fog={0.3} />
-      <Dadan frame={g} g={g} x={400} pose="sitFloor" sitFloorAmt={1} point={0.7} finger={2} headDown={0.55} tremble={0.2} />
+    <Cam g={g} shots={[{from: 1140, to: 1354, scale: 1.1, push: 1.03, ox: 540, oy: 1250}]}>
+      <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+      <WaterScreen frame={g} glow={0.1} />
+      <PerempuanSendang frame={g} x={150} y={1460} scale={1} />
+      <LenteraBatu frame={g} x={880} y={1460} />
+      <ContactShadow x={840} opacity={0.5} />
+      <Bimo frame={g} g={g} x={700} flip headDown={0.3} tremble={0.15} />
       <Dust frame={g} />
+      <FogWater frame={g} opacity={0.55} />
     </Cam>
   </AbsoluteFill>
 );
 
-/* ================= SHOT 12 (baris 12) — Ibu di ambang pintu menegur ================= */
-const Shot12: React.FC<{g: number}> = ({g}) => {
-  const point = ramp(g, STARTS[11] + 5, STARTS[11] + 25, STARTS[11] + 80, STARTS[11] + 105);
+/* ================= SHOT 08 (baris 8) — Bimo menyapa perempuan (dialog) ================= */
+const Shot08: React.FC<{g: number}> = ({g}) => {
+  const point = ramp(g, STARTS[7] + 10, STARTS[7] + 30, STARTS[7] + 90, STARTS[7] + 115);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1860, to: 1987, scale: 1.25, push: 1, ox: 520, oy: 1300}]}>
-        <InteriorSet frame={g} time="malam" fog={0.35} />
-        <Dadan frame={g} g={g} x={250} pose="sitFloor" sitFloorAmt={1} point={0.5} finger={2} headTurn={0.4} />
-        <Ibu frame={g} g={g} x={640} point={point} leanFwd={0.2} />
+      <Cam g={g} shots={[{from: 1354, to: 1484, scale: 1.2, push: 1, ox: 540, oy: 1150}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <WaterScreen frame={g} glow={0.1} />
+        <PerempuanSendang frame={g} x={180} y={1460} scale={1} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={660} opacity={0.5} />
+        <Bimo frame={g} g={g} x={520} point={point} headTurn={0.3} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 09 (baris 9) — INSERT: selendang putih di atas batu ================= */
+const Shot09: React.FC<{g: number}> = ({g}) => {
+  const reach = ramp(g, STARTS[8] + 60, STARTS[8] + 90, STARTS[8] + 140, STARTS[8] + 170);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 1484, to: 1687, scale: 1.5, push: 1.02, ox: 640, oy: 1200}]}>
+        <SendangSet frame={g} time="malam" fog={0.7} moonShow={0.2} />
+        <SelendangOnStone frame={g} x={700} y={1460} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <div style={{position: 'absolute', inset: 0, opacity: 0.75}}>
+          <Bimo frame={g} g={g} x={420} width={230} reachDown={reach * 0.6} headDown={0.5} />
+        </div>
         <Dust frame={g} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 13 (baris 13) — Dadan menggigit jari, tetap kaku->bengkok ================= */
-const Shot13: React.FC<{g: number}> = ({g}) => {
-  const bite = ramp(g, STARTS[12] + 10, STARTS[12] + 40, STARTS[12] + 90, STARTS[12] + 120);
-  // transisi akhir shot: ujung jari menekuk sedikit (kaku 2 -> bengkok 3)
-  const fingerState = interpolate(g, [STARTS[12] + 100, STARTS[12] + 136], [2, 2.6], CL);
-  const dipOut = interpolate(g, [STARTS[12] + 126, STARTS[12] + 136], [0, 1], CL);
+/* ================= SHOT 10 (baris 10) — Bimo pulang membawa selendang ================= */
+const Shot10: React.FC<{g: number}> = ({g}) => {
+  const walkX = interpolate(g, [STARTS[9], STARTS[9] + 100], [420, 700], CL);
+  const walkAmt = interpolate(g, [STARTS[9], STARTS[9] + 12, STARTS[9] + 88, STARTS[9] + 100], [0, 1, 1, 0], CL);
+  const walkPhase = (walkX - 420) / 53;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 1987, to: 2123, scale: 1.5, push: 1, ox: 540, oy: 1400}]}>
-        <InteriorSet frame={g} time="malam" fog={0.3} />
-        <div style={{position: 'absolute', inset: 0, opacity: 0.45}}>
-          <Ibu frame={g} g={g} x={680} width={180} headDown={0.3} />
-        </div>
-        <Dadan frame={g} g={g} x={380} pose="sitFloor" sitFloorAmt={1} coverMouth={bite} finger={fingerState} headDown={0.5} tremble={0.25} />
+      <Cam g={g} shots={[{from: 1687, to: 1808, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -30}]}>
+        <SendangSet frame={g} time="malam" fog={0.7} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={walkX + 140} opacity={0.5} />
+        <Bimo frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} selendang={1} headTurn={0.2} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.45} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 11 (baris 11) — S2: Ibu menunjuk LANTAI KOSONG (dialog) ================= */
+const Shot11: React.FC<{g: number}> = ({g}) => {
+  const point = ramp(g, STARTS[10] + 5, STARTS[10] + 25, STARTS[10] + 100, STARTS[10] + 125);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 1808, to: 1956, scale: 1.05, push: 1.04, ox: 540, oy: 1300}]}>
+        <TerasSet frame={g} fog={0.4} />
+        {/* R69: bayangan Bimo HILANG di batas S10->S11 — hanya Ibu punya bayangan */}
+        <ContactShadow x={420} opacity={0.5} />
+        <IbuSendang frame={g} g={g} x={280} point={point} leanFwd={0.3} headDown={0.25} />
+        <Bimo frame={g} g={g} x={480} shadow={false} headDown={0.5} tremble={0.1} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 12 (baris 12) — Bimo melihat tangannya (dialog) ================= */
+const Shot12: React.FC<{g: number}> = ({g}) => {
+  const holdUp = interpolate(g, [STARTS[11] + 10, STARTS[11] + 50], [0, 0.5], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 1956, to: 2127, scale: 1.5, push: 1, ox: 540, oy: 1200}]}>
+        <TerasSet frame={g} fog={0.35} />
+        <Bimo frame={g} g={g} x={480} shadow={false} holdUp={holdUp} headDown={0.4} headShake={0.2} />
+        <Dust frame={g} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 13 (baris 13) — low angle: lampu di atas kepala, lantai kosong ================= */
+const Shot13: React.FC<{g: number}> = ({g}) => {
+  const dipOut = interpolate(g, [STARTS[12] + 162, STARTS[12] + 172], [0, 1], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2127, to: 2300, scale: 1.2, push: 1.03, ox: 540, oy: 1500}]}>
+        <TerasSet frame={g} fog={0.35} />
+        <Bimo frame={g} g={g} x={480} shadow={false} freeze={0.3} headDown={0.6} />
         <Dust frame={g} />
       </Cam>
       <FadeBlack opacity={dipOut} />
@@ -260,241 +271,260 @@ const Shot13: React.FC<{g: number}> = ({g}) => {
   );
 };
 
-/* ================= SHOT 14 (baris 14) — INSERT: jari MEMBENGKOK + jendela pagi ================= */
+/* ================= SHOT 14 (baris 14) — Bimo BERLARI kembali; layar: bayangan masih mandi ================= */
 const Shot14: React.FC<{g: number}> = ({g}) => {
   const dipIn = interpolate(g, [STARTS[13], STARTS[13] + 10], [1, 0], CL);
-  const bend = interpolate(g, [STARTS[13] + 10, STARTS[13] + 100], [0, 1], CL);
-  const dipOut = interpolate(g, [STARTS[13] + 168, STARTS[13] + 178], [0, 1], CL);
+  const runX = interpolate(g, [STARTS[13], STARTS[13] + 100], [760, 520], CL);
+  const runAmt = interpolate(g, [STARTS[13], STARTS[13] + 10, STARTS[13] + 90, STARTS[13] + 100], [0, 1, 1, 0], CL);
+  const runPhase = (760 - runX) / 53;
+  const point = interpolate(g, [STARTS[13] + 110, STARTS[13] + 150], [0, 0.8], CL);
+  const screenIn = interpolate(g, [STARTS[13] + 100, STARTS[13] + 115], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <JariCloseup frame={g} bend={bend} tremble={0.2} light="pagi" />
-      <FadeBlack opacity={Math.max(dipIn, dipOut)} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 15 (baris 15) — lengan terangkat sendiri menunjuk kuburan ================= */
-const Shot15: React.FC<{g: number}> = ({g}) => {
-  const dipIn = interpolate(g, [STARTS[14], STARTS[14] + 10], [1, 0], CL);
-  const point = interpolate(g, [STARTS[14] + 5, STARTS[14] + 45], [0, 1], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2301, to: 2478, scale: 1.3, push: 1.06, ox: 540, oy: 1150}]}>
-        <InteriorSet frame={g} time="malam" fog={0.4} />
-        <Dadan frame={g} g={g} x={420} point={point} finger={4} headTurn={0.5} tremble={0.35} />
+      <Cam g={g} shots={[
+        {from: 2300, to: 2400, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -30},
+        {from: 2400, to: 2484, scale: 1.15, push: 1.02, ox: 540, oy: 1250},
+      ]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <div style={{position: 'absolute', inset: 0, opacity: screenIn}}>
+          <WaterScreen frame={g} glow={0.15} />
+        </div>
+        <Bimo frame={g} g={g} x={g < STARTS[13] + 100 ? runX : 520} flip walkAmt={runAmt} walkPhase={runPhase} runLean={0.8} point={point} headTurn={0.3} shadow={false} />
         <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
       </Cam>
       <FadeBlack opacity={dipIn} />
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 16 (baris 16) — Dadan menahan jari dengan tangan kiri ================= */
-const Shot16: React.FC<{g: number}> = ({g}) => (
+/* ================= SHOT 15 (baris 15) — MBAH JOYO datang (dialog) ================= */
+const Shot15: React.FC<{g: number}> = ({g}) => {
+  const walkX = interpolate(g, [STARTS[14], STARTS[14] + 40], [200, 280], CL);
+  const walkAmt = interpolate(g, [STARTS[14], STARTS[14] + 8, STARTS[14] + 32, STARTS[14] + 40], [0, 1, 1, 0], CL);
+  const walkPhase = (walkX - 200) / 53;
+  const point = ramp(g, STARTS[14] + 45, STARTS[14] + 65, STARTS[14] + 90, STARTS[14] + 105);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2484, to: 2597, scale: 1.05, push: 1, ox: 540, oy: 1056}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <WaterScreen frame={g} glow={0.1} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={walkX + 140} opacity={0.5} />
+        <MbahJoyo frame={g} g={g} x={walkX} walkAmt={walkAmt} walkPhase={walkPhase} staff={1} point={point} leanFwd={0.15} />
+        <Bimo frame={g} g={g} x={640} flip headTurn={0.4} tremble={0.2} shadow={false} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 16 (baris 16) — Mbah Joyo: 3 perkara (dialog) ================= */
+const Shot16: React.FC<{g: number}> = ({g}) => {
+  const count = ramp(g, STARTS[15] + 10, STARTS[15] + 40, STARTS[15] + 160, STARTS[15] + 200);
+  const point = interpolate(g, [STARTS[15] + 180, STARTS[15] + 220], [0, 0.6], CL);
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2597, to: 2869, scale: 1.3, push: 1.02, ox: 500, oy: 1150}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <WaterScreen frame={g} glow={0.1} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <ContactShadow x={520} opacity={0.5} />
+        <MbahJoyo frame={g} g={g} x={380} staff={1} countThree={count} point={point} leanFwd={0.15} />
+        <Bimo frame={g} g={g} x={700} flip selendang={1} headNod={0.4} shadow={false} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.45} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 17 (baris 17) — Bimo kembali: gayung + kendi + selendang di bahu ================= */
+const Shot17: React.FC<{g: number}> = ({g}) => {
+  const walkX = interpolate(g, [STARTS[16], STARTS[16] + 180], [760, 520], CL);
+  const walkAmt = interpolate(g, [STARTS[16], STARTS[16] + 12, STARTS[16] + 168, STARTS[16] + 180], [0, 1, 1, 0], CL);
+  const walkPhase = (760 - walkX) / 53;
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 2869, to: 3102, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -30}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <Bimo frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} gayung={1} kendi={1} selendangShoulder={1} shadow={false} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 18 (baris 18) — selendang diletakkan ke air (swap R69 f3250) ================= */
+const Shot18: React.FC<{g: number}> = ({g}) => {
+  const SWAP = 3250;
+  const crouch = interpolate(g, [STARTS[17], STARTS[17] + 40], [0, 1], CL);
+  const reach = ramp(g, STARTS[17] + 50, STARTS[17] + 90, SWAP - 10, SWAP + 30);
+  const inHand = g < SWAP ? 1 : 0;
+  const inWater = g >= SWAP ? 1 : 0;
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 3102, to: 3312, scale: 1.1, push: 1.03, ox: 540, oy: 1300}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <Bimo frame={g} g={g} x={460} pose="crouch" crouchAmt={crouch} reachDown={reach * 0.7} selendang={inHand} headDown={0.55} leanFwd={0.45} shadow={false} />
+        {/* selendang di air digambar SETELAH Bimo (air di foreground) — kalau
+            digambar sebelum Bimo, badannya menutupi selendang (temuan v2) */}
+        {inWater > 0 && <SelendangDiAir frame={g} x={620} y={1330} />}
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 19 (baris 19) — Bimo memohon (dialog) ================= */
+const Shot19: React.FC<{g: number}> = ({g}) => (
   <AbsoluteFill style={{background: '#05070f'}}>
-    <Cam g={g} shots={[{from: 2478, to: 2643, scale: 1.6, push: 1, ox: 540, oy: 1200}]}>
-      <InteriorSet frame={g} time="malam" fog={0.35} />
-      <Dadan frame={g} g={g} x={420} point={1} finger={4} holdWrist={1} tremble={0.45} leanFwd={0.3} jawSet={0.7} />
+    <Cam g={g} shots={[{from: 3312, to: 3454, scale: 1.4, push: 1, ox: 540, oy: 1250}]}>
+      <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+      <LenteraBatu frame={g} x={880} y={1460} />
+      <Bimo frame={g} g={g} x={460} pose="crouch" crouchAmt={1} reachDown={0.5} headDown={0.5} tremble={0.2} leanFwd={0.45} shadow={false} />
+      <SelendangDiAir frame={g} x={620} y={1330} />
       <Dust frame={g} />
+      <FogWater frame={g} opacity={0.45} />
     </Cam>
   </AbsoluteFill>
 );
 
-/* ================= SHOT 17 (baris 17) — Ibu mengartikan: jari memanggil pulang ================= */
-const Shot17: React.FC<{g: number}> = ({g}) => {
-  const dipOut = interpolate(g, [STARTS[16] + 165, STARTS[16] + 175], [0, 1], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2643, to: 2788, scale: 1.3, push: 1, ox: 540, oy: 1150}]}>
-        <InteriorSet frame={g} time="malam" fog={0.4} />
-        <Dadan frame={g} g={g} x={320} point={0.9} finger={4} holdWrist={0.7} headTurn={0.4} tremble={0.3} />
-        <Ibu frame={g} g={g} x={670} headDown={0.4} leanFwd={0.1} />
-        <Dust frame={g} />
-      </Cam>
-      <FadeBlack opacity={dipOut} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 18 (baris 18) — malam ketiga: berjalan mengikuti jari ================= */
-const Shot18: React.FC<{g: number}> = ({g}) => {
-  const dipIn = interpolate(g, [STARTS[17], STARTS[17] + 10], [1, 0], CL);
-  const walkX = interpolate(g, [STARTS[17], STARTS[17] + 160], [700, 340], CL);
-  const walkAmt = interpolate(g, [STARTS[17], STARTS[17] + 12, STARTS[17] + 148, STARTS[17] + 160], [0, 1, 1, 0], CL);
-  const walkPhase = (700 - walkX) / 53;
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2788, to: 2990, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -40}]}>
-        <GangSet frame={g} time="malam" fog={0.5} />
-        <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} point={1} finger={4} lantern={1} headTurn={0.3} tremble={0.2} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.45} />
-      </Cam>
-      <FadeBlack opacity={dipIn} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 19 (baris 19) — jari BERHENTI di nisan baru tanpa nama ================= */
-const Shot19: React.FC<{g: number}> = ({g}) => {
-  const walkX = interpolate(g, [STARTS[18], STARTS[18] + 40], [780, 620], CL);
-  const walkAmt = interpolate(g, [STARTS[18], STARTS[18] + 8, STARTS[18] + 32, STARTS[18] + 40], [0, 1, 1, 0], CL);
-  const walkPhase = (780 - walkX) / 53;
-  const lanternUp = interpolate(g, [STARTS[18] + 40, STARTS[18] + 90], [0, 0.3], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 2990, to: 3181, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
-        <KuburanSet frame={g} time="malam" fog={0.6} showNew newForm="A" />
-        <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} point={1} finger={4} lantern={1} holdUp={lanternUp} headDown={0.25} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.5} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 20 (baris 20) — Dadan menunduk ke nisan, menoleh sekeliling ================= */
+/* ================= SHOT 20 (baris 20) — menimba, isi kendi, siram tanah (swap f3610) ================= */
 const Shot20: React.FC<{g: number}> = ({g}) => {
-  const headDown = interpolate(g, [STARTS[19], STARTS[19] + 50], [0, 0.6], CL);
-  const headTurn = Math.sin(interpolate(g, [STARTS[19] + 60, STARTS[19] + 140], [0, Math.PI], CL)) * 0.45;
+  const SWAP = 3610;
+  const scoop = ramp(g, STARTS[19] + 10, STARTS[19] + 40, STARTS[19] + 90, STARTS[19] + 120);
+  const pourKendi = ramp(g, STARTS[19] + 110, STARTS[19] + 140, STARTS[19] + 146, SWAP - 1);
+  const inHand = g < SWAP ? 1 : 0;
+  const onGround = g >= SWAP ? 1 : 0;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3181, to: 3330, scale: 1.6, push: 1, ox: 560, oy: 1150}]}>
-        <KuburanSet frame={g} time="malam" fog={0.55} showNew newForm="A" />
-        <Dadan frame={g} g={g} x={620} flip point={1} finger={4} lantern={1} headDown={headDown} headTurn={headTurn} />
+      <Cam g={g} shots={[{from: 3454, to: 3685, scale: 1.3, push: 1.03, ox: 540, oy: 1300}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        {onGround > 0 && <KendiDiTanah x={620} y={1460} tipped={1} />}
+        {onGround > 0 && <GayungDiBatu x={780} y={1460} />}
+        <Bimo frame={g} g={g} x={460} pose="crouch" crouchAmt={0.7} reachDown={Math.max(scoop, pourKendi) * 0.8} pour={pourKendi} gayung={inHand} kendi={inHand} headDown={0.5} leanFwd={0.4} shadow={false} />
+        <SelendangDiAir frame={g} x={620} y={1330} />
         <Dust frame={g} />
+        <FogWater frame={g} opacity={0.45} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 21 (baris 21) — jongkok, menabur kembang; lentera DI TANAH ================= */
+/* ================= SHOT 21 (baris 21) — air mengalir, bayangan tetap tak ada + HUSH ================= */
 const Shot21: React.FC<{g: number}> = ({g}) => {
-  const crouch = interpolate(g, [STARTS[20], STARTS[20] + 40], [0, 1], CL);
-  const scatter = interpolate(g, [STARTS[20] + 50, STARTS[20] + 110], [0, 1], CL);
-  const flowers = 1 - interpolate(g, [STARTS[20] + 50, STARTS[20] + 110], [0, 1], CL);
+  const flow = interpolate(g, [STARTS[20], STARTS[20] + 60], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3330, to: 3503, scale: 1, push: 1.02, ox: 500, oy: 1150}]}>
-        <KuburanSet frame={g} time="malam" fog={0.6} showNew newForm="A" />
-        {/* R77: lentera SATU wujud — di tanah, BUKAN di tangan Dadan */}
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <LenteraLantai frame={g} dim={0} x={300} y={1460} />
-          <KembangJatuh p={scatter} x={640} yTop={1180} yLand={1230} />
-          {scatter >= 1 && <KembangDiNisan x={540} y={1230} />}
-        </svg>
-        <Dadan frame={g} g={g} x={600} width={280} flip pose="crouch" crouchAmt={crouch} reachDown={0.6} flowers={flowers} headDown={0.6} />
+      <Cam g={g} shots={[{from: 3685, to: 3894, scale: 1.2, push: 1.02, ox: 540, oy: 1450}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <GenanganAir frame={g} p={flow} x={510} y={1430} />
+        <KendiDiTanah x={620} y={1460} tipped={1} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <Bimo frame={g} g={g} x={480} freeze={0.5} headDown={0.6} shadow={false} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.45} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 22 (baris 22) — INSERT: kembang di nisan, lentera meredup ================= */
+/* ================= SHOT 22 (baris 22) — REVEAL: bayangan memakai selendang (swap f4020) ================= */
 const Shot22: React.FC<{g: number}> = ({g}) => {
-  const dim = interpolate(g, [STARTS[21], STARTS[21] + 150], [0, 1], CL);
-  const reach = ramp(g, STARTS[21] + 60, STARTS[21] + 90, STARTS[21] + 130, STARTS[21] + 150);
+  // SATU threshold untuk hilang tanpa-selendang + muncul berselendang (R69): EVENTS.reveal_22 = 4020.
+  const revealed = g >= EVENTS.reveal_22;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3503, to: 3669, scale: 1.3, push: 1, ox: 540, oy: 1300}]}>
-        <KuburanSet frame={g} time="malam" fog={0.55} showNew newForm="A" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <KembangDiNisan x={540} y={1230} />
-          <LenteraLantai frame={g} dim={dim} x={760} y={1460} />
-        </svg>
-        <div style={{position: 'absolute', inset: 0, opacity: 0.5}}>
-          <Dadan frame={g} g={g} x={720} width={200} reachDown={reach * 0.5} headDown={0.4} />
+      <Cam g={g} shots={[{from: 3894, to: 4087, scale: 1.15, push: 1.05, ox: 540, oy: 1250}]}>
+        <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+        <WaterScreen frame={g} glow={revealed ? 1 : 0} withSelendang={revealed} />
+        <LenteraBatu frame={g} x={880} y={1460} />
+        <div style={{position: 'absolute', inset: 0, opacity: 0.85}}>
+          <Bimo frame={g} g={g} x={700} flip freeze={0.6} tremble={0.3} headDown={0.2} shadow={false} />
         </div>
         <Dust frame={g} />
+        <FogWater frame={g} opacity={0.5} />
       </Cam>
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 23 (baris 23) — REVEAL: nisan A -> "DADAN" (swap frame-exact) ================= */
-const Shot23: React.FC<{g: number}> = ({g}) => {
-  // SATU threshold untuk hilang A + muncul B (R69): EVENTS.reveal_23 = 3853.
-  const swapped = g >= EVENTS.reveal_23;
-  const freeze = interpolate(g, [EVENTS.reveal_23, EVENTS.reveal_23 + 20], [0, 1], CL);
-  const point = interpolate(g, [EVENTS.reveal_23, EVENTS.reveal_23 + 30], [0, 0.5], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3669, to: 3893, scale: 1.1, push: 1, ox: 540, oy: 1150}]}>
-        <KuburanSet frame={g} time="malam" fog={0.6} showNew newForm={swapped ? 'B' : 'A'} />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <KembangDiNisan x={540} y={1230} />
-          <LenteraLantai frame={g} dim={1} x={300} y={1460} />
-        </svg>
-        <Dadan frame={g} g={g} x={620} flip point={point} finger={1} headDown={swapped ? 0.2 : 0.55} freeze={freeze} tremble={swapped ? 0.3 : 0} />
-        <Dust frame={g} />
-        <Fog frame={g} opacity={0.5} />
-      </Cam>
-    </AbsoluteFill>
-  );
-};
+/* ================= SHOT 23 (baris 23) — selendang penanda siapa yang ditukar ================= */
+const Shot23: React.FC<{g: number}> = ({g}) => (
+  <AbsoluteFill style={{background: '#05070f'}}>
+    <Cam g={g} shots={[{from: 4087, to: 4352, scale: 1, push: 1.04, ox: 540, oy: 1150}]}>
+      <SendangSet frame={g} time="malam" fog={0.8} moonShow={0.2} />
+      <WaterScreen frame={g} glow={0.4} withSelendang />
+      <LenteraBatu frame={g} x={880} y={1460} />
+      <ContactShadow x={440} opacity={0.5} />
+      <MbahJoyo frame={g} g={g} x={300} staff={1} leanFwd={0.15} headDown={0.2} />
+      <Bimo frame={g} g={g} x={620} flip freeze={0.3} headDown={0.4} shadow={false} />
+      <Dust frame={g} />
+      <FogWater frame={g} opacity={0.45} />
+    </Cam>
+  </AbsoluteFill>
+);
 
-/* ================= SHOT 24 (baris 24) — INSERT: ukiran "DADAN" disentuh jari ================= */
+/* ================= SHOT 24 (baris 24) — SUBUH: Bimo pulang tanpa bayangan ================= */
 const Shot24: React.FC<{g: number}> = ({g}) => {
-  const dipOut = interpolate(g, [STARTS[23] + 105, STARTS[23] + 115], [0, 1], CL);
+  const walkX = interpolate(g, [STARTS[23], STARTS[23] + 180], [700, 460], CL);
+  const walkAmt = interpolate(g, [STARTS[23], STARTS[23] + 12, STARTS[23] + 168, STARTS[23] + 180], [0, 1, 1, 0], CL);
+  const walkPhase = (700 - walkX) / 53;
+  const glance = Math.sin(interpolate(g, [STARTS[23] + 90, STARTS[23] + 150], [0, Math.PI], CL)) * 0.4;
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <SentuhUkiran frame={g} tremble={0.4} />
-      <FadeBlack opacity={dipOut} />
-    </AbsoluteFill>
-  );
-};
-
-/* ================= SHOT 25 (baris 25) — pagi: jari lurus lagi, nisan tetap ada ================= */
-const Shot25: React.FC<{g: number}> = ({g}) => {
-  const dipIn = interpolate(g, [STARTS[24], STARTS[24] + 10], [1, 0], CL);
-  const headDown = interpolate(g, [STARTS[24] + 60, STARTS[24] + 120], [0.3, 0.6], CL);
-  return (
-    <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 3962, to: 4192, scale: 1, push: 1.04, ox: 540, oy: 1056}]}>
-        <KuburanSet frame={g} time="pagi" fog={0.4} moonShow={0.3} showNew newForm="B" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <KembangDiNisan x={540} y={1230} />
-          <LenteraLantai frame={g} dim={1} x={300} y={1460} />
-        </svg>
-        {/* F7: x 700->620 (kaki keluar dari nisan Sarta, mendarat di celah);
-            point 0.5->0.85 (tangan terangkat menatap telunjuk lurus, sesuai
-            storyboard: "tangan kanan terangkat — jarinya lurus lagi") */}
-        <Dadan frame={g} g={g} x={620} flip point={0.85} finger={1} headDown={headDown} headTurn={0.25} />
+      <Cam g={g} shots={[{from: 4352, to: 4598, scale: 1, push: 1.02, ox: 540, oy: 1056, tx: 0, txTo: -40}]}>
+        <SendangSet frame={g} time="subuh" fog={0.4} moonShow={0} />
+        <Bimo frame={g} g={g} x={walkX} flip walkAmt={walkAmt} walkPhase={walkPhase} headTurn={glance} shadow={false} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.35} />
+        <FogWater frame={g} opacity={0.3} />
       </Cam>
-      <FadeBlack opacity={dipIn} />
     </AbsoluteFill>
   );
 };
 
-/* ================= SHOT 26 (baris 26) — PENUTUP: komposisi Shot 01, pagi ================= */
+/* ================= SHOT 25 (baris 25) — layar air: bayangan masih mandi tiap malam ================= */
+const Shot25: React.FC<{g: number}> = ({g}) => {
+  const walkX = interpolate(g, [STARTS[24], STARTS[24] + 150], [880, 800], CL);
+  const walkAmt = interpolate(g, [STARTS[24], STARTS[24] + 12, STARTS[24] + 138, STARTS[24] + 150], [0, 1, 1, 0], CL);
+  const walkPhase = (880 - walkX) / 53;
+  return (
+    <AbsoluteFill style={{background: '#05070f'}}>
+      <Cam g={g} shots={[{from: 4598, to: 4841, scale: 1, push: 1.01, ox: 540, oy: 1056}]}>
+        <SendangSet frame={g} time="subuh" fog={0.4} moonShow={0} />
+        <WaterScreen frame={g} glow={0.3} withSelendang />
+        <Bimo frame={g} g={g} x={walkX} width={140} flip walkAmt={walkAmt} walkPhase={walkPhase} shadow={false} />
+        <Dust frame={g} />
+        <FogWater frame={g} opacity={0.3} />
+      </Cam>
+    </AbsoluteFill>
+  );
+};
+
+/* ================= SHOT 26 (baris 26) — PENUTUP: komposisi Shot 01, subuh ================= */
 const Shot26: React.FC<{g: number}> = ({g}) => {
   const cardIn = interpolate(g, [STARTS[25] + 10, STARTS[25] + 70], [0, 1], CL);
-  // F7: Dadan DI SAMPING nisan (kanan, x 760->640), BUKAN di depannya —
-  // walk lama [390,300] menutupi ukiran "DADAN" jadi terbaca "DA AN".
-  // Cermin Shot 01: Dadan kanan frame menghadap nisan tengah, nama utuh
-  // terbaca; kaki mendarat di celah nisan baru–Sarta.
   const walkX = interpolate(g, [STARTS[25] + 250, STARTS[25] + 340], [760, 640], CL);
   const walkAmt = interpolate(g, [STARTS[25] + 250, STARTS[25] + 262, STARTS[25] + 328, STARTS[25] + 340], [0, 1, 1, 0], CL);
   const walkPhase = (760 - walkX) / 53;
-  const fadeOut = interpolate(g, [4560, 4575], [0, 1], CL);
+  const fadeOut = interpolate(g, [5204, 5218], [0, 1], CL);
   return (
     <AbsoluteFill style={{background: '#05070f'}}>
-      <Cam g={g} shots={[{from: 4192, to: 4575, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
-        <KuburanSet frame={g} time="pagi" fog={0.4} moonShow={0} showNew newForm="B" />
-        <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <KembangDiNisan x={540} y={1230} />
-        </svg>
-        <ContactShadow x={walkX + 140} opacity={0.5} />
-        <Dadan frame={g} g={g} x={walkX} width={280} flip walkAmt={walkAmt} walkPhase={walkPhase} headDown={0.4} />
+      <Cam g={g} shots={[{from: 4841, to: 5219, scale: 1, push: 1.02, ox: 540, oy: 1056}]}>
+        <SendangSet frame={g} time="subuh" fog={0.4} moonShow={0} />
+        <WaterScreen frame={g} glow={0.25} withSelendang />
+        <Bimo frame={g} g={g} x={walkX} width={280} flip walkAmt={walkAmt} walkPhase={walkPhase} headDown={0.4} shadow={false} />
         <Dust frame={g} />
-        <Fog frame={g} opacity={0.35} />
+        <FogWater frame={g} opacity={0.3} />
       </Cam>
-      <TitleCard frame={g} lines={['JANGAN MENUNJUK KUBURAN', '— TAMAT —']} small="Follow Siluet Malam Stories — satu video, satu larangan" show={cardIn} size={64} top="12%" />
+      <TitleCard frame={g} lines={['JANGAN MANDI DI SENDANG', 'SETELAH MAGRIB', '— TAMAT —']} small="Follow Siluet Malam Stories" show={cardIn} size={60} top="26%" />
       <FadeBlack opacity={fadeOut} />
     </AbsoluteFill>
   );
@@ -509,49 +539,49 @@ const pick = (g: number, table: [number, number, React.FC<{g: number}>][]) => {
 const Opening: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.opening.from + frame;
-  const C = pick(g, [[0, 228, Shot01]]);
+  const C = pick(g, [[0, 175, Shot01]]);
   return <C g={g} />;
 };
 const Scene1: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s1.from + frame;
-  const C = pick(g, [[222, 228, Shot01], [228, 408, Shot02], [408, 620, Shot03], [620, 749, Shot04]]);
+  const C = pick(g, [[169, 175, Shot01], [175, 434, Shot02], [434, 669, Shot03], [669, 803, Shot04]]);
   return <C g={g} />;
 };
 const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s2.from + frame;
-  const C = pick(g, [[749, 755, Shot04], [755, 902, Shot05], [902, 1067, Shot06], [1067, 1212, Shot07], [1212, 1396, Shot08]]);
+  const C = pick(g, [[803, 809, Shot04], [809, 952, Shot05], [952, 1140, Shot06], [1140, 1354, Shot07], [1354, 1478, Shot08]]);
   return <C g={g} />;
 };
 const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s3.from + frame;
-  const C = pick(g, [[1396, 1402, Shot08], [1402, 1574, Shot09], [1574, 1737, Shot10], [1737, 1860, Shot11], [1860, 1987, Shot12], [1987, 2117, Shot13]]);
+  const C = pick(g, [[1478, 1484, Shot08], [1484, 1687, Shot09], [1687, 1808, Shot10], [1808, 1956, Shot11], [1956, 2127, Shot12], [2127, 2294, Shot13]]);
   return <C g={g} />;
 };
 const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s4.from + frame;
-  const C = pick(g, [[2117, 2123, Shot13], [2123, 2301, Shot14], [2301, 2478, Shot15], [2478, 2643, Shot16], [2643, 2782, Shot17]]);
+  const C = pick(g, [[2294, 2300, Shot13], [2300, 2484, Shot14], [2484, 2597, Shot15], [2597, 2869, Shot16], [2869, 3096, Shot17]]);
   return <C g={g} />;
 };
 const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s5.from + frame;
-  const C = pick(g, [[2782, 2788, Shot17], [2788, 2990, Shot18], [2990, 3181, Shot19], [3181, 3330, Shot20], [3330, 3503, Shot21], [3503, 3669, Shot22], [3669, 3887, Shot23]]);
+  const C = pick(g, [[3096, 3102, Shot17], [3102, 3312, Shot18], [3312, 3454, Shot19], [3454, 3685, Shot20], [3685, 3894, Shot21], [3894, 4087, Shot22], [4087, 4346, Shot23]]);
   return <C g={g} />;
 };
 const Scene6: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.s6.from + frame;
-  const C = pick(g, [[3887, 3893, Shot23], [3893, 3962, Shot24], [3962, 4192, Shot25], [4192, 4524, Shot26]]);
+  const C = pick(g, [[4346, 4352, Shot23], [4352, 4598, Shot24], [4598, 4841, Shot25], [4841, 5168, Shot26]]);
   return <C g={g} />;
 };
 const Closing: React.FC = () => {
   const frame = useCurrentFrame();
   const g = SCENES.closing.from + frame;
-  const C = pick(g, [[4524, 4575, Shot26]]);
+  const C = pick(g, [[5168, 5219, Shot26]]);
   return <C g={g} />;
 };
 
@@ -560,15 +590,15 @@ const Subtitles: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <>
-      <div style={{position: 'absolute', top: 64, left: 0, right: 0, textAlign: 'center', fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: 26, letterSpacing: 3, color: 'rgba(255,255,255,0.88)', textShadow: '0 2px 0 #000, 0 0 14px rgba(0,0,0,0.9)'}}>
-        JANGAN MENUNJUK KUBURAN
+      <div style={{position: 'absolute', top: 64, left: 0, right: 0, textAlign: 'center', fontFamily: 'Arial, Helvetica, sans-serif', fontWeight: 800, fontSize: 24, letterSpacing: 3, color: 'rgba(255,255,255,0.88)', textShadow: '0 2px 0 #000, 0 0 14px rgba(0,0,0,0.9)'}}>
+        JANGAN MANDI DI SENDANG SETELAH MAGRIB
       </div>
       {SUBS.map((sub, i) => {
         const local = frame - sub.from;
         if (local < 0 || local >= sub.duration) return null;
         const opacity = Math.min(
           interpolate(local, [0, 6], [0, 1], CL),
-          interpolate(local, [sub.duration - 6, sub.duration], [1, 0], CL)
+          interpolate(local, [sub.duration - 3, sub.duration], [1, 0], CL)
         );
         const isNarration = sub.speaker === 'NARATOR';
         return (
@@ -589,7 +619,7 @@ const Subtitles: React.FC = () => {
   );
 };
 
-export const JanganMenunjukKuburanVideo: React.FC = () => {
+export const MandiDiSendangVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Sequence from={SCENES.opening.from} durationInFrames={SCENES.opening.dur}><Opening /></Sequence>
