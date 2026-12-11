@@ -57,13 +57,16 @@ const HEAD_PATH =
   'C -31 -28 -30 -25 -27 -24 C -29 -21 -29 -17 -26 -14 ' +
   'C -24 -9 -16 -6 -7 -6 C 2 -6 9 -8 14 -10 Z';
 type Who = 'rasyid' | 'mak' | 'teungku';
-/* Kepala reparasi QC: TANPA kurva telinga interior, TANPA coretan garis
+/* Kepala reparasi QC putaran 2: NOL kurva telinga interior (komponen
+   telinga dihapus total — sumber cacat v4 adalah goresan rim telinga
+   interior di komponen Head bersama ini), NOL coretan garis terang
    rambut/kerudung/janggut. Detail = bidang-bidang wajah (facial planes)
-   berbentuk poligon bertepi lembut yang TERPISAH: bidang dahi, tulang
-   alis, rongga mata, bidang pipi, jembatan hidung, bayangan nasolabial,
-   bibir atas/bawah, dagu, bayangan rahang. Rambut/kerudung/janggut =
-   bentuk tepi berlapis (filled shapes), telinga = takik bentuk ber-rim
-   tipis di tepi luar saja. Rim profil tipis mengikuti cahaya. */
+   TERPISAH dengan nilai kontras jelas: dahi, tulang alis menonjol,
+   rongga mata bayangan dalam, jembatan hidung bertepi highlight,
+   tulang pipi, cekungan pipi, nasolabial, bibir atas/bawah terpisah
+   celah mulut di tepi profil, dagu, rahang tegas pisah leher.
+   Rambut/kerudung/janggut = bentuk tepi berlapis gelap (filled shapes)
+   berhelai di tepi, rim tipis hanya di tepi luar profil. */
 const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string; frame?: number}> =
 ({who, dir, talk = 0, nod = 0, scale = 1.46, rim = '#dfe9e4', frame = 0}) => {
   const sx = who === 'rasyid' ? 1.06 : who === 'mak' ? 0.98 : 0.94;
@@ -71,124 +74,134 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
   const fill = '#07090b';
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const P = who === 'rasyid'
-    ? {plane: 0.5, socket: 0.85, brow: 0.8, cheek: 0.42, lip: 0.55, jaw: 0.4}
+    ? {plane: 0.46, socket: 0.8, brow: 0.46, cheek: 0.38, lip: 0.45, jaw: 0.36, fore: 0.3}
     : who === 'mak'
-    ? {plane: 0.44, socket: 0.72, brow: 0.58, cheek: 0.36, lip: 0.7, jaw: 0.3}
-    : {plane: 0.44, socket: 0.88, brow: 0.68, cheek: 0.34, lip: 0.42, jaw: 0.24};
+    ? {plane: 0.44, socket: 0.72, brow: 0.36, cheek: 0.36, lip: 0.58, jaw: 0.3, fore: 0.28}
+    : {plane: 0.44, socket: 0.84, brow: 0.44, cheek: 0.34, lip: 0.36, jaw: 0.24, fore: 0.26};
   const flutter = Math.sin(frame / 30 * 2.1 + 1.3) * 2.2;
+  const mouthOpen = Math.max(0, Math.min(1, talk));
   return (
     <g transform={`scale(${dir * scale} ${scale}) rotate(${nod})`}>
       <g transform={`scale(${-sx} ${sy})`}>
         <defs>
           <clipPath id={`hc${uid}`}><path d={HEAD_PATH} /></clipPath>
-          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="10" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="14" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor={rim} stopOpacity={P.plane} />
-            <stop offset="0.5" stopColor={rim} stopOpacity={P.plane * 0.3} />
+            <stop offset="0.45" stopColor={rim} stopOpacity={P.plane * 0.42} />
             <stop offset="1" stopColor={rim} stopOpacity="0" />
           </linearGradient>
           <filter id={`soft${uid}`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation={1.9} />
+            <feGaussianBlur stdDeviation={1.15} />
           </filter>
         </defs>
         <path fill={fill} d={HEAD_PATH} />
         <g clipPath={`url(#hc${uid})`}>
           {/* bidang dasar wajah kena cahaya dari depan-profil */}
-          <rect x={-42} y={-92} width={70} height={92} fill={`url(#fp${uid})`} />
+          <rect x={-42} y={-92} width={58} height={92} fill={`url(#fp${uid})`} />
           <g filter={`url(#soft${uid})`}>
-            {/* bidang dahi */}
-            <path d="M -29 -84 L -12 -86 L -9 -66 L -27 -63 Z" fill={rim} opacity={0.22} />
-            {/* tulang alis: bidang highlight menonjol di atas rongga mata */}
-            <path d="M -29 -63 L -10 -64.5 L -9 -57.5 L -28 -56.5 Z" fill={rim} opacity={P.brow * 0.4} />
-            {/* rongga mata: bayangan dalam terpisah dari alis */}
-            <path d="M -28.5 -56 L -10 -57 L -11 -47.5 L -27 -46.5 Z" fill="#000" opacity={P.socket * 0.72} />
-            {/* pelipis bayangan */}
-            <path d="M -9 -70 L 4 -66 L 3 -44 L -10 -46 Z" fill="#000" opacity={0.34} />
-            {/* jembatan hidung: bidang sempit bertepi dari alis ke ujung hidung */}
-            <path d="M -29 -56 L -24.5 -55 L -34 -38.5 L -37.5 -39.5 Z" fill={rim} opacity={0.46} />
-            {/* sayap hidung bayangan */}
-            <path d="M -34 -38 L -25 -37 L -26 -31.5 L -33 -32 Z" fill="#000" opacity={0.5} />
-            {/* bidang pipi (tulang pipi kena cahaya, segitiga terpisah) */}
-            <path d="M -26 -46 L -8 -44 L -12 -31 L -25 -33 Z" fill={rim} opacity={P.cheek * 0.78} />
-            {/* cekungan pipi bawah bayangan */}
-            <path d="M -24 -32 L -11 -30 L -13 -20 L -23 -22 Z" fill="#000" opacity={0.42} />
-            {/* bayangan nasolabial */}
-            <path d="M -25 -31 L -20.5 -30.5 L -19 -21 L -23.5 -21.5 Z" fill="#000" opacity={0.55} />
-            {/* bibir atas bayangan + bibir bawah highlight (bentuk, bukan garis) */}
-            <path d="M -28 -23.5 L -18 -23 L -18.5 -20.5 L -27.5 -20.8 Z" fill="#000" opacity={0.66} />
-            <path d="M -27.5 -20.2 L -18.5 -19.8 L -19.5 -16.8 L -26.5 -17 Z" fill={rim} opacity={P.lip * 0.72} />
-            {/* dagu highlight kecil */}
-            <path d="M -26 -15.5 L -17 -15 L -18 -9.5 L -24.5 -10 Z" fill={rim} opacity={0.4} />
-            {/* bayangan rahang memisah wajah dari leher */}
-            <path d="M -23 -17 L -4 -13 L 9 -16 L 10 -2 L -15 -2 L -21 -9 Z" fill="#000" opacity={0.5} />
-            {/* garis rahang: bidang terang tipis mengikuti tulang rahang */}
-            <path d="M -24 -11.5 L -8 -7.8 L 6 -12.5 L 6.5 -10.2 L -8 -5.8 L -23 -9.4 Z" fill={rim} opacity={P.jaw} />
+            {/* sisi belakang kepala: bayangan dalam memisah wajah dari rambut */}
+            <path d="M -4 -88 L 22 -84 L 22 -4 L -2 -6 L -8 -34 L -7 -64 Z" fill="#000" opacity={0.55} />
+            {/* bidang dahi terang, terpisah dari tulang alis */}
+            <path d="M -28.5 -83 Q -20 -86.5 -11.5 -85 Q -9.5 -76 -10 -67 Q -19 -64.5 -27.5 -65 Q -28.5 -74 -28.5 -83 Z" fill={rim} opacity={P.fore} />
+            {/* pelipis bayangan di belakang alis */}
+            <path d="M -10 -66 L 2 -63 L 1 -45 L -10.5 -47 Z" fill="#000" opacity={0.45} />
+            {/* tulang alis: pita highlight menonjol, tepi bawah tegas */}
+            <path d="M -29 -64 Q -20 -66.5 -11 -65 Q -10 -61 -10.5 -58.5 Q -20 -56.8 -28.5 -57.5 Q -29 -60.5 -29 -64 Z" fill={rim} opacity={P.brow} />
+            {/* rongga mata: bayangan dalam berbentuk almond di bawah alis */}
+            <path d="M -27.5 -55.5 Q -20 -58 -13 -55.8 Q -14 -49.5 -20 -48.6 Q -26.5 -49.4 -27.5 -55.5 Z"
+              fill="#000" opacity={P.socket} />
+            {/* kelopak bawah: bidang terang tipis memisah rongga dari pipi */}
+            <path d="M -27 -46.5 L -12 -46 L -13 -42.5 L -25.5 -43 Z" fill={rim} opacity={0.34} />
+            {/* jembatan hidung: bidang sempit terang mengikuti profil */}
+            <path d="M -29.5 -57 L -25.5 -56.2 L -34.5 -40 L -37.8 -40.5 Z" fill={rim} opacity={0.52} />
+            {/* ujung + sayap hidung: highlight kecil dan bayangan lubang hidung */}
+            <path d="M -38 -40.5 L -33 -39.5 L -31 -35 L -36.5 -34.5 Z" fill={rim} opacity={0.5} />
+            <path d="M -35.5 -34 L -27 -33.5 L -27.5 -30 L -34 -30.5 Z" fill="#000" opacity={0.62} />
+            {/* tulang pipi: bidang terang segitiga terpisah */}
+            <path d="M -26 -42.5 Q -17 -44 -10 -41.5 Q -11 -35 -13 -30.5 Q -19 -31 -24.5 -32.5 Q -26 -37 -26 -42.5 Z" fill={rim} opacity={P.cheek} />
+            {/* cekungan pipi bawah: bayangan memisah pipi dari rahang */}
+            <path d="M -23.5 -31.5 L -11 -29.5 L -13.5 -19.5 L -22.5 -21 Z" fill="#000" opacity={0.5} />
+            {/* bayangan nasolabial dari sayap hidung ke sudut mulut */}
+            <path d="M -25.5 -30.5 L -22.5 -30.2 L -21 -21 L -24 -21.2 Z" fill="#000" opacity={0.5} />
+            {/* bibir atas: bidang bayangan kecil di tepi profil */}
+            <path d="M -28.5 -23.8 L -21 -23.4 L -21.5 -21.2 L -28 -21.3 Z" fill="#000" opacity={0.6} />
+            {/* bibir bawah: bidang highlight kecil terpisah celah mulut */}
+            <path d="M -28 -19.6 L -19.5 -19.2 L -20.5 -16.2 L -27 -16.6 Z" fill={rim} opacity={P.lip} />
+            {/* dagu: bidang terang kecil di bawah bibir */}
+            <path d="M -26.5 -15.8 L -17.5 -15.2 L -18.5 -9 L -24.5 -9.6 Z" fill={rim} opacity={0.46} />
+            {/* bayangan bawah rahang memisah wajah dari leher */}
+            <path d="M -22 -16.5 L -4 -12.5 L 10 -15.5 L 11 -1 L -14 -1 L -20.5 -8.5 Z" fill="#000" opacity={0.5} />
+            {/* tulang rahang: pita terang mengikuti garis rahang */}
+            <path d="M -24.5 -11.8 L -8 -7.6 L 6.5 -12.6 L 7 -9.8 L -8 -5.2 L -23.5 -9.2 Z" fill={rim} opacity={P.jaw} />
           </g>
-          {/* telinga: takik bentuk siluet, rim tipis hanya di tepi luar */}
-          <path d="M 1 -55 Q 8.5 -53 9 -44 Q 9.5 -34.5 2 -31.5 Q -2.5 -33 -2.8 -42 Q -3 -52 1 -55 Z"
-            fill="#10161a" opacity={0.9} />
-          <path d="M 2.5 -54 Q 8.8 -51.5 9 -44 Q 9.4 -35.5 2.8 -32.2" fill="none" stroke={rim}
-            strokeWidth={1.05} strokeLinecap="round" opacity={0.3} />
+          {/* celah mulut: garis bayangan sempit di TEPI profil saja,
+              membuka jadi celah kecil saat bicara — bukan blob */}
+          <path d={`M -29 -21.4 Q -24 ${-21.2 - mouthOpen * 0.8} -20 -20.9
+                    Q -24 ${-19.9 + mouthOpen * 1.9} -28.6 -19.7
+                    Q -29.4 -20.6 -29 -21.4 Z`}
+            fill="#000" opacity={0.92} />
         </g>
         {who === 'rasyid' && (
           <g>
-            {/* rambut gelombang sisir belakang: lapis bentuk tepi bergelombang,
-                helai = ujung bentuk runcing di tepi, bukan coretan interior */}
-            <path fill="#0b0f12" d="M 17 -12 C 24 -30 25 -56 18 -73 C 12 -87 -5 -92 -16 -87
+            {/* rambut sisir belakang: lapis bentuk gelap, helai runcing di
+                tepi belakang/bawah, kilau = bidang lebar, tanpa coretan */}
+            <path fill="#0a0e11" d="M 17 -12 C 24 -30 25 -56 18 -73 C 12 -87 -5 -92 -16 -87
               C -23 -84 -27 -78 -28 -71 C -21 -77 -14 -75 -8 -78 C -2 -81 5 -78 9 -72
               C 14 -66 16 -54 13 -40 L 19 -31 L 13.5 -24 L 18 -17 Z" />
-            <path fill="#182126" opacity={0.9} d="M -24 -78 C -14 -86 2 -86 12 -77 C 16 -73 18 -67 17 -61
-              C 10 -70 -2 -74 -12 -72 C -18 -71 -22 -74 -24 -78 Z" />
-            <path fill="#141d22" opacity={0.85} d="M -19 -70 C -10 -76 3 -76 11 -68 C 8 -63 0 -61 -7 -63
-              C -13 -64.5 -17 -66.5 -19 -70 Z" />
-            <path fill="#10171b" d="M 13 -42 L 20 -33 L 13.5 -27 L 19 -19 L 12 -14 C 15 -24 15 -34 13 -42 Z" />
-            <path d="M -23 -80 C -12 -88 4 -87 14 -77" fill="none" stroke={rim}
-              strokeWidth={1.3} strokeLinecap="round" opacity={0.42} />
+            <path fill="#1b252c" opacity={0.95} d="M -24 -79 C -14 -87 2 -87 12 -78 C 16 -74 18 -68 17 -62
+              C 10 -71 -2 -75 -12 -73 C -18 -72 -22 -75 -24 -79 Z" />
+            <path fill="#141e24" opacity={0.9} d="M -19 -71 C -10 -77 3 -77 11 -69 C 8 -64 0 -62 -7 -64
+              C -13 -65.5 -17 -67.5 -19 -71 Z" />
+            <path fill="#0d1317" d="M 13 -42 L 20 -33 L 13.5 -27 L 19 -19 L 12 -14 C 15 -24 15 -34 13 -42 Z" />
+            <path fill="#232f37" opacity={0.35} d="M -20 -83 C -10 -88 4 -88 12 -81 C 4 -78 -10 -78 -20 -83 Z" />
           </g>
         )}
         {who === 'mak' && (
           <g>
-            {/* kerudung drape: bentuk kain berlapis, lipatan = bidang bayangan
-                lebar bertepi lembut, ujung menjuntai bergerak sekunder */}
-            <path fill="#0a0e10" d={`M -28 -64 C -27 -80 -14 -90 0 -88 C 14 -86 22 -72 21 -52
+            {/* kerudung drape: bentuk kain berlapis gelap; bukaan wajah =
+                pita bayangan lebar + pita terang lebar redup (bukan garis),
+                lipatan = bidang bayangan lebar, ujung menjuntai bergerak */}
+            <path fill="#090d0f" d={`M -28 -64 C -27 -80 -14 -90 0 -88 C 14 -86 22 -72 21 -52
               C 20 -34 24 -12 ${26 + flutter} 22 C 27 44 22 66 ${15 + flutter} 84
-              C 8 66 6 40 8 16 L -4 30 C -12 16 -16 -2 -17 -22
-              C -24 -34 -28 -48 -28 -64 Z`} />
-            <path fill="#151e22" opacity={0.9} d="M -25 -73 C -15 -84 3 -85 13 -75 C 6 -68 -6 -66 -15 -68
-              C -20 -69 -24 -70.5 -25 -73 Z" />
-            <path fill="#000" opacity={0.42} d="M 13 -62 Q 19 -34 17 4 Q 16 36 11 64 L 5 60 Q 9 30 9 -2 Q 9 -34 6 -58 Z" />
-            <path fill="#000" opacity={0.3} d={`M ${20 + flutter} 26 Q ${23 + flutter} 54 ${15 + flutter} 80 L ${9 + flutter} 74
+              C 8 66 6 40 8 16 L -1 30 C -5 14 -6 -4 -6 -24
+              C -13 -38 -23 -51 -28 -64 Z`} />
+            <path fill="#182228" opacity={0.95} d="M -25 -74 C -15 -85 3 -86 13 -76 C 6 -69 -6 -67 -15 -69
+              C -20 -70 -24 -71.5 -25 -74 Z" />
+            <path fill="#000" opacity={0.5} d="M 13 -62 Q 19 -34 17 4 Q 16 36 11 64 L 5 60 Q 9 30 9 -2 Q 9 -34 6 -58 Z" />
+            <path fill="#000" opacity={0.36} d={`M ${20 + flutter} 26 Q ${23 + flutter} 54 ${15 + flutter} 80 L ${9 + flutter} 74
               Q ${14 + flutter} 48 ${13 + flutter} 24 Z`} />
-            <path d="M -27.5 -66 C -24 -50 -20 -36 -15.5 -25" fill="none" stroke={rim}
-              strokeWidth={1.5} strokeLinecap="round" opacity={0.72} />
-            <path d="M -22 -79 C -12 -87 4 -87 14 -78" fill="none" stroke={rim}
-              strokeWidth={1.2} strokeLinecap="round" opacity={0.36} />
+            <path fill="#1e2a30" opacity={0.8} d="M -27.5 -66 C -24 -53 -16 -40 -8 -29 L -4.5 -31
+              C -11 -42 -18 -54 -22.5 -65 Z" />
+            <path fill="#2a383f" opacity={0.45} d="M -22 -80 C -12 -88 4 -88 14 -79 C 5 -75 -11 -75 -22 -80 Z" />
           </g>
         )}
         {who === 'teungku' && (
           <g>
-            {/* kopiah pucat: bentuk + pita bawah bidang bayangan */}
-            <path fill="#cfd6d2" d="M -27 -66 C -26 -82 -13 -90 1 -88 C 14 -86 21 -76 20 -62
+            {/* kopiah pucat berlapis bidang bayangan */}
+            <path fill="#c3ccc9" d="M -27 -66 C -26 -82 -13 -90 1 -88 C 14 -86 21 -76 20 -62
               C 8 -69 -14 -70 -27 -66 Z" />
-            <path fill="#9aa6aa" opacity={0.85} d="M -27 -66 C -14 -70 8 -69 20 -62 L 19.4 -57.5
+            <path fill="#8f9b9f" opacity={0.9} d="M -27 -66 C -14 -70 8 -69 20 -62 L 19.4 -57.5
               C 7 -64 -13 -65 -26.4 -61.5 Z" />
-            <path fill="#e6ebe8" opacity={0.8} d="M -22 -78 C -12 -85 4 -85 13 -78 C 4 -74 -12 -74 -22 -78 Z" />
-            {/* janggut panjang: bentuk siluet pucat berujung helai runcing,
-                lapis bidang bayangan lebar, bukan coretan */}
-            <path fill="#b9c2c0" d={`M -27 -26 C -29 -12 -26 4 -20 22 C -16 36 -13 50 ${-11 + flutter * 0.5} 66
-              L ${-6 + flutter * 0.5} 52 L ${-3 + flutter * 0.5} 72 L 1 50 L 3 64
-              C 5 44 7 24 9 8 C 10 -2 11 -10 12 -16 C 2 -8 -14 -10 -22 -16 C -25 -19 -26 -22 -27 -26 Z`} />
-            <path fill="#8d999c" opacity={0.55} d="M -19 -13 C -17 8 -14 32 -10 54 L -5 50 C -8 28 -10 6 -11 -12 Z" />
-            <path fill="#d5dbd8" opacity={0.7} d="M -24 -18 C -25 -4 -22 12 -18 26 L -14 22 C -17 8 -19 -6 -19 -17 Z" />
+            <path fill="#e2e8e5" opacity={0.85} d="M -22 -78 C -12 -85 4 -85 13 -78 C 4 -74 -12 -74 -22 -78 Z" />
+            <path fill="#6e7c82" opacity={0.55} d="M 8 -84 C 15 -81 20 -73 20 -62 C 15 -66 10 -68 5 -69
+              C 7 -74 8 -79 8 -84 Z" />
+            {/* janggut panjang GELAP berlapis: bentuk siluet abu gelap,
+                helai = pita bidang lebar + ujung runcing di tepi bawah,
+                bukan segitiga putih rata, tanpa coretan */}
+            <path fill="#39444b" d={`M -27 -18 C -29 -4 -27 14 -21 30 C -17 42 -13.5 55 ${-11 + flutter * 0.5} 66
+              L ${-7 + flutter * 0.5} 50 L ${-4 + flutter * 0.5} 72 L 0 49 L 2.5 64 L 5.5 46
+              C 7.5 28 9.5 8 11 -6 C 11.8 -10 12.2 -12 12.5 -14 C 3 -7 -12 -8.5 -20 -13
+              C -24 -15 -26 -16 -27 -18 Z`} />
+            <path fill="#46525a" opacity={0.8} d="M -13 -10 C -12 12 -10 36 -6.5 54 L -2 50 C -4.5 30 -5.5 10 -5.5 -9 Z" />
+            <path fill="#232c31" opacity={0.85} d="M -18 -11 C -16.5 10 -13.5 34 -9.5 56 L -4.5 52 C -7.5 30 -9.5 8 -10.5 -10 Z" />
+            <path fill="#55636b" opacity={0.75} d="M -24.5 -15 C -25.5 -2 -22.5 14 -18.5 28 L -14.5 24 C -17.5 10 -19.5 -4 -19.5 -14 Z" />
+            <path fill="#2c363d" opacity={0.8} d="M 2 -9 C 3.5 12 4.5 34 4 54 L 8 50 C 8.5 30 8 10 7 -8 Z" />
+            <path fill="#66747c" opacity={0.5} d="M -21 -14.5 C -14 -10.5 -2 -9.5 8 -13 L 7 -9.5 C -2 -6.5 -13 -7.5 -20 -11 Z" />
           </g>
         )}
-        {talk > 0.04 && who !== 'teungku' && (
-          <path d={`M -27.5 -25 Q -22 ${-24.5 - talk * 1.2} -20.5 -22.5 Q -22 ${-18.5 + talk * 2.4} -26.5 -17.5 Q -28.5 -21 -27.5 -25 Z`}
-            fill="#000" opacity={0.95} />
-        )}
-        {/* rim tipis: tengkorak belakang dingin + profil wajah mengikuti cahaya */}
-        <path d="M 16 -70 C 21 -52 20 -30 15 -14" fill="none" stroke="#9fb4c4" strokeWidth={1.3} strokeLinecap="round" opacity={0.36} />
+        {/* rim tipis hanya di tepi luar profil wajah mengikuti cahaya */}
         <path d="M -27 -68 C -29 -58 -28 -52 -37 -39 C -38 -35 -34 -32 -29 -31 C -30.5 -27 -29 -24.5 -27 -22.8 C -28.5 -19 -27.5 -15.5 -24.5 -12.5"
-          fill="none" stroke={rim} strokeWidth={1.45} strokeLinecap="round" opacity={0.82} />
+          fill="none" stroke={rim} strokeWidth={1.15} strokeLinecap="round" opacity={0.62} />
       </g>
     </g>
   );
