@@ -3,14 +3,14 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* BIMO — pemuda Grabag ~22 th (PROTAGONIS Sendang).
-   R74: rambut pendek belah samping, PONI LURUS jatuh ke kanan, rahang
-   tegas, ALIS TEBAL LURUS, tanpa kumis. Kemeja kerja digulung + celana
-   gelap + sandal jepit. Suara: Exhilarated Drum m41.
-   Prop: selendang putih (tangan depan / bahu), gayung bambu (tangan
-   depan), kendi (tangan belakang). Lentera TIDAK dibawa (di batu).
-   Bayangan darat: ADA S1 (S01–S10), HILANG S2+ (shadow={false}). */
-export type BimoProps = {
+/* WULAN — protagonis Kamboja, perempuan ~26 th, Klaten.
+   R74: kepang satu ke samping + pita merah di ujung kepang, wajah oval,
+   alis melengkung, TANPA tahi lalat. Kebaya Jawa + jarik batik garis +
+   selendang pinggang. Suara: Thrilled Banner f31.
+   R77: ribbon=1 di kepang Shot 1-20; Shot 21+ braidLoose=1, ribbon=0.
+   Prop: keranjang anyaman (basketFront), bunga kamboja (kamboja),
+   dupa (dupa: 1 belum nyala, 2 menyala). */
+export type WulanProps = {
   frame: number; g: number; x: number; ground?: number; flip?: boolean; shadow?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
@@ -30,9 +30,10 @@ export type BimoProps = {
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   finger?: number; flowers?: number; holdWrist?: number;
   selendang?: number; gayung?: number; kendi?: number; selendangShoulder?: number;
+  ribbon?: number; braidLoose?: number; basketFront?: number; kamboja?: number; dupa?: number;
   width?: number;
 };
 
-export const Bimo: React.FC<BimoProps> = (props) => (
-  <CharacterStage {...props} variant="bimo" speaker="BIMO" width={props.width ?? 300} />
+export const Wulan: React.FC<WulanProps> = (props) => (
+  <CharacterStage {...props} variant="wulan" speaker="WULAN" width={props.width ?? 300} />
 );

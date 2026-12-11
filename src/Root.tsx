@@ -1,14 +1,14 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {MandiDiSendangVideo} from './Video';
+import {KambojaVideo} from './Video';
 import {TOTAL_FRAMES} from './timing';
 
 export const Root: React.FC = () => {
   return (
     <>
     <Composition
-      id="MandiDiSendang"
-      component={MandiDiSendangVideo}
+      id="Kamboja"
+      component={KambojaVideo}
       durationInFrames={TOTAL_FRAMES}
       fps={30}
       width={1080}

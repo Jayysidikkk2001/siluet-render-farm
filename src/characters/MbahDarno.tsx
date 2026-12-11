@@ -3,12 +3,13 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* IBU SENDANG — ~45 th.
-   R74: KERUDUNG LILIT LEHER (bukan kerudung bulat), sanggul kecil di
-   belakang, wajah bulat, ALIS TIPIS, TANPA tahi lalat. Daster kampung +
-   kain batik pita horizontal di pinggang. Suara: Uplifting Chime f44.
-   Muncul: S04 (jalan setapak) + S11–S12 (teras terbuka). */
-export type IbuSendangProps = {
+/* MBAH DARNO — juru kunci kuburan, ~70 th.
+   R74: UDENG/belangkon (simpul depan), KUMIS PUTIH TIPIS (bukan tebal,
+   bukan janggut), punggung sedikit bungkuk (leanFwd permanen), TONGKAT
+   KAYU di tangan belakang (staff=1, ujung nempel tanah), SARUNG
+   KOTAK-KOTAK. Beda dari Mbah Joyo (botak + kumis tebal + janggut).
+   Suara: Musing Mirror. Prop: dupa (Shot 17). */
+export type MbahDarnoProps = {
   frame: number; g: number; x: number; ground?: number; flip?: boolean; shadow?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
@@ -28,9 +29,10 @@ export type IbuSendangProps = {
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
   finger?: number; flowers?: number; holdWrist?: number;
   selendang?: number; gayung?: number; kendi?: number; selendangShoulder?: number;
+  ribbon?: number; braidLoose?: number; basketFront?: number; kamboja?: number; dupa?: number;
   width?: number;
 };
 
-export const IbuSendang: React.FC<IbuSendangProps> = (props) => (
-  <CharacterStage {...props} variant="ibusendang" speaker="IBU" width={props.width ?? 290} />
+export const MbahDarno: React.FC<MbahDarnoProps> = (props) => (
+  <CharacterStage {...props} variant="mbahdarno" speaker="MBAH DARNO" width={props.width ?? 280} />
 );
