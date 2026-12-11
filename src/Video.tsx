@@ -3,28 +3,28 @@ import {AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame} from 'rem
 import {SUBS} from './subs';
 import {STARTS, DURS, EVENTS, TOTAL_FRAMES} from './timing';
 
-/* BECAK — JANGAN ANTAR FARIDA KE PEREMPATAN ITU — TAMAT (27 baris, 5035 frame)
-   R82: dunia 2,5D berlapis (parallax, atmosfer, volumetrik, pantulan aspal
-   basah, partikel, vignette, foreground dilewati kamera) + siluet upgrade
-   (rig IK, rim dua lapis, interior volume, gerakan sekunder, bayangan kontak)
-   + kepala sinematik bersih (tanpa titik mata/telinga/mulut putih/alis).
-   R83 rasa genre: legenda urban lama Kediri 1980-an / urban legend kendaraan
-   malam, twist pergantian penarik.
-   Mekanik becak: roda berputar sesuai scroll, pedal+kaki sinkron (kaki di
-   pedal via IK), tangan nempel setang, bel/lampu/spion/kap konsisten.
-   R77: uang satu wujud (tangan Farida b9 -> tangan/saku Karso b10 -> saku). */
+/* JANGAN MEMBAWA PAYUNG KE SAWAH — TAMAT (28 baris, 4392 frame)
+   Rumus Paduka: adaptasi Kelir Malam x render mewah 2,5D R82.
+   7 perangkat terlihat: jam waktu (siang hujan perak -> sore kelabu ->
+   dini hari biru gelap -> fajar pucat), penggaris (merah petak demi petak
+   + air naik menelan anak tangga), rotasi skala, bingkai-dalam-bingkai
+   (lengkung payung/tiang gubuk/jembatan bambu/deret pematang), layar
+   bayangan genangan (b12), shot kosong (b25), bookend (b1<->b28).
+   Palet: perak hujan + hijau padi jenuh + merah penyakit padi.
+   Wajah detail sinematik (amendemen R82): facial planes rim+shadow,
+   TANPA titik mata/kurva telinga kartun/mulut putih/coretan alis.
+   R77 satu wujud prop; R78 profil; tangan nempel prop (R64). */
 
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const seg = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], CL);
-const ramp = (f: number, a: number, b: number, c: number, d: number) =>
-  interpolate(f, [a, b, c, d], [0, 1, 1, 0], CL);
+const ease = (t: number) => t * t * (3 - 2 * t);
+const mod = (v: number, m: number) => ((v % m) + m) % m;
 const srand = (seed: number) => {
   let s = seed * 9301 + 49297;
   return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
 };
 
-/* ---------------- rig helpers ---------------- */
 type Pt = [number, number];
 const ik = (s: Pt, h: Pt, l1: number, l2: number, bend: 1 | -1): Pt => {
   let dx = h[0] - s[0], dy = h[1] - s[1];
@@ -45,38 +45,36 @@ const limb = (a: Pt, b: Pt, wa: number, wb: number) => {
     `L ${a[0] - nx * wa} ${a[1] - ny * wa} Q ${a[0] - (dx / d) * wa * 0.7} ${a[1] - (dy / d) * wa * 0.7} ${a[0] + nx * wa} ${a[1] + ny * wa} Z`;
 };
 
-/* ---------------- kepala sinematik bersih + wajah detail (R82 amendemen) ----------------
-   Path profil menghadap kiri (acuan tes v4), di-flip untuk menghadap kanan.
-   TANPA detail interior kartun (titik mata/kurva telinga C/mulut putih/coretan
-   alis); wajah TIDAK polos: facial planes dari gradasi cahaya hangat di bidang
-   wajah + bayangan lembut (rongga mata, tulang alis, jembatan hidung, bibir
-   garis bayangan, rahang/dagu, telinga takik ber-rim, helai rambut terpisah).
-   Detail = cahaya/bayangan/bentuk, bukan garis interior. */
+/* ---------------- kepala: bersih R82 + wajah detail sinematik ----------------
+   Path profil menghadap kiri, di-flip via dir. Detail = facial planes:
+   bidang wajah kena cahaya perak, tulang alis highlight, rongga mata
+   bayangan lembut, jembatan hidung bertepi, bibir garis bayangan,
+   rahang tegas pisah leher, telinga takik ber-rim, helai rambut terpisah. */
 const HEAD_PATH =
   'M 14 -10 C 20 -28 22 -52 16 -70 C 10 -83 -4 -88 -15 -84 ' +
   'C -24 -81 -28 -74 -28 -66 C -28 -61 -30 -58 -29 -53 ' +
   'C -28 -48 -34 -43 -38 -38 C -39 -34 -35 -31 -29 -31 ' +
   'C -31 -28 -30 -25 -27 -24 C -29 -21 -29 -17 -26 -14 ' +
   'C -24 -9 -16 -6 -7 -6 C 2 -6 9 -8 14 -10 Z';
-type Who = 'karso' | 'farida' | 'sardi';
-const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string}> =
-({who, dir, talk = 0, nod = 0, scale = 1.46, rim = '#e8c98a'}) => {
-  const sx = who === 'karso' ? 1.32 : who === 'farida' ? 1.02 : 1.14;
-  const sy = who === 'karso' ? 1.04 : who === 'farida' ? 1.0 : 0.97;
-  const fill = '#07090c';
+type Who = 'rasyid' | 'mak' | 'teungku';
+const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string; frame?: number}> =
+({who, dir, talk = 0, nod = 0, scale = 1.46, rim = '#dfe9e4', frame = 0}) => {
+  const sx = who === 'rasyid' ? 1.06 : who === 'mak' ? 0.98 : 0.94;
+  const sy = who === 'teungku' ? 1.08 : 1.02;
+  const fill = '#07090b';
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
-  // intensitas detailing per karakter: Karso tegas, Farida lembut, Sardi tua
-  const P = who === 'karso'
-    ? {plane: 0.30, socket: 0.62, brow: 0.5, naso: 0.42, lip: 0.34, jaw: 0.18, hair: '#54402a'}
-    : who === 'farida'
-    ? {plane: 0.26, socket: 0.5, brow: 0.36, naso: 0.16, lip: 0.5, jaw: 0.14, hair: '#4d5568'}
-    : {plane: 0.28, socket: 0.66, brow: 0.44, naso: 0.68, lip: 0.3, jaw: 0.16, hair: '#9aa3ad'};
+  const P = who === 'rasyid'
+    ? {plane: 0.52, socket: 0.78, brow: 0.72, naso: 0.5, lip: 0.5, jaw: 0.36, hair: '#6a7a82'}
+    : who === 'mak'
+    ? {plane: 0.46, socket: 0.66, brow: 0.52, naso: 0.26, lip: 0.64, jaw: 0.26, hair: '#7a8a90'}
+    : {plane: 0.46, socket: 0.82, brow: 0.62, naso: 0.8, lip: 0.4, jaw: 0.22, hair: '#aeb8bc'};
+  const flutter = Math.sin(frame / 30 * 2.1 + 1.3) * 2.2;
   return (
     <g transform={`scale(${dir * scale} ${scale}) rotate(${nod})`}>
       <g transform={`scale(${-sx} ${sy})`}>
         <defs>
           <clipPath id={`hc${uid}`}><path d={HEAD_PATH} /></clipPath>
-          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="6" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="8" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor={rim} stopOpacity={P.plane} />
             <stop offset="0.45" stopColor={rim} stopOpacity={P.plane * 0.34} />
             <stop offset="1" stopColor={rim} stopOpacity="0" />
@@ -92,107 +90,101 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
         </defs>
         <path fill={fill} d={HEAD_PATH} />
         <g clipPath={`url(#hc${uid})`}>
-          {/* bidang wajah kena cahaya: terang di tepi profil, memudar ke belakang */}
-          <rect x={-42} y={-92} width={66} height={92} fill={`url(#fp${uid})`} />
-          {/* bidang dahi + pelipis */}
-          <ellipse cx={-19} cy={-69} rx={14} ry={9} fill={`url(#hl${uid})`} opacity={0.2} />
+          <rect x={-42} y={-92} width={68} height={92} fill={`url(#fp${uid})`} />
+          <ellipse cx={-19} cy={-69} rx={14} ry={9} fill={`url(#hl${uid})`} opacity={0.38} />
           <ellipse cx={-3} cy={-62} rx={9} ry={12} fill={`url(#sh${uid})`} opacity={0.5} />
-          {who === 'sardi' && (
+          {who === 'teungku' && (
             <g fill="none" stroke="#000" strokeLinecap="round">
-              {/* garis dahi usia */}
               <path d="M -27 -72 Q -18 -74.5 -9 -72.5" strokeWidth={1.3} opacity={0.34} />
               <path d="M -26 -67.5 Q -18 -69.5 -10 -67.8" strokeWidth={1.2} opacity={0.28} />
             </g>
           )}
-          {/* tulang alis bertepi highlight + rongga mata bayangan lembut */}
           <ellipse cx={-20} cy={-59} rx={9} ry={3.2} fill={`url(#hl${uid})`} opacity={P.brow} />
           <ellipse cx={-19} cy={-52.5} rx={8} ry={4.8} fill={`url(#sh${uid})`} opacity={P.socket} />
           <path d="M -26 -50.8 Q -19 -48.9 -12.5 -50.8" fill="none" stroke="#000"
             strokeWidth={1.2} strokeLinecap="round" opacity={0.3} />
-          {/* jembatan hidung highlight + bidang sisi hidung + bayangan lubang hidung */}
           <path d="M -29.5 -55 Q -33.5 -46 -36.8 -39.8" fill="none" stroke={rim}
-            strokeWidth={1.7} strokeLinecap="round" opacity={0.72} />
-          <ellipse cx={-27} cy={-42} rx={6.5} ry={8} fill={`url(#hl${uid})`} opacity={0.18} />
+            strokeWidth={1.7} strokeLinecap="round" opacity={0.75} />
+          <ellipse cx={-27} cy={-42} rx={6.5} ry={8} fill={`url(#hl${uid})`} opacity={0.2} />
           <path d="M -33.5 -32.8 Q -29.5 -30.9 -26 -32.4" fill="none" stroke="#000"
             strokeWidth={1.7} strokeLinecap="round" opacity={0.6} />
-          {/* tulang pipi highlight + cekung pipi + lipatan nasolabial */}
-          <ellipse cx={-13} cy={-40} rx={9.5} ry={6} fill={`url(#hl${uid})`} opacity={0.22} />
-          <ellipse cx={-6} cy={-27} rx={8} ry={9} fill={`url(#sh${uid})`} opacity={0.42} />
+          <ellipse cx={-13} cy={-40} rx={9.5} ry={6} fill={`url(#hl${uid})`} opacity={0.4} />
+          <ellipse cx={-6} cy={-27} rx={8} ry={9} fill={`url(#sh${uid})`} opacity={who === 'teungku' ? 0.62 : 0.42} />
           <path d="M -25.5 -31.5 Q -21.5 -26.5 -20.5 -21.5" fill="none" stroke="#000"
             strokeWidth={1.4} strokeLinecap="round" opacity={P.naso} />
-          {/* bibir: garis bayangan + highlight bibir bawah + bayangan dagu */}
           <path d="M -27.2 -22.9 Q -22 -21.9 -18 -22.8" fill="none" stroke="#000"
             strokeWidth={1.6} strokeLinecap="round" opacity={0.72} />
           <path d="M -25.5 -19.3 Q -21.5 -17.6 -17.8 -19.6" fill="none" stroke={rim}
             strokeWidth={1.7} strokeLinecap="round" opacity={P.lip} />
           <ellipse cx={-19} cy={-12.5} rx={7} ry={4} fill={`url(#sh${uid})`} opacity={0.4} />
-          {/* rahang: bidang bayangan + tepi rim rahang ke telinga */}
           <path d="M -22 -16 Q -6 -10 8 -16 L 10 -2 L -16 -2 Q -22 -8 -22 -16 Z" fill="#000" opacity={0.34} />
           <path d="M -24.5 -11.8 Q -9 -7.6 5 -13.5" fill="none" stroke={rim}
             strokeWidth={1.9} strokeLinecap="round" opacity={P.jaw} />
-          {who === 'karso' && (
-            /* bayangan jenggot tipis di rahang */
-            <ellipse cx={-12} cy={-13} rx={11} ry={5.5} fill={`url(#sh${uid})`} opacity={0.5} />
-          )}
-          {/* telinga: takik siluet ber-rim (bidang gelap + tepi helix kena cahaya) */}
           <ellipse cx={3} cy={-44} rx={5.6} ry={8.2} fill="#000" opacity={0.38} />
           <path d="M 4.5 -54 Q 9.5 -48 7.5 -39.5 Q 5.8 -33.5 0.5 -32.8" fill="none" stroke={rim}
-            strokeWidth={1.3} strokeLinecap="round" opacity={0.22} />
+            strokeWidth={1.3} strokeLinecap="round" opacity={0.24} />
           <path d="M 3 -50.5 Q 6.2 -45.5 3.6 -39.5" fill="none" stroke="#000"
             strokeWidth={1.5} strokeLinecap="round" opacity={0.55} />
         </g>
-        {who === 'karso' && (
+        {who === 'rasyid' && (
           <g>
-            {/* rambut pendek belah samping + helai terpisah + cambang */}
-            <path fill={fill} d="M 15 -16 C 22 -34 23 -56 16 -71 C 10 -84 -4 -89 -15 -85 C -22 -82 -26 -76 -27 -69 C -16 -77 2 -78 9 -71 C 15 -66 17 -52 14 -38 L 18 -30 L 13 -25 L 17 -19 Z" />
+            {/* rambut bergelombang tebal disisir ke belakang, tanpa belahan;
+                tepi gelombang terbaca + helai terpisah basah hujan */}
+            <path fill={fill} d="M 16 -14 C 23 -32 24 -56 17 -72 C 11 -86 -5 -91 -16 -86 C -23 -83 -27 -77 -28 -70
+              C -20 -76 -12 -74 -6 -77 C 0 -80 6 -76 10 -71 C 15 -66 17 -54 14 -40 L 19 -31 L 14 -25 L 18 -18 Z" />
             <g fill="none" stroke={P.hair} strokeLinecap="round">
-              <path d="M -20 -79 C -6 -85 8 -81 14.5 -69" strokeWidth={1.7} opacity={0.45} />
-              <path d="M -16 -74 C -3 -79 8 -75.5 13.5 -64" strokeWidth={1.5} opacity={0.36} />
-              <path d="M -11 -69.5 C 0 -73 8.5 -70.5 12.5 -60" strokeWidth={1.4} opacity={0.3} />
-              <path d="M -22 -73 C -12 -79 2 -79 10 -72" strokeWidth={1.3} opacity={0.26} />
-            </g>
-            
-          </g>
-        )}
-        {who === 'sardi' && (
-          <g>
-            {/* rambut uban tipis disisir belakang, helai abu terpisah */}
-            <path fill="#23262b" d="M 15 -20 C 21 -38 22 -58 15 -72 C 9 -84 -4 -88 -15 -84 C -21 -81 -25 -76 -26 -70 C -14 -76 3 -76 10 -69 C 15 -63 16 -50 13 -38 L 16 -30 Z" />
-            <g fill="none" stroke={P.hair} strokeLinecap="round">
-              <path d="M -18 -80 C -4 -85 9 -80 14.5 -68" strokeWidth={1.6} opacity={0.4} />
-              <path d="M -14 -75 C -1 -79 9 -75 13.5 -64" strokeWidth={1.4} opacity={0.32} />
-              <path d="M -9 -70.5 C 1 -73.5 9 -70.5 12.5 -61" strokeWidth={1.3} opacity={0.42} />
-              <path d="M -20 -74.5 C -9 -80 4 -79.5 11.5 -72" strokeWidth={1.2} opacity={0.36} />
+              <path d="M -22 -80 C -12 -87 2 -86 12 -76 C 16 -72 17 -66 16 -60" strokeWidth={1.8} opacity={0.55} />
+              <path d="M -18 -74 C -8 -80 4 -79 12 -70" strokeWidth={1.6} opacity={0.45} />
+              <path d="M -13 -68 C -4 -73 6 -72 12 -64" strokeWidth={1.5} opacity={0.38} />
+              <path d="M -23 -73 C -14 -79 -2 -80 8 -74" strokeWidth={1.3} opacity={0.3} />
+              <path d="M 14 -44 Q 18 -36 15 -28" strokeWidth={1.4} opacity={0.4} />
             </g>
           </g>
         )}
-        {who === 'farida' && (
+        {who === 'mak' && (
           <g>
-            {/* rambut rapi + sanggul rendah + juntaian panjang, helai halus */}
-            <path fill={fill} d="M 14 -14 C 21 -32 22 -56 15 -71 C 9 -84 -4 -89 -15 -85 C -22 -82 -26 -76 -27 -68 C -15 -76 3 -77 10 -70 C 16 -64 17 -50 14 -36 Z" />
+            {/* kerudung panjang drape: menutup tengkorak+dada, lipatan kain,
+                ujung menjuntai bergerak lag kena hujan (gerakan sekunder) */}
+            <path fill="#0a0e10" d={`M -28 -64 C -27 -80 -14 -90 0 -88 C 14 -86 22 -72 21 -52
+              C 20 -34 24 -12 ${26 + flutter} 22 C 27 44 22 66 ${15 + flutter} 84
+              C 8 66 6 40 8 16 L -4 30 C -12 16 -16 -2 -17 -22
+              C -24 -34 -28 -48 -28 -64 Z`} />
             <g fill="none" stroke={P.hair} strokeLinecap="round">
-              <path d="M -21 -78 C -7 -84.5 7 -80.5 13.5 -68" strokeWidth={1.6} opacity={0.42} />
-              <path d="M -16 -73 C -3 -78 7.5 -74.5 12.5 -63" strokeWidth={1.4} opacity={0.34} />
-              <path d="M -10 -68.5 C 0 -71.5 8 -69 11.5 -59" strokeWidth={1.3} opacity={0.26} />
+              <path d="M -25 -72 C -14 -84 4 -85 14 -74" strokeWidth={1.8} opacity={0.55} />
+              <path d="M -22 -64 C -12 -75 4 -76 13 -66" strokeWidth={1.5} opacity={0.42} />
+              <path d="M 16 -58 Q 20 -30 18 2 Q 17 34 13 62" strokeWidth={1.6} opacity={0.45} />
+              <path d="M 8 -50 Q 11 -22 9 8" strokeWidth={1.3} opacity={0.32} />
+              <path d={`M ${22 + flutter} 30 Q ${24 + flutter} 56 ${16 + flutter} 80`} strokeWidth={1.5} opacity={0.5} />
             </g>
-            <circle cx={19} cy={-52} r={11} fill={fill} />
-            <g fill="none" stroke={P.hair} strokeLinecap="round">
-              <path d="M 11 -59 Q 19 -66 27.5 -57.5" strokeWidth={1.8} opacity={0.45} />
-              <path d="M 10.5 -52 Q 19 -58.5 27.5 -50.5" strokeWidth={1.5} opacity={0.34} />
-              <path d="M 12 -45 Q 19.5 -50.5 26.5 -43.5" strokeWidth={1.3} opacity={0.26} />
-            </g>
-            <path fill={fill} d="M 20 -44 Q 27 -18 24 16 Q 21 30 16 18 Q 13 -16 14 -40 Z" />
-            <path d="M 19 -38 Q 23.5 -14 21.5 12" fill="none" stroke={P.hair}
-              strokeWidth={1.4} strokeLinecap="round" opacity={0.5} />
+            <path d="M -28 -64 C -24 -48 -20 -34 -15 -24" fill="none" stroke={rim}
+              strokeWidth={2.4} strokeLinecap="round" opacity={0.8} />
           </g>
         )}
-        {/* mulut bicara: celah kecil di tepi profil */}
-        {talk > 0.04 && (
+        {who === 'teungku' && (
+          <g>
+            {/* kopiah putih pucat mengikuti tengkorak + janggut panjang
+                bentuk siluet pucat menjuntai dari dagu, helai terpisah */}
+            <path fill="#cfd6d2" d="M -27 -66 C -26 -82 -13 -90 1 -88 C 14 -86 21 -76 20 -62
+              C 8 -69 -14 -70 -27 -66 Z" />
+            <g fill="none" stroke="#8d979c" strokeLinecap="round">
+              <path d="M -22 -74 C -10 -81 6 -81 16 -72" strokeWidth={1.5} opacity={0.6} />
+              <path d="M -25 -68 C -12 -74 6 -74 19 -66" strokeWidth={1.4} opacity={0.5} />
+            </g>
+            <path fill="#b9c2c0" d={`M -27 -26 C -29 -12 -26 4 -20 22 C -15 38 -11 56 ${-8 + flutter * 0.5} 74
+              C -4 58 -1 40 1 22 C 4 6 8 -8 12 -16 C 2 -8 -14 -10 -22 -16 C -25 -19 -26 -22 -27 -26 Z`} />
+            <g fill="none" stroke="#7e8a8e" strokeLinecap="round">
+              <path d="M -20 -14 C -18 8 -14 34 -9 62" strokeWidth={1.6} opacity={0.55} />
+              <path d="M -12 -12 C -10 10 -7 34 -5 58" strokeWidth={1.4} opacity={0.45} />
+              <path d="M -4 -14 C -2 6 0 26 1 44" strokeWidth={1.3} opacity={0.38} />
+            </g>
+          </g>
+        )}
+        {talk > 0.04 && who !== 'teungku' && (
           <path d={`M -27.5 -25 Q -22 ${-24.5 - talk * 1.2} -20.5 -22.5 Q -22 ${-18.5 + talk * 2.4} -26.5 -17.5 Q -28.5 -21 -27.5 -25 Z`}
             fill="#000" opacity={0.95} />
         )}
-        {/* rim dingin tengkorak belakang; rim hangat garis wajah penuh dahi-dagu */}
-        <path d="M 16 -70 C 21 -52 20 -30 15 -14" fill="none" stroke="#93a7cc" strokeWidth={2.1} strokeLinecap="round" opacity={0.4} />
+        {/* rim dingin tengkorak belakang + rim perak garis wajah dahi-dagu */}
+        <path d="M 16 -70 C 21 -52 20 -30 15 -14" fill="none" stroke="#9fb4c4" strokeWidth={2.1} strokeLinecap="round" opacity={0.42} />
         <path d="M -27 -68 C -29 -58 -28 -52 -37 -39 C -38 -35 -34 -32 -29 -31 C -30.5 -27 -29 -24.5 -27 -22.8 C -28.5 -19 -27.5 -15.5 -24.5 -12.5"
           fill="none" stroke={rim} strokeWidth={2.8} strokeLinecap="round" opacity={0.95} />
       </g>
@@ -200,758 +192,1240 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
   );
 };
 
-/* ---------------- figur berdiri / jalan ---------------- */
-const Standing: React.FC<{
+/* ---------------- figur: rig IK, jalan walkPhase, membungkuk ----------------
+   Koordinat lokal menghadap kanan; dir=-1 mem-flip. Tangan diberikan
+   eksplisit (handNear/handFar) supaya genggaman NEMPEL prop (R64). */
+const Figure: React.FC<{
   who: Who; x: number; ground: number; scale?: number; dir?: 1 | -1; frame: number;
-  talk?: number; walkPhase?: number; walkAmt?: number; arm?: string; hover?: number; nod?: number;
-  money?: boolean;
+  talk?: number; walkPhase?: number; walkAmt?: number; runAmt?: number;
+  lean?: number; nod?: number; handNear?: Pt; handFar?: Pt;
+  backpack?: boolean; rim?: string; opacity?: number; fistNear?: boolean;
 }> = ({who, x, ground, scale = 1, dir = 1, frame, talk = 0, walkPhase = 0, walkAmt = 0,
-      arm = 'idle', hover = 0, nod = 0, money = false}) => {
+      runAmt = 0, lean = 0, nod = 0, handNear, handFar, backpack = false,
+      rim = '#dfe9e4', opacity = 1, fistNear = false}) => {
   const t = frame / 30;
   const breath = Math.sin(t * 1.7 + x * 0.01) * 3;
-  const bob = Math.abs(Math.sin(walkPhase)) * -10 * walkAmt;
-  const hipY = -330 + bob + breath * 0.4 - hover;
-  const shY = -512 + bob + breath - hover;
+  const amp = Math.max(walkAmt, runAmt);
+  const bob = Math.abs(Math.sin(walkPhase)) * -(runAmt > 0 ? 20 : 10) * amp;
+  const hipY = -330 + bob + breath * 0.4 + (lean > 8 ? lean * 0.9 : 0);
+  const leanRad = ((lean + runAmt * 13) * Math.PI) / 180;
+  const torsoLen = 186;
+  const shoulder: Pt = [Math.sin(leanRad) * torsoLen + 6, hipY - Math.cos(leanRad) * torsoLen + breath];
   const hip: Pt = [0, hipY];
-  const shoulder: Pt = [dir * 6, shY];
-  const fill = '#07090c';
-  const shirt = who === 'farida' ? '#a08e6e' : who === 'karso' ? '#10181a' : '#181114';
-  const shirtDark = who === 'farida' ? '#9a8c72' : '#05070a';
-  // kaki: jalan walkPhase (ayunan ±27°, lutut menekuk saat swing)
+  const fill = '#07090b';
+  const cloth = who === 'rasyid' ? '#10181c' : who === 'mak' ? '#0d1417' : '#11151a';
+  const clothDark = '#05070a';
   const leg = (ph: number, far: boolean) => {
-    const swing = Math.sin(ph) * 0.47 * walkAmt;
-    const lift = Math.max(0, Math.cos(ph)) * 46 * walkAmt;
-    const foot: Pt = [dir * (Math.sin(swing) * 330 + (far ? -14 : 16) * (1 - walkAmt)),
-                      -hover * 0 + (far ? -2 : 0) - lift - (hover > 0 ? 0 : 0)];
-    const knee = ik([hip[0] + (far ? -8 : 8), hipY + 6], foot, 172, 172, dir === 1 ? 1 : -1);
+    const swingAmp = runAmt > 0 ? 0.72 : 0.47;
+    const swing = Math.sin(ph) * swingAmp * amp;
+    const lift = Math.max(0, Math.cos(ph)) * (runAmt > 0 ? 88 : 46) * amp;
+    const stance: Pt = lean > 8
+      ? (far ? [-58, 0] : [70, 0])
+      : [far ? -36 : 32, far ? -2 : 0];
+    const foot: Pt = [lerp(stance[0], Math.sin(swing) * 330, amp), lerp(stance[1], -lift, amp)];
+    const knee = ik([hip[0] + (far ? -8 : 8), hipY + 6], foot, 168, 168, 1);
     return {foot, knee};
   };
   const legFar = leg(walkPhase + Math.PI, true);
   const legNear = leg(walkPhase, false);
-  // target tangan per pose (koordinat lokal, dir diterapkan)
-  const handTarget = (far: boolean): Pt => {
-    const s = far ? -1 : 1;
-    switch (arm) {
-      case 'point': return far ? [dir * -30, shY + 150] : [dir * 162, shY + 30 + Math.sin(t * 2.2) * 6];
-      case 'money': return far ? [dir * -34, shY + 152] : [dir * 168, shY + 96];
-      case 'invite': return far ? [dir * -30, shY + 150] : [dir * 185, shY + 78 + Math.sin(t * 1.8) * 8];
-      case 'hold': return [dir * (far ? 52 : 78), shY + 138]; // tangan di depan perut (selendang/sarung)
-      case 'wave': return far ? [dir * -34, shY + 152] : [dir * 150, shY - 40 + Math.sin(t * 3) * 14];
-      default: return [dir * (far ? -30 : 34) + Math.sin(t * 1.7 + s) * 5 * (1 - walkAmt)
-                        + dir * Math.sin(walkPhase + (far ? 0 : Math.PI)) * 52 * walkAmt,
-                       shY + 192];
-    }
-  };
+  const defHand = (far: boolean): Pt => [
+    (far ? -32 : 36) + Math.sin(walkPhase + (far ? 0 : Math.PI)) * (runAmt > 0 ? 92 : 52) * amp
+      + Math.sin(t * 1.7 + (far ? 1 : 0)) * 5 * (1 - amp) + Math.sin(leanRad) * 60,
+    shoulder[1] + 196 - (runAmt > 0 ? 34 : 0),
+  ];
   const armDraw = (far: boolean) => {
-    const sh: Pt = [shoulder[0] + (far ? -dir * 14 : dir * 10), shY + (far ? 8 : 0)];
-    const hand = handTarget(far);
-    const elbow = ik(sh, hand, 118, 112, dir === 1 ? -1 : 1);
-    const sleeveEnd: Pt = [lerp(sh[0], elbow[0], 0.55), lerp(sh[1], elbow[1], 0.55)];
+    const sh: Pt = [shoulder[0] + (far ? -15 : 11), shoulder[1] + (far ? 9 : 0)];
+    const hand = (far ? handFar : handNear) ?? defHand(far);
+    const elbow = ik(sh, hand, 136, 128, -1);
+    const sleeveEnd: Pt = [lerp(sh[0], elbow[0], who === 'rasyid' ? 0.92 : 0.8),
+                           lerp(sh[1], elbow[1], who === 'rasyid' ? 0.92 : 0.8)];
     return (
       <g key={far ? 'f' : 'n'}>
-        <path fill={far ? shirtDark : shirt} d={limb(sh, sleeveEnd, 21, 17)} />
-        <path fill={fill} d={limb(sleeveEnd, elbow, 14, 11)} />
-        <path fill={fill} d={limb(elbow, hand, 11, 8)} />
-        <circle cx={hand[0]} cy={hand[1]} r={13} fill={fill} />
-        {money && !far && (
-          <g transform={`translate(${hand[0] + dir * 16} ${hand[1] - 8}) rotate(${dir * -8})`}>
-            <rect x={-34} y={-15} width={68} height={30} rx={3} fill="#d9d2b8" stroke="#8a7f5c" strokeWidth={2} />
-            <circle cx={0} cy={0} r={9} fill="none" stroke="#8a7f5c" strokeWidth={2} />
-          </g>
-        )}
+        <path fill={far ? clothDark : cloth} d={limb(sh, sleeveEnd, 26, 20)} />
+        <path fill={fill} d={limb(sleeveEnd, elbow, 17, 14)} />
+        <path fill={fill} d={limb(elbow, hand, 14, 10)} />
+        <circle cx={hand[0]} cy={hand[1]} r={fistNear && !far ? 15 : 13} fill={fill} />
+        {/* jari melilit: tepi rim di atas genggaman */}
+        <path d={`M ${hand[0] - 12} ${hand[1] - 8} Q ${hand[0]} ${hand[1] - 16} ${hand[0] + 12} ${hand[1] - 7}`}
+          fill="none" stroke={rim} strokeWidth={2.4} opacity={0.55} strokeLinecap="round" />
+        <path d={`M ${hand[0] - 11} ${hand[1] - 1} Q ${hand[0]} ${hand[1] - 8} ${hand[0] + 11} ${hand[1]}`}
+          fill="none" stroke={rim} strokeWidth={1.8} opacity={0.32} strokeLinecap="round" />
       </g>
     );
   };
-  const sway = Math.sin(t * 1.3 + x) * 4 + walkAmt * Math.sin(walkPhase) * 6;
+  const sway = Math.sin(t * 1.5 + x) * 5;
+  const torsoPath = `M ${hip[0] - 68} ${hipY + 28} C ${hip[0] - 74} ${hipY - 86} ${shoulder[0] - 64} ${shoulder[1] + 30} ${shoulder[0] - 28} ${shoulder[1] - 12}
+    C ${shoulder[0] + 20} ${shoulder[1] - 24} ${shoulder[0] + 58} ${shoulder[1] + 2} ${shoulder[0] + 64} ${shoulder[1] + 54}
+    C ${shoulder[0] + 66} ${hipY - 58} ${hip[0] + 62} ${hipY + 10} ${hip[0] + 56} ${hipY + 32}
+    Q 0 ${hipY + 54} ${hip[0] - 68} ${hipY + 28} Z`;
   return (
-    <g transform={`translate(${x} ${ground}) scale(${scale})`}>
-      <ellipse cx={0} cy={6} rx={hover > 0 ? 62 : 96} ry={13} fill="#000" opacity={hover > 0 ? 0.28 : 0.42} />
-      {/* kaki jauh */}
-      {who !== 'farida' && <path fill="#05070a" d={limb([hip[0] - 8, hipY + 8], legFar.knee, 30, 22)} />}
-      {who !== 'farida' && <path fill="#05070a" d={limb(legFar.knee, legFar.foot, 20, 13)} />}
-      {/* torso */}
-      <path fill={shirt} d={`M ${-dir * 52} ${hipY + 26} C ${-dir * 58} ${hipY - 90} ${-dir * 44} ${shY + 26} ${-dir * 20} ${shY - 8}
-        C ${dir * 14} ${shY - 20} ${dir * 44} ${shY + 2} ${dir * 50} ${shY + 52}
-        C ${dir * 54} ${hipY - 60} ${dir * 50} ${hipY + 8} ${dir * 44} ${hipY + 30}
-        Q 0 ${hipY + 48} ${-dir * 52} ${hipY + 26} Z`} />
-      {/* lipatan + sheen interior */}
-      <path d={`M ${-dir * 40} ${shY + 60} Q ${dir * 6} ${shY + 92} ${dir * 42} ${shY + 66} L ${dir * 44} ${shY + 96} Q 0 ${shY + 122} ${-dir * 42} ${shY + 92} Z`}
-        fill="#000" opacity={who === 'farida' ? 0.07 : 0.4} />
-      {who === 'farida' && (
+    <g transform={`translate(${x} ${ground}) scale(${dir * scale} ${scale})`} opacity={opacity}>
+      <ellipse cx={6} cy={7} rx={100} ry={14} fill="#000" opacity={0.42} />
+      <ellipse cx={6} cy={10} rx={130} ry={10} fill="#cfe0d8" opacity={0.1} />
+      {backpack && (
         <g>
-          {/* kancing kebaya + selendang tipis menjuntai (gerakan sekunder) */}
-          {[0, 1, 2, 3].map(i => <circle key={i} cx={dir * 40} cy={shY + 42 + i * 34} r={3.4} fill="#6e6046" />)}
-          <path d={`M ${-dir * 30} ${shY + 6} Q ${-dir * 66} ${shY + 130} ${-dir * 58 + sway} ${hipY + 120}
-                     Q ${-dir * 34 + sway} ${hipY + 132} ${-dir * 26} ${hipY + 40} Q ${-dir * 18} ${shY + 60} ${-dir * 30} ${shY + 6} Z`}
-            fill="#e6ddc9" opacity={0.5} />
+          <path fill="#141c20" d={`M ${shoulder[0] - 78} ${shoulder[1] + 6} Q ${shoulder[0] - 96} ${shoulder[1] + 84} ${shoulder[0] - 76} ${hipY - 6}
+            L ${shoulder[0] - 34} ${hipY - 2} Q ${shoulder[0] - 44} ${shoulder[1] + 70} ${shoulder[0] - 38} ${shoulder[1] + 10} Z`} />
+          <path d={`M ${shoulder[0] - 70} ${shoulder[1] + 34} Q ${shoulder[0] - 52} ${shoulder[1] + 40} ${shoulder[0] - 42} ${shoulder[1] + 32}`}
+            fill="none" stroke={rim} strokeWidth={2.2} opacity={0.4} strokeLinecap="round" />
+        </g>
+      )}
+      {/* kaki jauh */}
+      {who === 'rasyid' && (
+        <g>
+          <path fill={clothDark} d={limb([hip[0] - 8, hipY + 8], legFar.knee, 36, 27)} />
+          <path fill={clothDark} d={limb(legFar.knee, [legFar.foot[0], legFar.foot[1] - 96], 22, 19)} />
+          {/* boot karet tinggi */}
+          <path fill="#0a0f10" d={limb([legFar.foot[0], legFar.foot[1] - 104], [legFar.foot[0], legFar.foot[1] - 8], 20, 17)} />
+          <path fill={fill} d={`M ${legFar.foot[0] - 12} ${legFar.foot[1] - 14} L ${legFar.foot[0] + 42} ${legFar.foot[1] - 10} L ${legFar.foot[0] + 44} ${legFar.foot[1] + 2} L ${legFar.foot[0] - 12} ${legFar.foot[1] + 2} Z`} />
         </g>
       )}
       {armDraw(true)}
-      {/* kaki dekat / kain panjang Farida */}
-      {who === 'farida' ? (
+      {/* torso */}
+      <path fill={cloth} d={torsoPath} />
+      <path d={`M ${shoulder[0] - 42} ${shoulder[1] + 62} Q ${shoulder[0] + 4} ${shoulder[1] + 94} ${shoulder[0] + 44} ${shoulder[1] + 68}
+                L ${shoulder[0] + 46} ${shoulder[1] + 98} Q ${shoulder[0]} ${shoulder[1] + 124} ${shoulder[0] - 44} ${shoulder[1] + 94} Z`}
+        fill="#000" opacity={0.4} />
+      {who === 'rasyid' && (
         <g>
-          <path fill="#14161c" d={`M ${-dir * 48} ${hipY + 18} L ${dir * 46} ${hipY + 18}
-            L ${dir * (58 + Math.sin(walkPhase) * 16 * walkAmt)} ${-34 - hover}
-            Q 0 ${-22 - hover} ${-dir * (56 - Math.sin(walkPhase) * 16 * walkAmt)} ${-34 - hover} Z`} />
-          <path fill={fill} d={limb([dir * 18, -40 - hover], [legNear.foot[0], legNear.foot[1] - hover], 13, 9)} />
-          <path fill={fill} d={`M ${legNear.foot[0] - 8} ${legNear.foot[1] - hover - 8} L ${legNear.foot[0] + dir * 34} ${legNear.foot[1] - hover - 6}
-            L ${legNear.foot[0] + dir * 36} ${legNear.foot[1] - hover + 3} L ${legNear.foot[0] - 8} ${legNear.foot[1] - hover + 3} Z`} />
-          <path fill="#05070a" d={limb([dir * -14, -40 - hover], [legFar.foot[0], legFar.foot[1] - hover], 12, 8)} />
+          {/* kerah tegak + garis resleting jaket + sheen basah */}
+          <path fill="#0c1216" d={`M ${shoulder[0] - 26} ${shoulder[1] - 16} L ${shoulder[0] + 30} ${shoulder[1] - 12}
+            L ${shoulder[0] + 34} ${shoulder[1] + 22} L ${shoulder[0] - 20} ${shoulder[1] + 18} Z`} />
+          <path d={`M ${shoulder[0] + 40} ${shoulder[1] + 16} Q ${shoulder[0] + 46} ${hipY - 70} ${hip[0] + 42} ${hipY + 24}`}
+            fill="none" stroke={rim} strokeWidth={2.6} opacity={0.5} strokeLinecap="round" />
+          <path d={`M ${shoulder[0] - 44} ${shoulder[1] + 40} Q ${shoulder[0] - 50} ${hipY - 60} ${hip[0] - 46} ${hipY + 20}`}
+            fill="none" stroke="#9fb4c4" strokeWidth={2.2} opacity={0.35} strokeLinecap="round" />
+        </g>
+      )}
+      {who === 'mak' && (
+        <g>
+          {/* drape kerudung menutup dada + ujung menjuntai sekunder */}
+          <path fill="#0a0e10" d={`M ${shoulder[0] - 40} ${shoulder[1] - 8} Q ${shoulder[0] + 30} ${shoulder[1] + 6} ${shoulder[0] + 44} ${shoulder[1] + 66}
+            Q ${shoulder[0] + 6} ${shoulder[1] + 104} ${shoulder[0] - 34} ${shoulder[1] + 78}
+            Q ${shoulder[0] - 48} ${shoulder[1] + 30} ${shoulder[0] - 40} ${shoulder[1] - 8} Z`} />
+          <path d={`M ${shoulder[0] - 30} ${shoulder[1] + 16} Q ${shoulder[0] + 8} ${shoulder[1] + 52} ${shoulder[0] + 34} ${shoulder[1] + 70}`}
+            fill="none" stroke={rim} strokeWidth={2} opacity={0.38} strokeLinecap="round" />
+          <path fill="#0a0e10" d={`M ${shoulder[0] - 46} ${shoulder[1] + 30} Q ${shoulder[0] - 72} ${shoulder[1] + 140} ${shoulder[0] - 62 + sway} ${hipY + 130}
+            Q ${shoulder[0] - 36 + sway} ${hipY + 142} ${shoulder[0] - 30} ${hipY + 40} Q ${shoulder[0] - 26} ${shoulder[1] + 70} ${shoulder[0] - 46} ${shoulder[1] + 30} Z`} />
+          <path d={`M ${shoulder[0] - 56} ${shoulder[1] + 60} Q ${shoulder[0] - 62} ${hipY + 60} ${shoulder[0] - 52 + sway} ${hipY + 126}`}
+            fill="none" stroke={rim} strokeWidth={2} opacity={0.42} strokeLinecap="round" />
+        </g>
+      )}
+      {who === 'teungku' && (
+        <g>
+          {/* jubah panjang: lipatan vertikal + tepi rim */}
+          {[0, 1, 2].map(i => (
+            <path key={i} d={`M ${shoulder[0] - 30 + i * 30} ${shoulder[1] + 44} Q ${shoulder[0] - 26 + i * 30} ${hipY - 40} ${hip[0] - 30 + i * 34} ${hipY + 96}`}
+              fill="none" stroke="#000" strokeWidth={3} opacity={0.4} strokeLinecap="round" />
+          ))}
+          <path d={`M ${shoulder[0] + 44} ${shoulder[1] + 30} Q ${shoulder[0] + 50} ${hipY - 30} ${hip[0] + 46} ${hipY + 92}`}
+            fill="none" stroke={rim} strokeWidth={2.4} opacity={0.42} strokeLinecap="round" />
+        </g>
+      )}
+      {/* kaki dekat / kain panjang */}
+      {who === 'rasyid' ? (
+        <g>
+          <path fill="#0c1214" d={limb([hip[0] + 8, hipY + 8], legNear.knee, 42, 32)} />
+          {/* celana digulung sampai betis */}
+          <path fill="#0c1214" d={limb(legNear.knee, [legNear.foot[0], legNear.foot[1] - 118], 31, 25)} />
+          <path d={`M ${legNear.foot[0] - 22} ${legNear.foot[1] - 122} L ${legNear.foot[0] + 22} ${legNear.foot[1] - 122}`}
+            stroke={rim} strokeWidth={3} opacity={0.4} strokeLinecap="round" />
+          <path fill="#0a0f10" d={limb([legNear.foot[0], legNear.foot[1] - 116], [legNear.foot[0], legNear.foot[1] - 8], 19, 16)} />
+          <path d={`M ${legNear.foot[0] + 16} ${legNear.foot[1] - 110} L ${legNear.foot[0] + 16} ${legNear.foot[1] - 16}`}
+            stroke={rim} strokeWidth={2.4} opacity={0.45} strokeLinecap="round" />
+          <path fill={fill} d={`M ${legNear.foot[0] - 12} ${legNear.foot[1] - 14} L ${legNear.foot[0] + 44} ${legNear.foot[1] - 10} L ${legNear.foot[0] + 46} ${legNear.foot[1] + 2} L ${legNear.foot[0] - 12} ${legNear.foot[1] + 2} Z`} />
+        </g>
+      ) : who === 'mak' ? (
+        <g>
+          {/* kain panjang sampai mata kaki, kelim basah bergerak */}
+          <path fill="#0b1013" d={`M ${hip[0] - 62} ${hipY + 16} Q ${hip[0] - 58} ${hipY + 150} ${-52 - Math.sin(walkPhase) * 16 * amp} -30
+            Q 4 ${-16 + Math.sin(t * 2.2) * 3} ${52 + Math.sin(walkPhase) * 16 * amp + sway * 0.4} -30
+            Q ${hip[0] + 58} ${hipY + 140} ${hip[0] + 60} ${hipY + 16} Z`} />
+          <path d={`M -54 -34 Q 0 -20 54 -34`} fill="none" stroke={rim} strokeWidth={2.4} opacity={0.4} strokeLinecap="round" />
+          <path fill={fill} d={limb([20, -44], [legNear.foot[0], legNear.foot[1]], 13, 9)} />
+          <path fill={fill} d={`M ${legNear.foot[0] - 8} ${legNear.foot[1] - 9} L ${legNear.foot[0] + 36} ${legNear.foot[1] - 7} L ${legNear.foot[0] + 38} ${legNear.foot[1] + 3} L ${legNear.foot[0] - 8} ${legNear.foot[1] + 3} Z`} />
+          <path fill={clothDark} d={limb([-16, -44], [legFar.foot[0], legFar.foot[1]], 12, 8)} />
+          <path fill={clothDark} d={`M ${legFar.foot[0] - 8} ${legFar.foot[1] - 9} L ${legFar.foot[0] + 34} ${legFar.foot[1] - 7} L ${legFar.foot[0] + 36} ${legFar.foot[1] + 3} L ${legFar.foot[0] - 8} ${legFar.foot[1] + 3} Z`} />
         </g>
       ) : (
         <g>
-          {/* celana komprang Karso / sarung Sardi */}
-          <path fill={who === 'karso' ? '#0c100e' : '#12100e'}
-            d={limb([hip[0] + 8, hipY + 8], legNear.knee, who === 'karso' ? 36 : 32, 26)} />
-          <path fill={who === 'karso' ? '#0c100e' : '#12100e'}
-            d={limb(legNear.knee, [legNear.foot[0], legNear.foot[1] - 12], 25, 19)} />
-          <path fill={fill} d={`M ${legNear.foot[0] - 10} ${legNear.foot[1] - 14} L ${legNear.foot[0] + dir * 40} ${legNear.foot[1] - 10}
-            L ${legNear.foot[0] + dir * 42} ${legNear.foot[1] + 2} L ${legNear.foot[0] - 10} ${legNear.foot[1] + 2} Z`} />
-          <path fill={fill} d={`M ${legFar.foot[0] - 10} ${legFar.foot[1] - 14} L ${legFar.foot[0] + dir * 38} ${legFar.foot[1] - 10}
-            L ${legFar.foot[0] + dir * 40} ${legFar.foot[1] + 2} L ${legFar.foot[0] - 10} ${legFar.foot[1] + 2} Z`} />
+          {/* jubah sampai lutut + sarung panjang */}
+          <path fill="#0e1218" d={`M ${hip[0] - 52} ${hipY + 14} L ${hip[0] + 50} ${hipY + 14}
+            L ${56 + Math.sin(walkPhase) * 12 * amp} -196 Q 0 -182 ${-56 - Math.sin(walkPhase) * 12 * amp} -196 Z`} />
+          <path fill="#0a0e12" d={`M -48 -200 L 48 -200 L ${52 + Math.sin(walkPhase) * 14 * amp} -26
+            Q 0 -14 ${-52 - Math.sin(walkPhase) * 14 * amp} -26 Z`} />
+          {[0, 1, 2].map(i => (
+            <path key={i} d={`M ${-30 + i * 30} -196 L ${-28 + i * 30} -34`} stroke="#000" strokeWidth={3} opacity={0.35} strokeLinecap="round" />
+          ))}
+          <path fill={fill} d={`M ${legNear.foot[0] - 10} ${legNear.foot[1] - 12} L ${legNear.foot[0] + 40} ${legNear.foot[1] - 9} L ${legNear.foot[0] + 42} ${legNear.foot[1] + 2} L ${legNear.foot[0] - 10} ${legNear.foot[1] + 2} Z`} />
+          <path fill={clothDark} d={`M ${legFar.foot[0] - 10} ${legFar.foot[1] - 12} L ${legFar.foot[0] + 38} ${legFar.foot[1] - 9} L ${legFar.foot[0] + 40} ${legFar.foot[1] + 2} L ${legFar.foot[0] - 10} ${legFar.foot[1] + 2} Z`} />
         </g>
       )}
+      {lean > 18 && (
+        <path d={`M ${shoulder[0] - 58} ${shoulder[1] + 16} Q ${hip[0] - 76} ${hipY - 70} ${hip[0] - 62} ${hipY + 22}`}
+          fill="none" stroke={rim} strokeWidth={3.4} opacity={0.55} strokeLinecap="round" />
+      )}
       {armDraw(false)}
-      {/* leher + kepala */}
-      <path fill={fill} d={limb([shoulder[0], shY - 2], [shoulder[0] + dir * 8, shY - 44], 17, 15)} />
-      <g transform={`translate(${shoulder[0] + dir * 10} ${shY - 38})`}>
-        <Head who={who} dir={dir} talk={talk} nod={nod + Math.sin(t * 0.9) * 1.6} />
+      {/* leher + kepala (rahang pisah dari leher) */}
+      <path fill={fill} d={limb([shoulder[0] + 2, shoulder[1] - 2], [shoulder[0] + 12, shoulder[1] - 38], 16, 14)} />
+      <g transform={`translate(${shoulder[0] + 14} ${shoulder[1] - 33})`}>
+        <Head who={who} dir={1} talk={talk} nod={nod + Math.sin(t * 0.9 + x) * 1.5 - lean * 0.58}
+          rim={rim} frame={frame} />
       </g>
     </g>
   );
 };
 
-/* ---------------- becak + pengayuh + penumpang ---------------- */
-const Wheel: React.FC<{cx: number; cy: number; r: number; angle: number}> = ({cx, cy, r, angle}) => (
-  <g>
-    <circle cx={cx} cy={cy} r={r} fill="none" stroke="#05070a" strokeWidth={13} />
-    <circle cx={cx} cy={cy} r={r - 9} fill="none" stroke="#2c3138" strokeWidth={3} opacity={0.8} />
-    <g transform={`rotate(${angle} ${cx} ${cy})`} stroke="#3d434c" strokeWidth={3.4} opacity={0.9}>
-      {[0, 30, 60, 90, 120, 150].map(a => {
-        const rad = (a * Math.PI) / 180;
-        return <line key={a} x1={cx - Math.cos(rad) * (r - 12)} y1={cy - Math.sin(rad) * (r - 12)}
-                     x2={cx + Math.cos(rad) * (r - 12)} y2={cy + Math.sin(rad) * (r - 12)} />;
+/* ---------------- properti ritual ---------------- */
+/* Payung hitam besar: origin = titik genggaman gagang. open 0 tertutup,
+   1 terbuka penuh. Lengkung BESAR, rusuk, tepi bergelombang, tetes hujan. */
+const Umbrella: React.FC<{x: number; y: number; open: number; scale?: number; tilt?: number; frame: number; rim?: string; gripHand?: boolean}> =
+({x, y, open, scale = 1, tilt = 0, frame, rim = '#dfe9e4', gripHand = true}) => {
+  const o = ease(Math.max(0, Math.min(1, open)));
+  const R = lerp(40, 348, o);
+  const topY = lerp(-392, -468, o);
+  const edgeY = lerp(-52, -318, o);
+  const tremble = Math.sin(frame / 30 * 7.3) * 2.4 * o;
+  const scallops = Array.from({length: 8}, (_, i) => {
+    const x0 = -R + (2 * R * i) / 8, x1 = -R + (2 * R * (i + 1)) / 8;
+    return `Q ${(x0 + x1) / 2} ${edgeY + 26 * o + tremble} ${x1} ${edgeY + (i % 2) * 4}`;
+  }).join(' ');
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${scale})`}>
+      {/* gagang + kait */}
+      <line x1={0} y1={44} x2={0} y2={topY + 26} stroke="#0a0d0f" strokeWidth={13} strokeLinecap="round" />
+      {gripHand && <path d="M 0 44 Q 2 84 -30 86 Q -56 86 -54 58" fill="none" stroke="#0a0d0f" strokeWidth={12} strokeLinecap="round" />}
+      <line x1={5} y1={30} x2={5} y2={topY + 60} stroke={rim} strokeWidth={2.6} opacity={0.4} strokeLinecap="round" />
+      {/* kain payung */}
+      <path fill="#070a0c" d={`M ${-R} ${edgeY} Q ${-R * 0.55} ${topY + 6} 0 ${topY} Q ${R * 0.55} ${topY + 6} ${R} ${edgeY}
+        ${Array.from({length: 8}, (_, i) => {
+          const x0 = R - (2 * R * i) / 8, x1 = R - (2 * R * (i + 1)) / 8;
+          return `Q ${(x0 + x1) / 2} ${edgeY + 30 * o + tremble} ${x1} ${edgeY}`;
+        }).join(' ')} Z`} />
+      {/* rusuk + kilau basah di lengkung */}
+      {[-0.82, -0.5, -0.18, 0.18, 0.5, 0.82].map((f, i) => (
+        <path key={i} d={`M 0 ${topY + 14} Q ${f * R * 0.7} ${lerp(topY, edgeY, 0.55)} ${f * R} ${edgeY + 8 * o}`}
+          fill="none" stroke="#232b2e" strokeWidth={4} opacity={0.9} strokeLinecap="round" />
+      ))}
+      <path d={`M ${-R * 0.86} ${edgeY - 26 * o} Q ${-R * 0.4} ${topY + 16} ${R * 0.28} ${topY + 10}`}
+        fill="none" stroke={rim} strokeWidth={5} opacity={0.55} strokeLinecap="round" />
+      <path d={`M ${-R * 0.6} ${edgeY - 8 * o} Q 0 ${topY + 54} ${R * 0.62} ${edgeY - 10 * o}`}
+        fill="none" stroke={rim} strokeWidth={2.6} opacity={0.28} strokeLinecap="round" />
+      <circle cx={0} cy={topY - 8} r={10} fill="#0a0d0f" />
+      <line x1={0} y1={topY - 34} x2={0} y2={topY - 4} stroke="#0a0d0f" strokeWidth={8} strokeLinecap="round" />
+      {/* jari melilit gagang: genggaman nempel terbaca di semua fase */}
+      {gripHand && (<g>
+        <circle cx={0} cy={0} r={17} fill="#07090b" />
+        {[-11, -2, 7].map((dy, i) => (
+          <path key={i} d={`M -15 ${dy} Q 0 ${dy - 9} 15 ${dy - 2}`} fill="none"
+            stroke={rim} strokeWidth={3} opacity={0.62 - i * 0.14} strokeLinecap="round" />
+        ))}
+      </g>)}
+      {/* tetesan dari tepi lengkung */}
+      {o > 0.6 && [-0.92, -0.55, 0.55, 0.92].map((f, i) => {
+        const ph = mod(frame * (0.05 + i * 0.013) + i * 0.37, 1);
+        return <line key={i} x1={f * R} y1={edgeY + 16 + ph * 120} x2={f * R - 4} y2={edgeY + 44 + ph * 120}
+          stroke="#cfe0e2" strokeWidth={3.4} opacity={0.65 * (1 - ph)} strokeLinecap="round" />;
       })}
     </g>
-    <circle cx={cx} cy={cy} r={13} fill="#05070a" stroke="#4a5058" strokeWidth={3} />
-    <path d={`M ${cx - r * 0.72} ${cy - r * 0.72} A ${r} ${r} 0 0 1 ${cx + r * 0.72} ${cy - r * 0.72}`}
-      fill="none" stroke="#e8c98a" strokeWidth={3} opacity={0.35} strokeLinecap="round" />
+  );
+};
+
+/* Caping anyaman kerucut lebar, robekan konsisten di tepi kanan. */
+const Caping: React.FC<{x: number; y: number; scale?: number; rot?: number; rim?: string}> =
+({x, y, scale = 1, rot = 0, rim = '#dfe9e4'}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
+    <path fill="#453d2a" d="M -190 66 Q -120 -58 0 -118 Q 120 -58 196 58 L 168 44 L 188 78 L 150 66
+      Q 60 96 -40 88 Q -130 84 -190 66 Z" />
+    {[-140, -92, -46, 0, 46, 92, 140].map((dx, i) => (
+      <path key={i} d={`M 0 -114 Q ${dx * 0.7} -30 ${dx * 1.28} ${62 - Math.abs(dx) * 0.06}`}
+        fill="none" stroke="#6e6248" strokeWidth={4} opacity={0.85} strokeLinecap="round" />
+    ))}
+    {[0, 1, 2, 3].map(i => (
+      <path key={i} d={`M ${-168 + i * 26} ${44 - i * 34} Q 0 ${78 - i * 40} ${168 - i * 26} ${40 - i * 34}`}
+        fill="none" stroke="#574c36" strokeWidth={4} opacity={0.8} strokeLinecap="round" />
+    ))}
+    <path d="M -176 52 Q -110 -52 -8 -110" fill="none" stroke={rim} strokeWidth={4.4} opacity={0.6} strokeLinecap="round" />
+    {/* robekan tepi kanan: serat menjuntai */}
+    <g stroke="#4a584c" strokeWidth={3.4} strokeLinecap="round">
+      <line x1={186} y1={62} x2={214} y2={92} /><line x1={172} y1={52} x2={196} y2={86} />
+      <line x1={196} y1={56} x2={226} y2={76} />
+    </g>
+    <ellipse cx={0} cy={-116} rx={20} ry={9} fill="#574c36" />
   </g>
 );
 
-const Becak: React.FC<{
-  x: number; ground: number; scale?: number; frame: number;
-  pedalAngle?: number; wheelAngle?: number; lamp?: number;
-  driver?: Who | null; passenger?: Who | null;
-  talkDriver?: number; talkPass?: number; effort?: number;
-  spionEmpty?: number; belShake?: number; driverHeadDir?: 1 | -1; passStiff?: boolean;
-}> = ({x, ground, scale = 1, frame, pedalAngle = 0, wheelAngle = 0, lamp = 0,
-      driver = 'karso', passenger = null, talkDriver = 0, talkPass = 0, effort = 0,
-      spionEmpty = 0, belShake = 0, driverHeadDir = 1, passStiff = false}) => {
-  const t = frame / 30;
-  const fill = '#07090c';
-  const flick = 0.88 + 0.12 * Math.sin(t * 13) * Math.sin(t * 5.7 + 1);
-  const lampI = lamp * flick;
-  // geometri lokal (tanah y=0, hadap kanan)
-  const rearHub: Pt = [-235, -118], frontHub: Pt = [305, -102];
-  const crank: Pt = [-118, -178], saddle: Pt = [-188, -372];
-  const grip: Pt = [-38, -486], belPos: Pt = [-14, -508], spion: Pt = [26, -618];
-  const lampPos: Pt = [428, -318];
-  const benchSeatY = -338;
-  const pedalR = 56;
-  const footNear: Pt = [crank[0] + Math.cos(pedalAngle) * pedalR, crank[1] + Math.sin(pedalAngle) * pedalR];
-  const footFar: Pt = [crank[0] - Math.cos(pedalAngle) * pedalR, crank[1] - Math.sin(pedalAngle) * pedalR];
-
-  const driverFigure = (who: Who) => {
-    const hip: Pt = [saddle[0] + 6, saddle[1] - 16];
-    const lean = 14 + effort * 17 + Math.sin(pedalAngle * 2) * 2.2;
-    const sh: Pt = [hip[0] + Math.sin((lean * Math.PI) / 180) * 196, hip[1] - Math.cos((lean * Math.PI) / 180) * 196];
-    const shirt = who === 'farida' ? '#a08e6e' : '#10181a';
-    const legDraw = (foot: Pt, far: boolean) => {
-      const knee = ik([hip[0] + (far ? -10 : 12), hip[1] + 14], foot, 178, 178, 1);
-      const col = far ? '#05070a' : (who === 'farida' ? '#14161c' : '#0c100e');
-      return (
-        <g key={far ? 'f' : 'n'}>
-          <path fill={col} d={limb([hip[0] + (far ? -10 : 12), hip[1] + 14], knee, far ? 27 : 33, 23)} />
-          <path fill={col} d={limb(knee, [foot[0], foot[1] - 8], 21, 14)} />
-          <path fill={fill} d={`M ${foot[0] - 22} ${foot[1] - 13} L ${foot[0] + 30} ${foot[1] - 11} L ${foot[0] + 32} ${foot[1] + 1} L ${foot[0] - 22} ${foot[1] + 1} Z`} />
-        </g>
-      );
-    };
-    const armDraw = (far: boolean) => {
-      const s: Pt = [sh[0] + (far ? -16 : 12), sh[1] + (far ? 10 : 0)];
-      const hand: Pt = [grip[0] + (far ? -16 : 8), grip[1] + (far ? 6 : 0)];
-      const elbow = ik(s, hand, 122, 116, -1);
-      const sleeveEnd: Pt = [lerp(s[0], elbow[0], 0.55), lerp(s[1], elbow[1], 0.55)];
-      return (
-        <g key={far ? 'f' : 'n'}>
-          <path fill={far ? '#05070a' : shirt} d={limb(s, sleeveEnd, 20, 16)} />
-          <path fill={fill} d={limb(sleeveEnd, elbow, 13, 10)} />
-          <path fill={fill} d={limb(elbow, hand, 10, 7.5)} />
-          {/* jari melilit setang */}
-          <circle cx={hand[0]} cy={hand[1]} r={14} fill={fill} />
-          <path d={`M ${hand[0] - 12} ${hand[1] - 7} Q ${hand[0]} ${hand[1] - 15} ${hand[0] + 12} ${hand[1] - 6}`}
-            fill="none" stroke="#e8c98a" strokeWidth={2.4} opacity={0.6} strokeLinecap="round" />
-        </g>
-      );
-    };
-    const sway = Math.sin(t * 1.6) * 5 - effort * 6;
-    return (
-      <g>
-        {legDraw(footFar, true)}
-        {armDraw(true)}
-        {/* torso condong mengayuh */}
-        <path fill={shirt} d={`M ${hip[0] - 54} ${hip[1] + 30} C ${hip[0] - 58} ${hip[1] - 80} ${sh[0] - 52} ${sh[1] + 30} ${sh[0] - 26} ${sh[1] - 12}
-          C ${sh[0] + 16} ${sh[1] - 24} ${sh[0] + 48} ${sh[1] + 4} ${sh[0] + 50} ${sh[1] + 58}
-          C ${sh[0] + 40} ${hip[1] - 50} ${hip[0] + 48} ${hip[1] + 16} ${hip[0] + 40} ${hip[1] + 36}
-          Q ${hip[0] - 6} ${hip[1] + 52} ${hip[0] - 54} ${hip[1] + 30} Z`} />
-        <path d={`M ${sh[0] - 38} ${sh[1] + 66} Q ${sh[0] + 4} ${sh[1] + 96} ${sh[0] + 40} ${sh[1] + 70} L ${sh[0] + 38} ${sh[1] + 100} Q ${sh[0]} ${sh[1] + 124} ${sh[0] - 40} ${sh[1] + 94} Z`}
-          fill="#000" opacity={who === 'farida' ? 0.15 : 0.4} />
-        {who === 'farida' && (
-          <g>
-            {[0, 1, 2].map(i => <circle key={i} cx={sh[0] + 38} cy={sh[1] + 44 + i * 34} r={3.4} fill="#6e6046" />)}
-            <path d={`M ${sh[0] - 34} ${sh[1] + 4} Q ${sh[0] - 84} ${sh[1] + 110} ${sh[0] - 78 + sway} ${hip[1] + 96}
-                       Q ${sh[0] - 48 + sway} ${hip[1] + 108} ${sh[0] - 34} ${hip[1] + 20} Q ${sh[0] - 24} ${sh[1] + 56} ${sh[0] - 34} ${sh[1] + 4} Z`}
-              fill="#e6ddc9" opacity={0.5} />
-          </g>
-        )}
-        {legDraw(footNear, false)}
-        {armDraw(false)}
-        <path fill={fill} d={limb([sh[0] + 4, sh[1] - 4], [sh[0] + 16, sh[1] - 46], 16, 14)} />
-        <g transform={`translate(${sh[0] + 18} ${sh[1] - 40})`}>
-          <Head who={who} dir={driverHeadDir} talk={talkDriver}
-                nod={effort * 7 + Math.sin(pedalAngle * 2) * 2 + Math.sin(t * 0.9) * 1.4} />
-        </g>
+/* Wadah anyaman + beras kuning pucat paling terang. */
+const Wadah: React.FC<{x: number; y: number; scale?: number; rot?: number; full?: number}> =
+({x, y, scale = 1, rot = 0, full = 1}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
+    <path fill="#2a2418" d="M -96 -34 L 96 -34 L 74 66 Q 0 84 -74 66 Z" />
+    {[-64, -32, 0, 32, 64].map((dx, i) => (
+      <path key={i} d={`M ${dx * 1.3} -32 L ${dx} 68`} stroke="#4a3f26" strokeWidth={5} opacity={0.85} strokeLinecap="round" />
+    ))}
+    {[-6, 22, 48].map((dy, i) => (
+      <path key={i} d={`M ${-92 + i * 8} ${dy} Q 0 ${dy + 16} ${92 - i * 8} ${dy}`} fill="none" stroke="#4a3f26" strokeWidth={5} opacity={0.8} />
+    ))}
+    <ellipse cx={0} cy={-34} rx={98} ry={20} fill="#171208" />
+    {full > 0.05 && (
+      <g opacity={full}>
+        <path fill="#e8c85a" d="M -88 -36 Q -40 -84 6 -80 Q 58 -78 88 -36 Q 0 -16 -88 -36 Z" />
+        {Array.from({length: 26}, (_, i) => {
+          const r = srand(i * 17 + 5);
+          return <ellipse key={i} cx={-70 + r() * 140} cy={-66 + r() * 34} rx={7} ry={3.2}
+            fill={i % 3 ? '#f2d878' : '#d9ae3e'} transform={`rotate(${r() * 70 - 35} ${-70 + r() * 140} ${-50})`} />;
+        })}
+        <path d="M -70 -52 Q -20 -78 40 -70" fill="none" stroke="#fff2c0" strokeWidth={4} opacity={0.7} strokeLinecap="round" />
       </g>
-    );
-  };
-
-  const passengerFigure = (who: Who) => {
-    const hip: Pt = [196, benchSeatY - 14];
-    const stiff = passStiff ? 1 : 0;
-    const breath = Math.sin(t * 1.5 + 2) * (passStiff ? 0.6 : 2.6);
-    const sh: Pt = [hip[0] + 4 - stiff * 8, hip[1] - 188 + breath];
-    const shirt = who === 'farida' ? '#a08e6e' : '#10181a';
-    const knee: Pt = [332, benchSeatY - 6];
-    const foot: Pt = [344, -196];
-    const handLap: Pt = [282, benchSeatY - 52];
-    const handArm: Pt = [128, benchSeatY - 108]; // menggenggam sandaran lengan
-    const armDraw = (far: boolean) => {
-      const s: Pt = [sh[0] + (far ? -15 : 12), sh[1] + (far ? 10 : 0)];
-      const hand = passStiff ? handArm : (far ? [handLap[0] - 26, handLap[1] + 8] as Pt : handLap);
-      const elbow = ik(s, hand, 118, 112, -1);
-      const sleeveEnd: Pt = [lerp(s[0], elbow[0], 0.55), lerp(s[1], elbow[1], 0.55)];
-      return (
-        <g key={far ? 'f' : 'n'}>
-          <path fill={far ? '#05070a' : shirt} d={limb(s, sleeveEnd, 19, 15)} />
-          <path fill={fill} d={limb(sleeveEnd, elbow, 12, 10)} />
-          <path fill={fill} d={limb(elbow, hand, 10, 7.5)} />
-          <circle cx={hand[0]} cy={hand[1]} r={12.5} fill={fill} />
-        </g>
-      );
-    };
-    const sway = Math.sin(t * 1.4 + 1) * 4;
-    return (
-      <g>
-        {armDraw(true)}
-        {/* torso duduk tegak, pantat di jok */}
-        <path fill={shirt} d={`M ${hip[0] - 52} ${hip[1] + 26} C ${hip[0] - 56} ${hip[1] - 84} ${sh[0] - 46} ${sh[1] + 28} ${sh[0] - 22} ${sh[1] - 10}
-          C ${sh[0] + 16} ${sh[1] - 20} ${sh[0] + 44} ${sh[1] + 2} ${sh[0] + 48} ${sh[1] + 54}
-          C ${sh[0] + 50} ${hip[1] - 56} ${hip[0] + 46} ${hip[1] + 12} ${hip[0] + 40} ${hip[1] + 30}
-          Q ${hip[0] - 4} ${hip[1] + 44} ${hip[0] - 52} ${hip[1] + 26} Z`} />
-        {who === 'farida' && (
-          <g>
-            <path d={`M ${sh[0] - 44} ${sh[1] + 30} Q ${sh[0] - 8} ${sh[1] + 90} ${sh[0] - 16} ${hip[1] + 20} L ${hip[0] - 48} ${hip[1] + 22} Q ${hip[0] - 54} ${sh[1] + 80} ${sh[0] - 44} ${sh[1] + 30} Z`} fill="#000" opacity={0.22} />
-            {[0, 1, 2, 3].map(i => <circle key={i} cx={sh[0] + 38} cy={sh[1] + 42 + i * 34} r={3.4} fill="#6e6046" />)}
-            <path d={`M ${sh[0] - 32} ${sh[1] + 6} Q ${sh[0] - 70} ${sh[1] + 120} ${sh[0] - 62 + sway} ${hip[1] + 104}
-                       Q ${sh[0] - 38 + sway} ${hip[1] + 116} ${sh[0] - 28} ${hip[1] + 30} Q ${sh[0] - 20} ${sh[1] + 60} ${sh[0] - 32} ${sh[1] + 6} Z`}
-              fill="#e6ddc9" opacity={0.5} />
-          </g>
-        )}
-        {/* paha ke depan + betis turun ke pijakan (duduk jelas) */}
-        {who === 'farida' ? (
-          <g>
-            <path fill="#14161c" d={`M ${hip[0] - 42} ${hip[1] + 2} Q ${knee[0] - 60} ${knee[1] - 34} ${knee[0] + 8} ${knee[1] - 28}
-              Q ${knee[0] + 36} ${knee[1] - 2} ${knee[0] + 24} ${knee[1] + 30}
-              Q ${foot[0] + 16} ${foot[1] - 26} ${foot[0] + 14} ${foot[1] - 10}
-              L ${foot[0] - 36} ${foot[1] - 2} Q ${hip[0] + 40} ${hip[1] + 30} ${hip[0] - 6} ${hip[1] + 36} Z`} />
-            <path fill={fill} d={`M ${foot[0] - 16} ${foot[1] - 14} L ${foot[0] + 38} ${foot[1] - 10} L ${foot[0] + 40} ${foot[1] + 2} L ${foot[0] - 16} ${foot[1] + 2} Z`} />
-          </g>
-        ) : (
-          <g>
-            <path fill="#0c100e" d={limb([hip[0] + 6, hip[1] + 16], knee, 34, 25)} />
-            <path fill="#0c100e" d={limb(knee, [foot[0], foot[1] - 12], 24, 18)} />
-            <path fill={fill} d={`M ${foot[0] - 14} ${foot[1] - 14} L ${foot[0] + 40} ${foot[1] - 10} L ${foot[0] + 42} ${foot[1] + 2} L ${foot[0] - 14} ${foot[1] + 2} Z`} />
-          </g>
-        )}
-        {armDraw(false)}
-        <path fill={fill} d={limb([sh[0] + 4, sh[1] - 4], [sh[0] + 14, sh[1] - 44], 16, 14)} />
-        <g transform={`translate(${sh[0] + 16} ${sh[1] - 38})`}>
-          <Head who={who} dir={1} talk={talkPass} nod={passStiff ? 2 : Math.sin(t * 0.8 + 1) * 1.8} />
-        </g>
-      </g>
-    );
-  };
-
-  return (
-    <g transform={`translate(${x} ${ground}) scale(${scale})`}>
-      <ellipse cx={40} cy={8} rx={430} ry={26} fill="#000" opacity={0.45} />
-      {lampI > 0.02 && (
-        <g>
-          <ellipse cx={lampPos[0] + 190} cy={-120} rx={330} ry={190} fill="url(#lampGlow)" opacity={0.55 * lampI} />
-          <path d={`M ${lampPos[0]} ${lampPos[1]} L ${lampPos[0] + 560} ${lampPos[1] + 150} L ${lampPos[0] + 560} ${lampPos[1] + 330} Z`}
-            fill="url(#lampCone)" opacity={0.18 * lampI} />
-          <ellipse cx={lampPos[0] + 150} cy={16} rx={300} ry={30} fill="#e8c98a" opacity={0.13 * lampI} />
-        </g>
-      )}
-      <Wheel cx={rearHub[0]} cy={rearHub[1]} r={118} angle={wheelAngle} />
-      <Wheel cx={frontHub[0]} cy={frontHub[1]} r={102} angle={wheelAngle * 1.16} />
-      {/* rangka + rantai + pedal */}
-      <g stroke="#0a0d11" strokeWidth={13} strokeLinecap="round">
-        <line x1={rearHub[0]} y1={rearHub[1]} x2={crank[0]} y2={crank[1]} />
-        <line x1={crank[0]} y1={crank[1]} x2={saddle[0]} y2={saddle[1] + 16} />
-        <line x1={saddle[0]} y1={saddle[1] + 20} x2={-52} y2={-318} />
-        <line x1={crank[0]} y1={crank[1]} x2={-46} y2={-322} />
-        <line x1={-52} y1={-318} x2={grip[0] - 6} y2={grip[1] + 12} />
-        <line x1={96} y1={benchSeatY + 26} x2={frontHub[0]} y2={frontHub[1]} />
-        <line x1={356} y1={benchSeatY + 30} x2={frontHub[0]} y2={frontHub[1]} />
-        <line x1={-46} y1={-322} x2={96} y2={benchSeatY + 20} />
-      </g>
-      <line x1={crank[0]} y1={crank[1] - 16} x2={rearHub[0]} y2={rearHub[1] - 14} stroke="#454b54" strokeWidth={4} strokeDasharray="7 5" />
-      <line x1={crank[0]} y1={crank[1] + 16} x2={rearHub[0]} y2={rearHub[1] + 14} stroke="#454b54" strokeWidth={4} strokeDasharray="7 5" />
-      <circle cx={crank[0]} cy={crank[1]} r={21} fill="none" stroke="#4a5058" strokeWidth={5} />
-      <line x1={footFar[0]} y1={footFar[1]} x2={footNear[0]} y2={footNear[1]} stroke="#22262d" strokeWidth={9} strokeLinecap="round" />
-      <rect x={footNear[0] - 30} y={footNear[1] + 2} width={60} height={9} rx={4} fill="#22262d" />
-      <rect x={footFar[0] - 30} y={footFar[1] + 2} width={60} height={9} rx={4} fill="#171b20" />
-      {/* sadel */}
-      <path d={`M ${saddle[0] - 44} ${saddle[1]} Q ${saddle[0]} ${saddle[1] - 18} ${saddle[0] + 46} ${saddle[1] - 4}
-                 L ${saddle[0] + 40} ${saddle[1] + 12} Q ${saddle[0]} ${saddle[1] + 20} ${saddle[0] - 38} ${saddle[1] + 12} Z`} fill="#14100d" />
-      {/* bangku penumpang + sandaran + sandaran lengan + pijakan */}
-      <path d={`M 78 ${benchSeatY - 196} L 118 ${benchSeatY - 196} L 122 ${benchSeatY + 22} L 82 ${benchSeatY + 22} Z`} fill="#101318" />
-      <rect x={82} y={benchSeatY - 6} width={292} height={34} rx={12} fill="#151a20" />
-      <rect x={82} y={benchSeatY - 14} width={292} height={16} rx={8} fill="#1d242e" />
-      <path d={`M 92 ${benchSeatY - 104} L 308 ${benchSeatY - 104} L 308 ${benchSeatY - 88} L 92 ${benchSeatY - 88} Z`} fill="#101318" />
-      <rect x={316} y={-204} width={96} height={14} rx={6} fill="#101318" />
-      <path d={`M 368 ${benchSeatY + 24} L 398 ${benchSeatY + 24} L 404 -196 L 378 -196 Z`} fill="#0d1015" />
-      {/* kap becak: panel belakang + lengkung atas (bingkai) */}
-      <path d={`M 62 ${benchSeatY - 230} Q 62 ${benchSeatY - 408} 216 ${benchSeatY - 426}
-                 Q 398 ${benchSeatY - 430} 456 ${benchSeatY - 300} L 456 ${benchSeatY - 214}
-                 Q 404 ${benchSeatY - 352} 254 ${benchSeatY - 358} Q 108 ${benchSeatY - 360} 88 ${benchSeatY - 214} Z`}
-        fill="#0b0e13" opacity={0.96} />
-      <path d={`M 62 ${benchSeatY - 230} Q 62 ${benchSeatY - 408} 216 ${benchSeatY - 426} Q 398 ${benchSeatY - 430} 456 ${benchSeatY - 300}`}
-        fill="none" stroke="#39414c" strokeWidth={7} strokeLinecap="round" />
-      <path d={`M 88 ${benchSeatY - 214} Q 108 ${benchSeatY - 360} 254 ${benchSeatY - 358} Q 404 ${benchSeatY - 352} 456 ${benchSeatY - 214}`}
-        fill="none" stroke="#e8c98a" strokeWidth={3} opacity={0.3} strokeLinecap="round" />
-      {/* panel badan bawah bangku + spatbor */}
-      <path d={`M 84 ${benchSeatY + 24} L 380 ${benchSeatY + 24} L 404 -196 L 356 -196 L 340 ${benchSeatY + 66} L 120 ${benchSeatY + 66} Z`}
-        fill="#0d1117" opacity={0.92} />
-      <path d={`M ${rearHub[0] - 126} ${rearHub[1] - 30} A 132 132 0 0 1 ${rearHub[0] + 126} ${rearHub[1] - 30}`}
-        fill="none" stroke="#141a21" strokeWidth={15} strokeLinecap="round" />
-      <path d={`M ${frontHub[0] - 110} ${frontHub[1] - 26} A 116 116 0 0 1 ${frontHub[0] + 110} ${frontHub[1] - 26}`}
-        fill="none" stroke="#141a21" strokeWidth={14} strokeLinecap="round" />
-      <line x1={446} y1={benchSeatY - 220} x2={398} y2={benchSeatY - 30} stroke="#0a0d11" strokeWidth={9} strokeLinecap="round" />
-      {driver && driverFigure(driver)}
-      {passenger && passengerFigure(passenger)}
-      {/* setang + bel + spion */}
-      <path d={`M ${grip[0] - 58} ${grip[1] + 8} Q ${grip[0]} ${grip[1] - 16} ${grip[0] + 52} ${grip[1] - 2}`}
-        fill="none" stroke="#22262d" strokeWidth={11} strokeLinecap="round" />
-      <g transform={`translate(${belPos[0]} ${belPos[1]}) rotate(${Math.sin(frame * 1.4) * 14 * belShake})`}>
-        <path d="M -24 8 Q -24 -18 0 -20 Q 24 -18 24 8 Z" fill="#8a6f34" />
-        <path d="M -24 8 L 24 8" stroke="#5e4a20" strokeWidth={5} strokeLinecap="round" />
-        <path d="M -16 -12 Q 0 -19 16 -12" fill="none" stroke="#f2d894" strokeWidth={3.4} opacity={0.85} strokeLinecap="round" />
-        <circle cx={0} cy={-22} r={5} fill="#5e4a20" />
-      </g>
-      <line x1={grip[0] + 30} y1={grip[1] - 4} x2={spion[0] - 8} y2={spion[1] + 34} stroke="#22262d" strokeWidth={7} strokeLinecap="round" />
-      <g transform={`translate(${spion[0]} ${spion[1]}) rotate(-8)`}>
-        <ellipse cx={0} cy={0} rx={31} ry={41} fill="#0d1420" stroke="#4a5058" strokeWidth={6} />
-        <ellipse cx={-5} cy={-7} rx={21} ry={30} fill="#23344e" opacity={0.9} />
-        {passenger === 'farida' && spionEmpty >= 0.5 && (
-          <g opacity={Math.min(1, (spionEmpty - 0.5) * 2)}>
-            {/* pantulan sandaran + lengkung kap, kursi KOSONG */}
-            <path d="M -17 30 L -17 -14 Q 0 -30 17 -14 L 17 30" fill="none" stroke="#7d90b4" strokeWidth={3.4} opacity={0.75} />
-            <rect x={-15} y={12} width={30} height={7} rx={3} fill="#7d90b4" opacity={0.6} />
-          </g>
-        )}
-        {passenger === 'farida' && spionEmpty < 0.5 && (
-          <g opacity={1 - spionEmpty * 2}>
-            <path d="M -11 28 Q -10 -6 2 -12 Q 15 -6 14 28 Z" fill="#a08e6e" opacity={0.5} />
-          </g>
-        )}
-        <path d="M -24 -34 Q -6 -46 14 -38" fill="none" stroke="#cfe0f4" strokeWidth={4} opacity={0.55} strokeLinecap="round" />
-      </g>
-      {/* lampu becak depan */}
-      <g transform={`translate(${lampPos[0]} ${lampPos[1]})`}>
-        <rect x={-30} y={-44} width={60} height={88} rx={12} fill="#101318" stroke="#39414c" strokeWidth={5} />
-        <rect x={-19} y={-33} width={38} height={66} rx={8} fill={lampI > 0.05 ? '#f6dfae' : '#2a3038'} opacity={0.35 + 0.65 * lampI} />
-        <path d="M -30 -44 L 0 -66 L 30 -44" fill="none" stroke="#39414c" strokeWidth={7} strokeLinecap="round" />
-        {lampI > 0.05 && <circle cx={0} cy={0} r={58} fill="url(#lampGlow)" opacity={0.8 * lampI} />}
-      </g>
-      {/* rim hangat tepi becak kena lampu */}
-      <path d={`M 452 ${benchSeatY - 268} L 452 ${benchSeatY - 196}`} stroke="#e8c98a" strokeWidth={3.4} opacity={0.25 + 0.5 * lampI} strokeLinecap="round" />
-    </g>
-  );
-};
-
-/* ---------------- dunia berlapis (R82) ---------------- */
-type Phase = 'sore' | 'magrib' | 'malam' | 'subuh';
-const PAL: Record<Phase, {sky1: string; sky2: string; far: string; mid: string; near: string; road: string; accent: string; fog: string}> = {
-  sore:   {sky1: '#8fb3a0', sky2: '#e3d3a8', far: '#62806e', mid: '#41594a', near: '#2c3f34', road: '#55534a', accent: '#7a343c', fog: '#d9e2cf'},
-  magrib: {sky1: '#3f3852', sky2: '#8a6a72', far: '#38304a', mid: '#2a2438', near: '#1d1929', road: '#322e38', accent: '#5e2a33', fog: '#9a8aa8'},
-  malam:  {sky1: '#0d1528', sky2: '#22335a', far: '#182544', mid: '#111c33', near: '#0a1120', road: '#161d2c', accent: '#3d1f2b', fog: '#5a6f96'},
-  subuh:  {sky1: '#7d8f83', sky2: '#ccd2b8', far: '#5a6d5f', mid: '#40503f', near: '#2d3a2f', road: '#4c4f45', accent: '#5e3438', fog: '#cfd8c4'},
-};
-const mod = (v: number, m: number) => ((v % m) + m) % m;
-
-const Street: React.FC<{phase: Phase; scroll: number; frame: number; variant: string; lampPool?: number}> =
-({phase, scroll, frame, variant, lampPool = 0}) => {
-  const p = PAL[phase];
-  const t = frame / 30;
-  const rnd = srand(phase.length * 17 + variant.length);
-  const stars = Array.from({length: 60}, () => [rnd() * 1080, rnd() * 620, 1 + rnd() * 2]);
-  const dust = Array.from({length: 46}, (_, i) => {
-    const r = srand(i * 31 + 7);
-    return {x: mod(r() * 1200 - scroll * (0.25 + r() * 0.5) + Math.sin(t * 0.6 + i) * 22, 1200) - 60,
-            y: 300 + r() * 1150 + Math.sin(t * 0.8 + i * 2) * 16, s: 1.6 + r() * 3.4, o: 0.14 + r() * 0.4};
-  });
-  const shopUnit = (x: number, i: number) => (
-    <g key={i} transform={`translate(${x} 0)`}>
-      <rect x={0} y={760} width={700} height={520} fill={p.mid} />
-      <path d="M -24 768 L 350 660 L 724 768 Z" fill={p.near} />
-      {/* etalase toko kelontong era 80 */}
-      <rect x={56} y={900} width={330} height={300} fill={phase === 'malam' ? '#3d3423' : '#6d7a6a'} opacity={0.92} />
-      {[0, 1, 2].map(r => (
-        <g key={r}>
-          <line x1={66} y1={972 + r * 76} x2={376} y2={972 + r * 76} stroke={p.near} strokeWidth={7} />
-          {Array.from({length: 7}, (_, k) => (
-            <rect key={k} x={80 + k * 42} y={934 + r * 76} width={26} height={36} rx={4}
-              fill={['#7a343c', '#33526b', '#8a6f34', '#3f5a44'][((k + r + i) % 4 + 4) % 4]} opacity={0.85} />
-          ))}
-        </g>
-      ))}
-      <rect x={56} y={900} width={330} height={300} fill="none" stroke={p.near} strokeWidth={10} />
-      {/* pintu toko + papan nama cat tangan */}
-      <rect x={452} y={920} width={150} height={360} fill={p.near} />
-      <rect x={36} y={800} width={430} height={72} rx={8} fill={phase === 'sore' ? '#e6ddc9' : '#cfc4ae'} opacity={0.94} />
-      <text x={251} y={848} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold"
-        fontSize={40} letterSpacing={3} fill="#4a2e2e">TOKO KELONTONG</text>
-      {/* reklame sabun / bioskop marun pudar */}
-      <rect x={500} y={742} width={176} height={128} rx={6} fill={p.accent} opacity={0.95} />
-      <text x={588} y={796} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={i % 2 === 0 ? 34 : 30} fill="#e8dcc2">{i % 2 === 0 ? 'SABUN' : 'BIOSKOP'}</text>
-      <text x={588} y={838} textAnchor="middle" fontFamily="Georgia, serif" fontSize={25} letterSpacing={4} fill="#e8dcc2">{i % 2 === 0 ? 'WANGI' : 'RAKYAT'}</text>
-    </g>
-  );
-  const tiang = (x: number, i: number, lit: boolean) => (
-    <g key={i} transform={`translate(${x} 0)`}>
-      <rect x={-13} y={330} width={26} height={1010} fill={p.near} />
-      <rect x={-96} y={392} width={192} height={16} fill={p.near} />
-      <rect x={-72} y={452} width={144} height={13} fill={p.near} />
-      {lit && phase !== 'sore' && (
-        <g>
-          <line x1={0} y1={470} x2={86} y2={520} stroke={p.near} strokeWidth={10} strokeLinecap="round" />
-          <circle cx={96} cy={536} r={17} fill="#f6dfae" />
-          <circle cx={96} cy={536} r={120} fill="url(#lampGlow)" opacity={0.45} />
-          <path d="M 96 536 L -60 1340 L 300 1340 Z" fill="url(#lampCone)" opacity={0.2} />
-        </g>
-      )}
-    </g>
-  );
-  const farOff = mod(scroll * 0.14, 900), midOff = mod(scroll * 0.42, 760), nearOff = mod(scroll * 0.92, 860);
-  return (
-    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={p.sky1} /><stop offset="62%" stopColor={p.sky2} />
-          <stop offset="100%" stopColor={p.mid} />
-        </linearGradient>
-        <radialGradient id="lampGlow">
-          <stop offset="0%" stopColor="#f6dfae" stopOpacity={0.9} />
-          <stop offset="45%" stopColor="#e8c98a" stopOpacity={0.32} />
-          <stop offset="100%" stopColor="#e8c98a" stopOpacity={0} />
-        </radialGradient>
-        <linearGradient id="lampCone" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f6dfae" stopOpacity={0.55} />
-          <stop offset="100%" stopColor="#f6dfae" stopOpacity={0} />
-        </linearGradient>
-        <radialGradient id="vig" cx="50%" cy="46%" r="78%">
-          <stop offset="58%" stopColor="#000" stopOpacity={0} />
-          <stop offset="100%" stopColor="#000" stopOpacity={0.52} />
-        </radialGradient>
-        <filter id="soft6"><feGaussianBlur stdDeviation={6} /></filter>
-        <filter id="soft14"><feGaussianBlur stdDeviation={14} /></filter>
-      </defs>
-      <rect x={0} y={0} width={1080} height={1920} fill="url(#sky)" />
-      {phase === 'malam' && stars.map((s, i) => <circle key={i} cx={s[0]} cy={s[1]} r={s[2]} fill="#dfe8f8" opacity={0.4} />)}
-      {phase === 'malam' && <circle cx={892} cy={252} r={44} fill="#e8ecdf" opacity={0.9} />}
-      {phase === 'malam' && <circle cx={892} cy={252} r={104} fill="url(#lampGlow)" opacity={0.35} />}
-      {(phase === 'sore' || phase === 'subuh') && <circle cx={phase === 'sore' ? 250 : 830} cy={430} r={86} fill="#f2e2b8" opacity={0.85} />}
-      {/* lapisan jauh: atap kota + pohon */}
-      <g transform={`translate(${-farOff} 0)`} fill={p.far}>
-        {[0, 900, 1800].map((x, i) => (
-          <g key={i} transform={`translate(${x} 0)`}>
-            <path d="M0 900 L0 740 L150 668 L310 740 L310 900 L430 900 L430 700 L560 622 L700 700 L700 900 L900 900 L900 1280 L0 1280 Z" />
-            <circle cx={790} cy={700} r={104} /><circle cx={872} cy={752} r={76} />
-            <rect x={782} y={760} width={18} height={170} />
-          </g>
-        ))}
-      </g>
-      {/* kabut jauh */}
-      <ellipse cx={540 + Math.sin(t * 0.22) * 60} cy={1010} rx={760} ry={120} fill={p.fog} opacity={phase === 'malam' ? 0.14 : 0.2} filter="url(#soft14)" />
-      {/* lapisan tengah: toko / gang / perempatan */}
-      {variant === 'perempatan' ? (
-        <g>
-          <rect x={0} y={820} width={1080} height={460} fill={p.mid} />
-          {/* pagar rendah + pohon kuburan hanya latar jauh */}
-          {[90, 300, 760, 950].map((x, i) => (
-            <g key={i}><circle cx={x} cy={790 - (i % 2) * 60} r={118} fill={p.near} /><rect x={x - 11} y={840} width={22} height={210} fill={p.near} /></g>
-          ))}
-          <rect x={0} y={1046} width={1080} height={16} fill={p.near} />
-          {Array.from({length: 18}, (_, i) => <rect key={i} x={24 + i * 60} y={990} width={13} height={110} fill={p.near} />)}
-          {/* papan nama jalan */}
-          <rect x={806} y={560} width={18} height={560} fill={p.near} />
-          <rect x={636} y={548} width={392} height={84} rx={10} fill="#1d3a34" stroke="#cfc4ae" strokeWidth={4} />
-          <text x={832} y={602} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={37} letterSpacing={2} fill="#e6ddc9">BADAL PANDEAN</text>
-        </g>
-      ) : variant === 'dinding' ? (
-        <g>
-          <rect x={0} y={560} width={1080} height={720} fill={phase === 'malam' ? '#232b3e' : '#5a463c'} />
-          {Array.from({length: 13}, (_, r) => (
-            <g key={r}>
-              <line x1={0} y1={616 + r * 56} x2={1080} y2={616 + r * 56} stroke="#000" strokeWidth={4} opacity={0.32} />
-              {Array.from({length: 8}, (_, k) => (
-                <line key={k} x1={((k * 148 + (r % 2) * 74) % 1080)} y1={560 + r * 56}
-                  x2={((k * 148 + (r % 2) * 74) % 1080)} y2={616 + r * 56} stroke="#000" strokeWidth={4} opacity={0.26} />
-              ))}
-            </g>
-          ))}
-          <rect x={0} y={536} width={1080} height={30} fill={p.near} />
-        </g>
-      ) : variant === 'gang' ? (
-        <g>
-          <g transform={`translate(${-midOff} 0)`}>{[0, 760, 1520].map((x, i) => shopUnit(x, i))}</g>
-          {/* mulut gang bata membingkai kanan */}
-          <path d="M 1080 420 L 1080 1420 L 884 1420 L 884 700 Q 884 560 990 500 L 1080 460 Z" fill={phase === 'malam' ? '#1a2030' : '#4a3a34'} />
-          {Array.from({length: 12}, (_, r) => (
-            <line key={r} x1={892} y1={760 + r * 56} x2={1076} y2={760 + r * 56} stroke="#000" strokeWidth={4} opacity={0.35} />
-          ))}
-        </g>
-      ) : (
-        <g transform={`translate(${-midOff} 0)`}>{[0, 760, 1520].map((x, i) => shopUnit(x, i))}</g>
-      )}
-      {variant === 'pangkalan' && (
-        <g>
-          {/* atap seng pangkalan + papan + becak parkir siluet */}
-          <path d="M -40 690 L 560 596 L 1120 690 L 1120 736 L -40 736 Z" fill={p.near} />
-          {[70, 520, 970].map(x => <rect key={x} x={x} y={700} width={20} height={640} fill={p.near} />)}
-          <rect x={300} y={618} width={480} height={74} rx={10} fill={p.accent} />
-          <text x={540} y={667} textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize={39} letterSpacing={3} fill="#e8dcc2">PANGKALAN BECAK</text>
-          <g opacity={0.82} transform="translate(96 1346) scale(0.44)">
-            <circle cx={-235} cy={-118} r={118} fill="none" stroke="#0a0e12" strokeWidth={16} />
-            <circle cx={305} cy={-102} r={102} fill="none" stroke="#0a0e12" strokeWidth={16} />
-            <path d="M 66 -548 Q 66 -686 210 -700 Q 392 -704 452 -606 L 452 -534 Q 400 -638 250 -644 Q 110 -646 92 -534 Z" fill="#0a0e12" />
-            <rect x={82} y={-344} width={292} height={34} rx={12} fill="#0a0e12" />
-          </g>
-        </g>
-      )}
-      {/* kabel listrik melintang */}
-      <g stroke={p.near} strokeWidth={5} fill="none" opacity={0.85}>
-        <path d={`M -60 ${404 + Math.sin(t * 0.5) * 3} Q 540 512 1140 396`} />
-        <path d="M -60 466 Q 540 566 1140 458" />
-        <path d="M -60 340 Q 540 438 1140 332" opacity={0.6} />
-      </g>
-      {/* lapisan dekat: tiang listrik kayu (penggaris jarak) */}
-      <g transform={`translate(${-nearOff} 0)`}>
-        {[0, 860, 1720].map((x, i) => tiang(x + 430, i, true))}
-      </g>
-      {/* jalan aspal tambal + pantulan */}
-      <rect x={0} y={1280} width={1080} height={640} fill={p.road} />
-      <g transform={`translate(${-mod(scroll, 420)} 0)`}>
-        {[0, 420, 840, 1260].map((x, i) => (
-          <g key={i}>
-            <ellipse cx={x + 150} cy={1420 + (i % 2) * 130} rx={150} ry={26} fill="#000" opacity={0.2} />
-            <rect x={x + 40} y={1330} width={210} height={16} rx={8} fill="#e6ddc9" opacity={phase === 'malam' ? 0.34 : 0.5} />
-          </g>
-        ))}
-      </g>
-      {(phase === 'malam' || phase === 'magrib') && (
-        <g opacity={0.5 + lampPool * 0.3}>
-          {Array.from({length: 26}, (_, i) => {
-            const r = srand(i * 13 + 3);
-            return <rect key={i} x={mod(r() * 1100 - scroll * 0.95, 1100) - 10} y={1310 + r() * 330}
-              width={36 + r() * 90} height={5} rx={3} fill="#e8c98a" opacity={0.1 + r() * 0.3} />;
-          })}
-        </g>
-      )}
-      {/* kabut tengah + partikel */}
-      <ellipse cx={300 + Math.sin(t * 0.3 + 2) * 90} cy={1240} rx={620} ry={86} fill={p.fog} opacity={phase === 'malam' ? 0.12 : 0.16} filter="url(#soft14)" />
-      {dust.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={d.s} fill={phase === 'malam' ? '#e8c98a' : '#fff4d6'} opacity={d.o} />)}
-    </svg>
-  );
-};
-
-/* foreground dilewati kamera (blur DOF) */
-const Foreground: React.FC<{scroll: number; frame: number; phase: Phase}> = ({scroll, frame, phase}) => {
-  const x = 1180 - mod(scroll * 1.7 + frame * 0.001, 1500);
-  return (
-    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
-      <defs><filter id="fgBlur"><feGaussianBlur stdDeviation={9} /></filter></defs>
-      <g filter="url(#fgBlur)" opacity={0.8}>
-        <circle cx={-110} cy={120} r={150} fill="#05070a" opacity={0.4} />
-        <circle cx={1180} cy={60} r={120} fill="#05070a" opacity={0.6} />
-      </g>
-      <ellipse cx={540} cy={1920} rx={820} ry={240} fill="#000" opacity={phase === 'malam' ? 0.34 : 0.22} filter="url(#fgBlur)" />
-    </svg>
-  );
-};
-
-/* bayangan becak di dinding bata (layar kelir) */
-const WallShadow: React.FC<{frame: number; pedalAngle: number}> = ({frame, pedalAngle}) => (
-  <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-    <defs><filter id="shBlur"><feGaussianBlur stdDeviation={3.2} /></filter></defs>
-    <g opacity={0.64} filter="url(#shBlur)" transform="translate(600 1296) scale(0.98)">
-      <circle cx={-235} cy={-118} r={118} fill="none" stroke="#000" strokeWidth={20} />
-      <circle cx={305} cy={-102} r={102} fill="none" stroke="#000" strokeWidth={20} />
-      <path d="M 66 -548 Q 66 -686 210 -700 Q 392 -704 452 -606 L 452 -500 L 82 -500 L 82 -344 L 374 -344 L 374 -310 L 60 -310 Z" fill="#000" />
-      <circle cx={-128} cy={-640} r={52} fill="#000" />
-      <path d={`M -190 -590 L -60 -470 L -118 -178 L -60 -178 L -40 -486`} stroke="#000" strokeWidth={44} fill="none" strokeLinecap="round" />
-      <circle cx={212} cy={-612} r={46} fill="#000" />
-      <path d="M 160 -566 L 268 -566 L 286 -352 L 150 -352 Z" fill="#000" />
-      <line x1={-118 + Math.cos(pedalAngle) * 56} y1={-178 + Math.sin(pedalAngle) * 56}
-            x2={-118 - Math.cos(pedalAngle) * 56} y2={-178 - Math.sin(pedalAngle) * 56}
-            stroke="#000" strokeWidth={16} strokeLinecap="round" />
-    </g>
-    <rect x={0} y={0} width={1080} height={1920} fill="none" />
-    <text x={0} y={0} fontSize={1} fill="none">{frame}</text>
-  </svg>
+    )}
+  </g>
 );
 
+/* Segenggam bibit padi hijau. */
+const Bibit: React.FC<{x: number; y: number; scale?: number; rot?: number}> = ({x, y, scale = 1, rot = 0}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
+    {[-26, -14, -4, 6, 16, 27].map((dx, i) => (
+      <path key={i} d={`M 0 26 Q ${dx} -30 ${dx * 1.9} ${-84 - (i % 3) * 16}`}
+        fill="none" stroke={i % 2 ? '#3f9e4d' : '#57b95e'} strokeWidth={6} strokeLinecap="round" />
+    ))}
+    <path d="M -14 30 Q 0 40 14 30 L 10 52 Q 0 58 -10 52 Z" fill="#241a10" />
+  </g>
+);
+
+/* Hujan dua kedalaman + cipratan; deterministik dari frame. */
+const Rain: React.FC<{frame: number; amt: number; seed?: number; front?: boolean}> =
+({frame, amt, seed = 3, front = false}) => {
+  if (amt <= 0.02) return null;
+  const n = front ? 42 : 110;
+  const drops = Array.from({length: n}, (_, i) => {
+    const r = srand(i * 37 + seed * 101);
+    const speed = front ? 34 + r() * 16 : 24 + r() * 14;
+    const x0 = r() * 1400 - 160;
+    const y = mod(r() * 2100 + frame * speed, 2100) - 120;
+    const x = x0 - (y + 120) * 0.16;
+    const len = front ? 74 + r() * 50 : 44 + r() * 36;
+    return {x, y, len, o: (front ? 0.34 : 0.3) + r() * 0.34};
+  });
+  return (
+    <g opacity={amt} stroke="#dcebee" strokeLinecap="round">
+      {drops.map((d, i) => (
+        <line key={i} x1={d.x} y1={d.y} x2={d.x - d.len * 0.16} y2={d.y + d.len}
+          strokeWidth={front ? 4.2 : 2.6} opacity={d.o} />
+      ))}
+    </g>
+  );
+};
+const Splashes: React.FC<{frame: number; y: number; amt: number}> = ({frame, y, amt}) => (
+  <g opacity={amt} stroke="#cfe4e2" strokeLinecap="round" fill="none">
+    {Array.from({length: 30}, (_, i) => {
+      const r = srand(i * 53 + 9);
+      const ph = mod(frame * 0.045 + r(), 1);
+      const x = r() * 1080, yy = y + r() * 300;
+      return <ellipse key={i} cx={x} cy={yy} rx={4 + ph * 26} ry={1.6 + ph * 6}
+        strokeWidth={2.4} opacity={0.55 * (1 - ph)} />;
+    })}
+  </g>
+);
+
+/* ---------------- dunia sawah berlapis (R82) ---------------- */
+type Phase = 'hujan' | 'sore' | 'kelabu' | 'dini' | 'fajar';
+const PAL: Record<Phase, {sky1: string; sky2: string; far: string; far2: string; greens: string[]; reds: string[]; bank: string; water: string; fog: string; rim: string}> = {
+  hujan: {sky1: '#93aab2', sky2: '#ccd6c6', far: '#677f78', far2: '#4c665c',
+    greens: ['#276b35', '#2f7d40', '#398c4a', '#225e2f'], reds: ['#8e3226', '#a03a2a', '#7c2b20', '#93362a'],
+    bank: '#4a3a28', water: '#b7cbc6', fog: '#d7e2dc', rim: '#e6f0ea'},
+  sore: {sky1: '#828f94', sky2: '#c6bfa9', far: '#5d7068', far2: '#44564e',
+    greens: ['#256233', '#2d713c', '#357f46', '#20552c'], reds: ['#8a2f24', '#99382a', '#782a1f', '#8f3529'],
+    bank: '#443625', water: '#aebbb2', fog: '#cfd2c2', rim: '#e8e4d2'},
+  kelabu: {sky1: '#77848a', sky2: '#b4b8aa', far: '#55665e', far2: '#3e4f47',
+    greens: ['#235c2f', '#2a6a38', '#317842', '#1e5029'], reds: ['#862d22', '#93352a', '#74281e', '#8a3328'],
+    bank: '#403322', water: '#a3b0a6', fog: '#c2c8ba', rim: '#e2e6da'},
+  dini: {sky1: '#0d1830', sky2: '#22334e', far: '#18263c', far2: '#101c2c',
+    greens: ['#14301f', '#183a26', '#1c422c', '#122a1b'], reds: ['#4a1c16', '#56221a', '#401712', '#4e1f18'],
+    bank: '#1c1712', water: '#2c4258', fog: '#42566e', rim: '#b9d2e8'},
+  fajar: {sky1: '#9fb2b4', sky2: '#e8dec6', far: '#6a7d74', far2: '#4e6258',
+    greens: ['#2a7538', '#338a44', '#3f9c50', '#256b32'], reds: ['#96362a', '#aa4230', '#843024', '#9c3b2e'],
+    bank: '#4e3d2a', water: '#c2cfc6', fog: '#e2e4d2', rim: '#f2ecd8'},
+};
+
+const Meunasah: React.FC<{x: number; y: number; s: number; col: string}> = ({x, y, s, col}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill={col}>
+    <rect x={-120} y={-70} width={240} height={70} />
+    <path d="M -96 -70 Q -70 -138 0 -150 Q 70 -138 96 -70 Z" />
+    <rect x={-6} y={-186} width={12} height={40} />
+    <circle cx={0} cy={-192} r={9} />
+    <rect x={128} y={-196} width={26} height={196} />
+    <path d="M 118 -196 Q 141 -244 164 -196 Z" />
+    <rect x={138} y={-262} width={6} height={24} />
+    <path d="M -150 0 L -120 -52 L -92 0 Z M 92 0 L 120 -52 L 150 0 Z" opacity={0.85} />
+  </g>
+);
+
+const Sawah: React.FC<{phase: Phase; scroll: number; frame: number; red?: number;
+  variant?: 'wide' | 'petak' | 'irigasi'; horizon?: number}> =
+({phase, scroll, frame, red = 0, variant = 'wide', horizon = 740}) => {
+  const p = PAL[phase];
+  const t = frame / 30;
+  const rows = 6;
+  const rowY = (r: number) => horizon + Math.pow(r / rows, 1.55) * (1560 - horizon);
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`sky-${phase}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={p.sky1} /><stop offset="58%" stopColor={p.sky2} />
+          <stop offset="100%" stopColor={p.greens[3]} />
+        </linearGradient>
+        <radialGradient id={`glow-${phase}`}>
+          <stop offset="0%" stopColor="#f4ecd2" stopOpacity={phase === 'dini' ? 0.12 : 0.75} />
+          <stop offset="100%" stopColor="#f4ecd2" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`fog-${phase}`}>
+          <stop offset="0%" stopColor={p.fog} stopOpacity="0.55" />
+          <stop offset="100%" stopColor={p.fog} stopOpacity="0" />
+        </radialGradient>
+        <filter id="soft10"><feGaussianBlur stdDeviation={10} /></filter>
+        <filter id="soft4"><feGaussianBlur stdDeviation={4} /></filter>
+      </defs>
+      <rect x={-220} y={-220} width={1520} height={2360} fill={`url(#sky-${phase})`} />
+      {/* cahaya langit hujan / fajar volumetrik dari sumber cerita */}
+      <ellipse cx={phase === 'fajar' ? 800 : 330} cy={phase === 'fajar' ? 640 : 300}
+        rx={620} ry={420} fill={`url(#glow-${phase})`} />
+      {phase === 'dini' && <circle cx={856} cy={238} r={40} fill="#d8e4ee" opacity={0.75} />}
+      {phase === 'dini' && <circle cx={856} cy={238} r={96} fill={`url(#glow-${phase})`} opacity={0.5} />}
+      {/* pegunungan kelabu dua lapis parallax */}
+      <g transform={`translate(${-mod(scroll * 0.05, 1080)} 0)`} fill={p.far} opacity={0.75}>
+        {[0, 1080, 2160].map(x => (
+          <path key={x} transform={`translate(${x} 0)`}
+            d={`M 0 ${horizon} Q 120 ${horizon - 210} 300 ${horizon - 150} Q 440 ${horizon - 110} 560 ${horizon - 260} Q 700 ${horizon - 150} 860 ${horizon - 200} Q 980 ${horizon - 150} 1080 ${horizon - 120} L 1080 ${horizon} Z`} />
+        ))}
+      </g>
+      <g transform={`translate(${-mod(scroll * 0.1, 1080)} 0)`} fill={p.far2} opacity={0.9}>
+        {[0, 1080, 2160].map(x => (
+          <path key={x} transform={`translate(${x} 0)`}
+            d={`M 0 ${horizon + 8} Q 180 ${horizon - 120} 400 ${horizon - 66} Q 560 ${horizon - 140} 720 ${horizon - 92} Q 920 ${horizon - 130} 1080 ${horizon - 100} L 1080 ${horizon + 8} Z`} />
+        ))}
+      </g>
+      <ellipse cx={540 + Math.sin(t * 0.2) * 70} cy={horizon - 30} rx={760} ry={110} fill={`url(#fog-${phase})`} filter="url(#soft10)" />
+      {/* meunasah jauh + deret pohon kelapa */}
+      <Meunasah x={variant === 'irigasi' ? 250 : 858 - mod(scroll * 0.12, 60)} y={horizon + 16} s={0.62} col={p.far2} />
+      <g transform={`translate(${-mod(scroll * 0.16, 720)} 0)`} stroke={p.far2} fill={p.far2}>
+        {[0, 720, 1440].map(x => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            {[90, 300, 560].map((tx, i) => (
+              <g key={i}>
+                <path d={`M ${tx} ${horizon + 26} Q ${tx + 14} ${horizon - 90} ${tx + 34} ${horizon - 150}`}
+                  fill="none" strokeWidth={11} strokeLinecap="round" />
+                {[-58, -34, -12, 14, 38, 62].map((a, k) => (
+                  <path key={k} d={`M ${tx + 34} ${horizon - 150} Q ${tx + 34 + a * 0.8} ${horizon - 198} ${tx + 34 + a * 1.7} ${horizon - 118 + Math.abs(a) * 0.35}`}
+                    fill="none" strokeWidth={5.4} strokeLinecap="round" opacity={0.85} />
+                ))}
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+      {/* grid petak berlapis: merah menyebar mengikuti angin (penggaris) */}
+      {Array.from({length: rows}, (_, r) => {
+        const y0 = rowY(r), y1 = rowY(r + 1);
+        const segW = 300 + r * 130;
+        const off = mod(scroll * (0.2 + r * 0.13) + r * 173, segW);
+        const cols = Math.ceil(1500 / segW) + 1;
+        return (
+          <g key={r}>
+            {Array.from({length: cols}, (_, c) => {
+              const x = -240 - off + c * segW;
+              const order = ((c * 0.62 + r * 0.38) % 5) / 5 + (r / rows) * 0.22;
+              const isRed = order < red * 1.18;
+              const col = isRed ? p.reds[(c + r) % 4] : p.greens[(c * 2 + r) % 4];
+              return (
+                <g key={c}>
+                  <path d={`M ${x} ${y1} L ${x + segW * 0.14} ${y0} L ${x + segW * 1.14} ${y0} L ${x + segW} ${y1} Z`} fill={col} />
+                  <path d={`M ${x} ${y1} L ${x + segW * 0.14} ${y0} L ${x + segW * 1.14} ${y0} L ${x + segW} ${y1} Z`}
+                    fill="#000" opacity={0.05 + ((c * 7 + r * 3) % 4) * 0.035} />
+                  {Array.from({length: 10}, (_, k) => {
+                    const rr = srand(k * 67 + c * 131 + r * 17);
+                    return <ellipse key={k} cx={x + 30 + rr() * (segW - 40)} cy={y0 + 8 + rr() * Math.max(10, y1 - y0 - 14)}
+                      rx={16 + rr() * 34} ry={4 + rr() * 6} fill={isRed ? '#c05a44' : '#57b95e'} opacity={0.16} />;
+                  })}
+                  <path d={`M ${x} ${y1} L ${x + segW * 0.14} ${y0}`} stroke={p.bank} strokeWidth={4 + r * 2} opacity={0.55} />
+                </g>
+              );
+            })}
+            <line x1={-240} y1={y1} x2={1320} y2={y1} stroke={p.bank} strokeWidth={3.4 + r * 2.2} opacity={0.55} />
+            {/* rumpun padi baris dekat */}
+            {r >= 3 && Array.from({length: 42}, (_, i) => {
+              const rr = srand(i * 29 + r * 131);
+              const x = mod(rr() * 1300 - scroll * (0.2 + r * 0.13), 1300) - 110;
+              const y = y0 + rr() * (y1 - y0);
+              const h = 20 + r * 9 + rr() * 16;
+              const isRed = ((i % 5) / 5 + (r / rows) * 0.22) < red * 1.18;
+              return (
+                <g key={i} stroke={isRed ? '#b0503c' : '#6fce74'} strokeWidth={3.4} strokeLinecap="round" opacity={0.85}>
+                  <path d={`M ${x} ${y} Q ${x - 8} ${y - h * 0.6} ${x - 15} ${y - h}`} fill="none" />
+                  <path d={`M ${x} ${y} Q ${x + 2} ${y - h * 0.7} ${x + 3} ${y - h * 1.12}`} fill="none" />
+                  <path d={`M ${x} ${y} Q ${x + 10} ${y - h * 0.6} ${x + 17} ${y - h * 0.9}`} fill="none" />
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      {/* saluran irigasi: air + pantulan perak */}
+      <g>
+        <path d={`M -240 ${variant === 'irigasi' ? 1330 : 1252} L 1320 ${variant === 'irigasi' ? 1290 : 1224}
+                  L 1320 ${variant === 'irigasi' ? 1470 : 1330} L -240 ${variant === 'irigasi' ? 1510 : 1362} Z`}
+          fill={phase === 'dini' ? '#1d3049' : '#5d7d74'} />
+        {Array.from({length: 34}, (_, i) => {
+          const rr = srand(i * 41 + 7);
+          const x = mod(rr() * 1300 - scroll * 0.75 - frame * 1.6, 1300) - 110;
+          const y = (variant === 'irigasi' ? 1330 : 1252) + rr() * 92;
+          return <rect key={i} x={x} y={y} width={40 + rr() * 110} height={5} rx={3}
+            fill={p.water} opacity={0.25 + rr() * 0.45} />;
+        })}
+        <path d={`M -240 ${variant === 'irigasi' ? 1330 : 1252} L 1320 ${variant === 'irigasi' ? 1290 : 1224}`}
+          stroke={p.bank} strokeWidth={16} opacity={0.95} />
+        <path d={`M -240 ${variant === 'irigasi' ? 1510 : 1362} L 1320 ${variant === 'irigasi' ? 1470 : 1330}`}
+          stroke={p.bank} strokeWidth={18} opacity={0.95} />
+      </g>
+      {variant === 'irigasi' && (
+        <g>
+          {/* jembatan bambu kecil: bingkai-dalam-bingkai */}
+          {[0, 1, 2, 3, 4, 5].map(i => (
+            <line key={i} x1={648 + i * 62} y1={1422 - Math.sin((i / 5) * Math.PI) * 44}
+              x2={648 + i * 62} y2={1506} stroke="#2c2418" strokeWidth={13} strokeLinecap="round" />
+          ))}
+          <path d="M 616 1436 Q 800 1348 990 1418" fill="none" stroke="#3a2f1e" strokeWidth={22} strokeLinecap="round" />
+          <path d="M 616 1428 Q 800 1340 990 1410" fill="none" stroke={p.rim} strokeWidth={3.4} opacity={0.4} strokeLinecap="round" />
+          {[0, 1, 2, 3, 4, 5, 6].map(i => (
+            <line key={i} x1={640 + i * 54} y1={1428 - Math.sin((i / 6) * Math.PI) * 40}
+              x2={640 + i * 54} y2={1336 - Math.sin((i / 6) * Math.PI) * 40} stroke="#2c2418" strokeWidth={9} strokeLinecap="round" />
+          ))}
+          <path d="M 624 1342 Q 800 1258 982 1326" fill="none" stroke="#3a2f1e" strokeWidth={11} strokeLinecap="round" />
+        </g>
+      )}
+      {variant === 'petak' && (
+        <g>
+          {/* lumpur petak tanam + deret bibit + genangan */}
+          <path d="M -240 1420 L 1320 1380 L 1320 2140 L -240 2140 Z" fill={phase === 'dini' ? '#171310' : '#33291d'} />
+          {Array.from({length: 22}, (_, i) => {
+            const rr = srand(i * 83 + 15);
+            return <ellipse key={i} cx={rr() * 1150} cy={1450 + rr() * 430} rx={60 + rr() * 130} ry={9 + rr() * 10}
+              fill={p.water} opacity={0.1 + rr() * 0.16} />;
+          })}
+          {Array.from({length: 5}, (_, r) => (
+            <g key={r}>
+              {Array.from({length: 9}, (_, c) => {
+                const x = 30 + c * 128 + (r % 2) * 56 - mod(scroll * 0.4, 128);
+                const y = 1466 + r * 104;
+                const s = 0.72 + r * 0.24;
+                return (
+                  <g key={c} transform={`translate(${x} ${y}) scale(${s})`}
+                    stroke={red > 0.5 ? '#a8483a' : '#57b95e'} strokeWidth={5} strokeLinecap="round" fill="none">
+                    <path d="M 0 0 Q -12 -34 -24 -58" /><path d="M 0 0 Q 0 -40 4 -70" />
+                    <path d="M 0 0 Q 14 -32 26 -52" />
+                    <ellipse cx={0} cy={8} rx={30} ry={7} fill={p.water} opacity={0.3} stroke="none" />
+                  </g>
+                );
+              })}
+            </g>
+          ))}
+        </g>
+      )}
+      {/* pematang foreground basah + rumput tepi + genangan pantulan */}
+      <path d="M -240 1620 Q 400 1560 1320 1608 L 1320 2140 L -240 2140 Z" fill={p.bank} />
+      <path d="M -240 1620 Q 400 1560 1320 1608" fill="none" stroke={red > 0.6 ? '#7c4a34' : '#57a85a'}
+        strokeWidth={13} opacity={0.9} />
+      {Array.from({length: 40}, (_, i) => {
+        const rr = srand(i * 61 + 3);
+        const x = mod(rr() * 1300 - scroll * 1.25, 1300) - 110;
+        const y = 1602 + rr() * 60;
+        return <path key={i} d={`M ${x} ${y} Q ${x - 6} ${y - 30} ${x - 14} ${y - 46}`}
+          fill="none" stroke={red > 0.6 ? '#9c5a44' : '#6fce74'} strokeWidth={4} strokeLinecap="round" opacity={0.85} />;
+      })}
+      {Array.from({length: 16}, (_, i) => {
+        const rr = srand(i * 71 + 11);
+        const x = mod(rr() * 1300 - scroll * 1.1, 1300) - 110;
+        return <ellipse key={i} cx={x} cy={1680 + rr() * 220} rx={56 + rr() * 90} ry={10 + rr() * 9}
+          fill={p.water} opacity={0.16 + rr() * 0.2} />;
+      })}
+      <ellipse cx={280 + Math.sin(t * 0.26 + 2) * 90} cy={1180} rx={640} ry={96} fill={`url(#fog-${phase})`} filter="url(#soft10)" opacity={0.7} />
+    </g>
+  );
+};
+
+/* Grid petak high wide: penggaris merah petak demi petak searah angin. */
+const GridSawah: React.FC<{phase: Phase; frame: number; red: number}> = ({phase, frame, red}) => {
+  const p = PAL[phase];
+  const t = frame / 30;
+  const cols = 4, rows = 6;
+  return (
+    <g>
+      <rect x={-220} y={-220} width={1520} height={2360} fill={p.sky2} />
+      <ellipse cx={780} cy={300} rx={640} ry={380} fill="#f4ecd2" opacity={phase === 'fajar' ? 0.4 : 0.18} />
+      <path d="M -60 470 L 240 330 L 520 430 L 800 300 L 1140 440 L 1140 560 L -60 560 Z" fill={p.far} opacity={0.8} />
+      <Meunasah x={170} y={512} s={0.5} col={p.far2} />
+      {Array.from({length: rows}, (_, r) => {
+        const y0 = 520 + Math.pow(r / rows, 1.4) * 1180;
+        const y1 = 520 + Math.pow((r + 1) / rows, 1.4) * 1180;
+        return Array.from({length: cols}, (_, c) => {
+          const x0 = -80 + c * 320 - r * 26, x1 = x0 + 320;
+          const order = (c + r * 0.55) / (cols + rows * 0.55);
+          const isRed = order < red;
+          const col = isRed ? p.reds[(c + r) % 4] : p.greens[(c * 2 + r) % 4];
+          const sway = Math.sin(t * 1.6 + c * 1.7 + r) * 5;
+          return (
+            <g key={`${r}-${c}`}>
+              <path d={`M ${x0 + 30} ${y1} L ${x0 + 66} ${y0} L ${x1 + 30} ${y0} L ${x1 - 6} ${y1} Z`} fill={col} />
+              <path d={`M ${x0 + 30} ${y1} L ${x0 + 66} ${y0}`} stroke={p.bank} strokeWidth={9} />
+              {Array.from({length: 14}, (_, i) => {
+                const rr = srand(i * 43 + r * 211 + c * 37);
+                const x = x0 + 70 + rr() * 220, y = y0 + 26 + rr() * Math.max(20, y1 - y0 - 40);
+                const h = 22 + r * 8;
+                return <path key={i} d={`M ${x} ${y} Q ${x + sway} ${y - h * 0.6} ${x + sway * 1.6} ${y - h}`}
+                  fill="none" stroke={isRed ? '#c05a44' : '#74d67c'} strokeWidth={3.6} strokeLinecap="round" opacity={0.8} />;
+              })}
+              <ellipse cx={(x0 + x1) / 2 + 20} cy={(y0 + y1) / 2} rx={86} ry={13} fill={p.water} opacity={0.14} />
+            </g>
+          );
+        });
+      })}
+      {Array.from({length: rows + 1}, (_, r) => {
+        const y = 520 + Math.pow(r / rows, 1.4) * 1180;
+        return <line key={r} x1={-100} y1={y} x2={1180} y2={y} stroke={p.bank} strokeWidth={7 + r * 2} opacity={0.9} />;
+      })}
+      <ellipse cx={540 + Math.sin(t * 0.22) * 80} cy={980} rx={760} ry={130} fill={p.fog} opacity={0.2} />
+    </g>
+  );
+};
+
+/* Lumbung panggung: celah dinding bergaris cahaya kelabu, karung, tikus. */
+const Lumbung: React.FC<{frame: number}> = ({frame}) => {
+  const t = frame / 30;
+  return (
+    <g>
+      <rect x={-220} y={-220} width={1520} height={2360} fill="#2c2f2a" />
+      <rect x={-60} y={300} width={1200} height={1180} fill="#3a382e" />
+      {Array.from({length: 16}, (_, i) => (
+        <g key={i}>
+          <rect x={-60} y={330 + i * 72} width={1200} height={58} fill={i % 2 ? '#403d31' : '#36342a'} />
+          <rect x={-60} y={386 + i * 72} width={1200} height={7} fill="#c9cfc0" opacity={0.5} />
+        </g>
+      ))}
+      {/* garis cahaya volumetrik dari celah */}
+      {[430, 574, 718, 862].map((y, i) => (
+        <path key={i} d={`M -40 ${y} L 1120 ${y + 190} L 1120 ${y + 248} L -40 ${y + 34} Z`}
+          fill="#dfe4d2" opacity={0.1} />
+      ))}
+      <path d="M -80 330 L 540 150 L 1160 330 L 1160 420 L -80 420 Z" fill="#1e201b" />
+      {/* tiang panggung + lantai papan */}
+      {[70, 980].map(x => <rect key={x} x={x} y={420} width={34} height={1080} fill="#23211a" />)}
+      <rect x={-60} y={1440} width={1200} height={44} fill="#2a2820" />
+      {Array.from({length: 12}, (_, i) => (
+        <line key={i} x1={i * 100} y1={1444} x2={i * 100 - 26} y2={1700} stroke="#1c1a14" strokeWidth={7} opacity={0.7} />
+      ))}
+      <rect x={-60} y={1484} width={1200} height={660} fill="#26241e" />
+      {/* karung beras bertumpuk */}
+      {[{x: 470, y: 1330, s: 1.15}, {x: 730, y: 1346, s: 1.05}, {x: 600, y: 1150, s: 1.1},
+        {x: 860, y: 1166, s: 0.95}, {x: 360, y: 1160, s: 0.9}].map((sack, i) => (
+        <g key={i} transform={`translate(${sack.x} ${sack.y}) scale(${sack.s})`}>
+          <path fill={i % 2 ? '#77694e' : '#84755a'}
+            d="M -128 96 Q -146 -40 -70 -96 Q 0 -128 74 -94 Q 146 -38 128 96 Q 0 128 -128 96 Z" />
+          <path d="M -70 -96 Q 0 -118 74 -94" fill="none" stroke="#5e5138" strokeWidth={7} strokeLinecap="round" />
+          <path d="M -104 -30 Q 0 -6 104 -34 M -110 34 Q 0 58 110 30" fill="none" stroke="#6e6046" strokeWidth={5} opacity={0.7} />
+          <path d="M -118 60 Q -128 -30 -76 -84" fill="none" stroke="#e8e2cc" strokeWidth={4} opacity={0.45} strokeLinecap="round" />
+        </g>
+      ))}
+      {/* karung robek: beras tumpah */}
+      <path fill="#e4d6ae" d="M 520 1436 Q 610 1360 700 1436 Q 610 1472 520 1436 Z" />
+      {Array.from({length: 30}, (_, i) => {
+        const r = srand(i * 23 + 4);
+        const ph = mod(frame * 0.03 + r(), 1);
+        return <ellipse key={i} cx={560 + r() * 110} cy={1280 + ph * 150} rx={6} ry={3}
+          fill="#efe2ba" opacity={0.9 * (1 - ph * 0.5)} />;
+      })}
+      {/* debu beras di garis cahaya */}
+      {Array.from({length: 44}, (_, i) => {
+        const r = srand(i * 31 + 8);
+        return <circle key={i} cx={mod(r() * 1150 + Math.sin(t * 0.5 + i) * 26, 1150)}
+          cy={420 + r() * 950 + Math.sin(t * 0.7 + i * 2) * 14} r={1.8 + r() * 3}
+          fill="#f2ecd4" opacity={0.16 + r() * 0.36} />;
+      })}
+    </g>
+  );
+};
+const Rat: React.FC<{x: number; y: number; scale?: number; frame: number}> = ({x, y, scale = 1, frame}) => {
+  const gnaw = Math.sin(frame / 30 * 11) * 5;
+  const tail = Math.sin(frame / 30 * 2.6) * 16;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d={`M -96 16 Q -196 ${34 + tail} -268 ${-6 + tail * 1.6}`} fill="none" stroke="#14161a" strokeWidth={11} strokeLinecap="round" />
+      <path fill="#101318" d="M -104 26 Q -118 -38 -30 -62 Q 62 -80 118 -34 Q 152 -6 128 22 Q 40 48 -104 26 Z" />
+      <g transform={`rotate(${gnaw} 96 -26)`}>
+        <path fill="#101318" d="M 84 -52 Q 150 -58 188 -16 Q 196 -2 178 4 Q 120 16 88 -12 Z" />
+        <circle cx={102} cy={-58} r={24} fill="#101318" />
+        <circle cx={102} cy={-58} r={12} fill="#2c2f36" />
+        <path d="M 178 -2 L 196 16 M 166 6 L 178 24" stroke="#d8d2c2" strokeWidth={5} strokeLinecap="round" />
+        {[0, 1, 2].map(i => (
+          <path key={i} d={`M 184 ${-8 + i * 8} Q 232 ${-22 + i * 16} 268 ${-16 + i * 18}`}
+            fill="none" stroke="#c9cfc0" strokeWidth={2.6} opacity={0.6} strokeLinecap="round" />
+        ))}
+      </g>
+      <path d="M -60 34 L -52 66 M 62 36 L 74 66" stroke="#101318" strokeWidth={15} strokeLinecap="round" />
+      <path d="M -96 -18 Q -30 -62 70 -58" fill="none" stroke="#c9cfc0" strokeWidth={4} opacity={0.4} strokeLinecap="round" />
+    </g>
+  );
+};
+
+/* Gubuk sawah rumbia + anak tangga + air naik (penggaris b). */
+const Gubuk: React.FC<{phase: Phase; frame: number; waterRise: number; capingBig?: boolean}> =
+({phase, frame, waterRise, capingBig = false}) => {
+  const p = PAL[phase];
+  const t = frame / 30;
+  const steps = [0, 1, 2, 3];
+  const waterY = lerp(1560, 1246, ease(waterRise));
+  return (
+    <g>
+      <Sawah phase={phase} scroll={0} frame={frame} red={phase === 'kelabu' ? 0.45 : 0} horizon={700} />
+      {/* platform + tiang gubuk terbuka */}
+      {[180, 880].map(x => <rect key={x} x={x} y={760} width={40} height={760} fill="#241c12" />)}
+      <rect x={90} y={1086} width={900} height={36} fill="#2e2416" />
+      {Array.from({length: 14}, (_, i) => (
+        <line key={i} x1={110 + i * 64} y1={1090} x2={110 + i * 64} y2={1118} stroke="#171208" strokeWidth={6} opacity={0.7} />
+      ))}
+      {/* dinding anyaman separuh belakang */}
+      <rect x={600} y={770} width={330} height={320} fill="#33291a" opacity={0.92} />
+      {Array.from({length: 7}, (_, i) => (
+        <line key={i} x1={600} y1={812 + i * 44} x2={930} y2={812 + i * 44} stroke="#1d160c" strokeWidth={6} opacity={0.65} />
+      ))}
+      {Array.from({length: 8}, (_, i) => (
+        <line key={i} x1={640 + i * 42} y1={770} x2={640 + i * 42} y2={1090} stroke="#1d160c" strokeWidth={5} opacity={0.5} />
+      ))}
+      {/* atap rumbia berlapis serat */}
+      <path d="M 20 800 L 540 520 L 1060 800 L 990 846 L 540 612 L 92 846 Z" fill="#241c10" />
+      {Array.from({length: 26}, (_, i) => {
+        const x = 90 + i * 36;
+        const yTop = 800 - Math.abs(540 - x) * 0.52;
+        return <path key={i} d={`M ${x} ${yTop + 16} Q ${x + 8} ${yTop + 90} ${x + 2} ${yTop + 150 + (i % 3) * 18}`}
+          fill="none" stroke={i % 2 ? '#3a2f1c' : '#4a3c24'} strokeWidth={6} strokeLinecap="round" opacity={0.9} />;
+      })}
+      <path d="M 60 786 L 540 528 L 1020 786" fill="none" stroke={p.rim} strokeWidth={4.4} opacity={0.45} strokeLinecap="round" />
+      {/* tetesan dari tepi rumbia */}
+      {Array.from({length: 12}, (_, i) => {
+        const r = srand(i * 47 + 6);
+        const ph = mod(frame * (0.04 + r() * 0.03) + r(), 1);
+        const x = 110 + r() * 860;
+        const y0 = 830 - Math.abs(540 - x) * 0.18;
+        return <line key={i} x1={x} y1={y0 + ph * 190} x2={x - 3} y2={y0 + 30 + ph * 190}
+          stroke="#cfe0e2" strokeWidth={3.2} opacity={0.6 * (1 - ph)} strokeLinecap="round" />;
+      })}
+      {/* rel miring tangga */}
+      <path d="M 316 1146 L 470 1560" stroke="#2a2012" strokeWidth={20} strokeLinecap="round" />
+      <path d="M 606 1146 L 760 1560" stroke="#2a2012" strokeWidth={20} strokeLinecap="round" />
+      {/* anak tangga kayu turun ke saluran */}
+      {steps.map(i => {
+        const y = 1160 + i * 118;
+        const x = 300 + i * 26;
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={330} height={30} rx={8} fill="#3a2c1a" />
+            <rect x={x} y={y} width={330} height={9} rx={4} fill={p.rim} opacity={0.34} />
+            <rect x={x + 22} y={y + 28} width={26} height={96} fill="#2a2012" />
+            <rect x={x + 282} y={y + 28} width={26} height={96} fill="#2a2012" />
+          </g>
+        );
+      })}
+      {/* air irigasi naik menelan tangga satu demi satu */}
+      <path d={`M -60 ${waterY + Math.sin(t * 1.8) * 5} Q 270 ${waterY - 16} 540 ${waterY + 4}
+                Q 810 ${waterY + 20} 1140 ${waterY - 6} L 1140 2140 L -60 2140 Z`}
+        fill={phase === 'dini' ? '#1d3049' : '#4d6d66'} opacity={0.92} />
+      {Array.from({length: 26}, (_, i) => {
+        const r = srand(i * 37 + 13);
+        const x = mod(r() * 1150 - frame * 1.4, 1150) - 30;
+        return <rect key={i} x={x} y={waterY + 18 + r() * 260} width={44 + r() * 110} height={5} rx={3}
+          fill={p.water} opacity={0.24 + r() * 0.42} />;
+      })}
+      <path d={`M -60 ${waterY + Math.sin(t * 1.8) * 5} Q 270 ${waterY - 16} 540 ${waterY + 4} Q 810 ${waterY + 20} 1140 ${waterY - 6}`}
+        fill="none" stroke={p.water} strokeWidth={5} opacity={0.75} strokeLinecap="round" />
+      {capingBig && <Caping x={540} y={900} scale={1.85} rot={-4} rim={p.rim} />}
+    </g>
+  );
+};
+
 /* ---------------- shot plan ---------------- */
-type ShotCfg = {
-  phase: Phase; variant: string; cam: number; ox: number; oy: number;
-  becakX: number; ground: number; bScale: number;
-  driver: Who | null; passenger: Who | null; ride: number; // kecepatan scroll px/frame
-  pedalRate: number; effort: number; lamp: number;
-  sardi?: number; faridaStand?: number; karsoStand?: number;
-  spion?: boolean; wall?: boolean; dark?: number; passStiff?: boolean;
-};
-const SHOTS: Record<number, ShotCfg> = {
-  1:  {phase:'sore', variant:'pangkalan', cam:1.02, ox:540, oy:1080, becakX:540, ground:1408, bScale:0.9, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, karsoStand:196},
-  2:  {phase:'sore', variant:'pangkalan', cam:1.14, ox:430, oy:1120, becakX:560, ground:1418, bScale:0.94, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, karsoStand:250},
-  3:  {phase:'sore', variant:'pangkalan', cam:1.62, ox:330, oy:1040, becakX:620, ground:1440, bScale:0.96, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, karsoStand:330},
-  4:  {phase:'sore', variant:'pangkalan', cam:1.1, ox:420, oy:1100, becakX:610, ground:1420, bScale:0.86, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, karsoStand:352, sardi:128},
-  5:  {phase:'sore', variant:'pangkalan', cam:1.5, ox:360, oy:1060, becakX:640, ground:1430, bScale:0.9, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, karsoStand:360, sardi:140},
-  6:  {phase:'magrib', variant:'gang', cam:1.06, ox:540, oy:1080, becakX:430, ground:1412, bScale:0.96, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.1, lamp:0.55},
-  7:  {phase:'magrib', variant:'gang', cam:1.12, ox:600, oy:1100, becakX:380, ground:1418, bScale:0.98, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.1, lamp:0.7, faridaStand:880},
-  8:  {phase:'magrib', variant:'gang', cam:1.48, ox:520, oy:1020, becakX:430, ground:1436, bScale:1.02, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.15, lamp:0.8, faridaStand:872},
-  9:  {phase:'magrib', variant:'gang', cam:1.78, ox:800, oy:1000, becakX:300, ground:1450, bScale:1.0, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.1, lamp:0.85, faridaStand:806},
-  10: {phase:'magrib', variant:'jalan', cam:1.16, ox:560, oy:1100, becakX:430, ground:1420, bScale:0.98, driver:'karso', passenger:'farida', ride:0, pedalRate:0, effort:0.12, lamp:0.9},
-  11: {phase:'malam', variant:'jalan', cam:1.04, ox:540, oy:1080, becakX:450, ground:1412, bScale:0.97, driver:'karso', passenger:'farida', ride:9.5, pedalRate:0.34, effort:0.18, lamp:1},
-  12: {phase:'malam', variant:'jalan', cam:1.34, ox:430, oy:1040, becakX:450, ground:1428, bScale:1.0, driver:'karso', passenger:'farida', ride:9, pedalRate:0.32, effort:0.22, lamp:1},
-  13: {phase:'malam', variant:'jalan', cam:1.42, ox:700, oy:1020, becakX:420, ground:1432, bScale:1.0, driver:'karso', passenger:'farida', ride:8.4, pedalRate:0.3, effort:0.28, lamp:1},
-  14: {phase:'malam', variant:'jalan', cam:1.18, ox:480, oy:1160, becakX:450, ground:1420, bScale:0.99, driver:'karso', passenger:'farida', ride:6.4, pedalRate:0.24, effort:0.55, lamp:0.95},
-  15: {phase:'malam', variant:'dinding', cam:1.08, ox:540, oy:1080, becakX:440, ground:1416, bScale:0.97, driver:'karso', passenger:'farida', ride:4.6, pedalRate:0.19, effort:0.68, lamp:0.9, wall:true},
-  16: {phase:'malam', variant:'jalan', cam:1.66, ox:400, oy:980, becakX:470, ground:1444, bScale:1.02, driver:'karso', passenger:'farida', ride:4.2, pedalRate:0.18, effort:0.72, lamp:0.88},
-  17: {phase:'malam', variant:'jalan', cam:1.5, ox:500, oy:960, becakX:450, ground:1440, bScale:1.02, driver:'karso', passenger:'farida', ride:3.8, pedalRate:0.17, effort:0.76, lamp:0.85, spion:true},
-  18: {phase:'malam', variant:'jalan', cam:1.24, ox:520, oy:1100, becakX:450, ground:1424, bScale:0.99, driver:'karso', passenger:'farida', ride:3.2, pedalRate:0.15, effort:0.84, lamp:0.42},
-  19: {phase:'malam', variant:'jalan', cam:1.52, ox:720, oy:1000, becakX:420, ground:1436, bScale:1.0, driver:'karso', passenger:'farida', ride:2.8, pedalRate:0.14, effort:0.88, lamp:0.5},
-  20: {phase:'malam', variant:'jalan', cam:1.56, ox:420, oy:990, becakX:460, ground:1440, bScale:1.02, driver:'karso', passenger:'farida', ride:2.4, pedalRate:0.13, effort:0.92, lamp:0.55},
-  21: {phase:'malam', variant:'perempatan', cam:1.06, ox:540, oy:1080, becakX:410, ground:1414, bScale:0.97, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.7, lamp:0.8, faridaStand:902},
-  22: {phase:'malam', variant:'perempatan', cam:1.44, ox:780, oy:1020, becakX:330, ground:1434, bScale:1.0, driver:'karso', passenger:null, ride:0, pedalRate:0, effort:0.6, lamp:0.85, faridaStand:838},
-  23: {phase:'malam', variant:'perempatan', cam:1.12, ox:540, oy:1090, becakX:450, ground:1418, bScale:0.98, driver:null, passenger:null, ride:0, pedalRate:0, effort:0, lamp:0, dark:1},
-  24: {phase:'malam', variant:'perempatan', cam:1.1, ox:540, oy:1080, becakX:450, ground:1416, bScale:0.99, driver:'farida', passenger:'karso', ride:0, pedalRate:0, effort:0.15, lamp:1, passStiff:true},
-  25: {phase:'malam', variant:'perempatan', cam:1.3, ox:560, oy:1060, becakX:450, ground:1426, bScale:1.0, driver:'farida', passenger:'karso', ride:5.5, pedalRate:0.26, effort:0.2, lamp:1, passStiff:true},
-  26: {phase:'subuh', variant:'pangkalan', cam:1.0, ox:540, oy:1080, becakX:450, ground:1408, bScale:0.94, driver:'farida', passenger:'karso', ride:8.5, pedalRate:0.3, effort:0.18, lamp:0.35, passStiff:true, sardi:102},
-  27: {phase:'subuh', variant:'jalan', cam:1.05, ox:540, oy:1080, becakX:450, ground:1410, bScale:0.9, driver:'farida', passenger:'karso', ride:7.5, pedalRate:0.28, effort:0.18, lamp:0.3, passStiff:true},
-};
-const SPEAKER: Record<number, string> = {4:'PAK SARDI',5:'KARSO',7:'FARIDA',8:'KARSO',9:'FARIDA',12:'KARSO',13:'FARIDA',16:'KARSO',19:'FARIDA',20:'KARSO',22:'FARIDA',25:'FARIDA'};
-
+const SPEAKER: Record<number, string> = {5: 'RASYID', 6: 'MAK SALMAH', 9: 'TEUNGKU RAHMAN',
+  10: 'RASYID', 11: 'TEUNGKU RAHMAN', 14: 'MAK SALMAH', 18: 'RASYID', 19: 'TEUNGKU RAHMAN',
+  20: 'TEUNGKU RAHMAN', 21: 'TEUNGKU RAHMAN', 24: 'RASYID'};
 const shotStart = (ln: number) => (ln === 1 ? 0 : STARTS[ln] - 12);
-const shotEnd = (ln: number) => (ln === 27 ? TOTAL_FRAMES : STARTS[ln + 1] - 12);
+const shotEnd = (ln: number) => (ln === 28 ? TOTAL_FRAMES : STARTS[ln + 1] - 12);
 
-const Shot: React.FC<{ln: number; g: number}> = ({ln, g}) => {
-  const cfg = SHOTS[ln];
+const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
   const local = g - shotStart(ln);
   const dur = shotEnd(ln) - shotStart(ln);
-  const push = 1 + seg(local, 0, dur) * 0.055;
-  const scroll = local * cfg.ride + ln * 977;
-  const pedalAngle = 0.7 + local * cfg.pedalRate + (cfg.ride === 0 ? 0.35 : 0);
-  const wheelAngle = (scroll / 118) * (180 / Math.PI);
+  const pr = Math.max(0, Math.min(1, local / dur));
   const speaking = g >= STARTS[ln] && g <= STARTS[ln] + DURS[ln];
   const talk = speaking && SPEAKER[ln] ? 0.45 + 0.55 * Math.abs(Math.sin(g * 0.55)) : 0;
-  const belShake = (ln === 15 && g > EVENTS.bel_15 - 6 && g < EVENTS.bel_15 + 42) ||
-                   (ln === 25 && g > EVENTS.bel_25 - 6 && g < EVENTS.bel_25 + 42) ? 1 : 0;
-  const spionEmpty = ln === 17 ? ramp(g, STARTS[17] + 52, STARTS[17] + 78, STARTS[17] + 150, STARTS[17] + 182) : 0;
-  const faridaWalk = ln === 7 ? seg(g, STARTS[7] - 10, STARTS[7] + 58) : 1;
-  const faridaX = cfg.faridaStand !== undefined
-    ? (ln === 7 ? lerp(1030, cfg.faridaStand, faridaWalk) : cfg.faridaStand) : 0;
-  const hover = (ln === 21 || ln === 22) ? 72 + Math.sin(g / 30 * 1.6) * 6 : 0;
-  const darkAmt = cfg.dark ? ramp(g, shotStart(23), shotStart(23) + 26, shotEnd(23) - 18, shotEnd(23)) : 0;
-  const lampNow = ln === 18 ? lerp(0.9, 0.34, seg(g, STARTS[18], STARTS[18] + 90)) : cfg.lamp;
+  const t = g / 30;
+  const plant = Math.sin(t * 2.4) * 0.5 + 0.5; // ritme bungkuk-tancap Mak
+  const rainFront = (amt: number, seed = 3) => <Rain frame={g} amt={amt} seed={seed} front />;
+  switch (ln) {
+    case 1: return (<g>
+      <Sawah phase="hujan" scroll={local * 0.7} frame={g} red={0} />
+      <Rain frame={g} amt={0.9} seed={1} />
+      <Figure who="mak" x={828} ground={1472} scale={0.62} dir={-1} frame={g}
+        lean={42 + plant * 8} handNear={[242, -152 - plant * 26]} handFar={[150, -168]} />
+      <Bibit x={828 - 150 * 0.62} y={1472 - 168 * 0.62} scale={0.62} rot={-14} />
+      <Figure who="rasyid" x={356} ground={1446} scale={1.04} dir={1} frame={g}
+        nod={4} handNear={[112, -316]} />
+      <Umbrella x={356 + 112 * 1.04} y={1446 - 316 * 1.04} open={0} scale={1.18} tilt={11} frame={g} />
+      {rainFront(0.85, 2)}
+    </g>);
+    case 2: { const scroll = local * 6.5; return (<g>
+      <Sawah phase="hujan" scroll={scroll} frame={g} red={0} />
+      <Rain frame={g} amt={0.9} seed={2} />
+      <Figure who="rasyid" x={500} ground={1452} scale={1.06} dir={1} frame={g} backpack
+        walkPhase={scroll / 56} walkAmt={1} nod={Math.sin(t * 0.8) * 4} />
+      <Splashes frame={g} y={1440} amt={0.8} />
+      {rainFront(0.85, 3)}
+    </g>); }
+    case 3: return (<g>
+      <Sawah phase="hujan" scroll={120} frame={g} red={0} variant="petak" />
+      <Rain frame={g} amt={0.85} seed={3} />
+      <Figure who="rasyid" x={292} ground={1436} scale={1.02} dir={1} frame={g} backpack nod={7} />
+      <Figure who="mak" x={706} ground={1464} scale={1.0} dir={-1} frame={g}
+        lean={42 + plant * 9} handNear={[244, -150 - plant * 30]} handFar={[152, -172]} />
+      <Bibit x={706 - 152} y={1464 - 172} scale={0.95} rot={-14} />
+      {rainFront(0.8, 4)}
+    </g>);
+    case 4: return (<g>
+      <Gubuk phase="hujan" frame={g} waterRise={0.04} capingBig />
+      <line x1={540} y1={646} x2={540} y2={772} stroke="#171208" strokeWidth={8} strokeLinecap="round" />
+      <Figure who="mak" x={922} ground={1412} scale={0.5} dir={-1} frame={g}
+        lean={42 + plant * 8} handNear={[242, -154]} handFar={[150, -168]} opacity={0.92} />
+      <Rain frame={g} amt={0.75} seed={4} />
+      {rainFront(0.7, 5)}
+    </g>);
+    case 5: return (<g>
+      <Sawah phase="hujan" scroll={200} frame={g} red={0} variant="petak" />
+      <Rain frame={g} amt={1} seed={5} />
+      <Figure who="mak" x={902} ground={1506} scale={0.86} dir={-1} frame={g}
+        lean={42 + plant * 8} nod={Math.sin(t * 3.2) * 5}
+        handNear={[242, -152 - plant * 26]} handFar={[150, -168]} />
+      <Figure who="rasyid" x={424} ground={1586} scale={1.52} dir={1} frame={g} talk={talk}
+        nod={-3} handNear={[196, -512 + Math.sin(t * 2) * 8]} handFar={[16, -262]} />
+      {rainFront(0.95, 6)}
+    </g>);
+    case 6: return (<g>
+      <Sawah phase="hujan" scroll={260} frame={g} red={0} variant="petak" />
+      <Rain frame={g} amt={0.9} seed={6} />
+      <Figure who="rasyid" x={148} ground={1506} scale={1.06} dir={1} frame={g}
+        nod={6 + seg(local, dur * 0.55, dur) * 9} />
+      <Figure who="mak" x={566} ground={1566} scale={1.46} dir={-1} frame={g} talk={talk}
+        lean={30 + plant * 10} handNear={[238, -176 - plant * 34]} handFar={[150, -210]} />
+      <Bibit x={566 - 150 * 1.46} y={1566 - 210 * 1.46} scale={1.25} rot={-14} />
+      {rainFront(0.85, 7)}
+    </g>);
+    case 7: { const scroll = local * 13.5; return (<g>
+      <Sawah phase="hujan" scroll={scroll} frame={g} red={0} horizon={660} />
+      <Rain frame={g} amt={1} seed={7} />
+      <Figure who="rasyid" x={492} ground={1436} scale={1.04} dir={1} frame={g}
+        walkPhase={scroll / 64} runAmt={1} nod={5} handNear={[124, -332]} />
+      <Umbrella x={492 + 124 * 1.04} y={1436 - 332 * 1.04} open={0} scale={1.12} tilt={34} frame={g} />
+      <Splashes frame={g} y={1420} amt={1} />
+      {rainFront(0.95, 8)}
+    </g>); }
+    case 8: { const open = seg(local, 12, 78); return (<g>
+      <Sawah phase="hujan" scroll={320} frame={g} red={0} variant="petak" />
+      <Rain frame={g} amt={0.95} seed={8} />
+      <Figure who="mak" x={726} ground={1472} scale={1.0} dir={-1} frame={g}
+        lean={lerp(54, 9, ease(open))} nod={lerp(6, -11, ease(open))}
+        handNear={[lerp(248, 96, ease(open)), lerp(-122, -296, ease(open))]}
+        handFar={[lerp(150, 30, ease(open)), lerp(-168, -310, ease(open))]} />
+      {open < 0.5 && <Bibit x={726 - 150} y={1472 - 168} scale={0.95} rot={-14} />}
+      <Figure who="rasyid" x={376} ground={1452} scale={1.04} dir={1} frame={g}
+        nod={-4} handNear={[122, -322]} />
+      <Umbrella x={376 + 122 * 1.04} y={1452 - 322 * 1.04} open={open} scale={1.14} tilt={5} frame={g} />
+      {/* hujan deras di luar lengkung, kering di bawahnya */}
+      <defs><clipPath id="rainL"><rect x={-60} y={-60} width={210} height={2040} /></clipPath>
+      <clipPath id="rainR"><rect x={930} y={-60} width={210} height={2040} /></clipPath></defs>
+      <g clipPath="url(#rainL)"><Rain frame={g} amt={0.95} seed={9} front /></g>
+      <g clipPath="url(#rainR)"><Rain frame={g} amt={0.95} seed={10} front /></g>
+    </g>); }
+    case 9: return (<g>
+      <Sawah phase="hujan" scroll={420} frame={g} red={0} variant="irigasi" />
+      <Rain frame={g} amt={0.85} seed={9} />
+      <Figure who="mak" x={612} ground={1472} scale={0.98} dir={1} frame={g}
+        lean={10} nod={-6} handNear={[70, -300]} handFar={[24, -312]} />
+      <Figure who="rasyid" x={330} ground={1452} scale={1.04} dir={1} frame={g}
+        nod={-5} handNear={[122, -322]} />
+      <Umbrella x={330 + 122 * 1.04} y={1452 - 322 * 1.04} open={1} scale={1.12} tilt={5} frame={g} />
+      <Figure who="teungku" x={824} ground={1396} scale={1.02} dir={-1} frame={g} talk={talk}
+        nod={2} handNear={[192, -438 + Math.sin(t * 1.8) * 6]} />
+      {rainFront(0.8, 11)}
+    </g>);
+    case 10: return (<g>
+      <Sawah phase="hujan" scroll={480} frame={g} red={0} variant="petak" />
+      <Rain frame={g} amt={0.85} seed={10} />
+      <Figure who="teungku" x={946} ground={1526} scale={1.06} dir={-1} frame={g}
+        nod={0} handNear={[30, -252 - seg(local, 10, dur) * 40]} />
+      <Figure who="rasyid" x={452} ground={1606} scale={1.56} dir={1} frame={g} talk={talk}
+        nod={Math.sin(t * 3) * 3.4} handNear={[104, -336]} />
+      <Umbrella x={452 + 104 * 1.56} y={1606 - 336 * 1.56} open={1} scale={1.2} tilt={4} frame={g} />
+      {rainFront(0.75, 12)}
+    </g>);
+    case 11: return (<g>
+      <Sawah phase="hujan" scroll={540} frame={g} red={0} variant="irigasi" />
+      <Rain frame={g} amt={0.62} seed={11} />
+      <Figure who="rasyid" x={196} ground={1486} scale={0.92} dir={1} frame={g}
+        nod={Math.sin(t * 3.4) * 4.4} handNear={[122, -322]} />
+      <Umbrella x={196 + 122 * 0.92} y={1486 - 322 * 0.92} open={1} scale={0.86} tilt={5} frame={g} />
+      <Figure who="mak" x={404} ground={1496} scale={0.86} dir={1} frame={g}
+        lean={12} nod={13} handNear={[64, -306]} />
+      <Figure who="teungku" x={742} ground={1606} scale={1.56} dir={-1} frame={g} talk={talk} nod={3}
+        handNear={[76, -318]} handFar={[-46, -330]} />
+      {rainFront(0.55, 13)}
+    </g>);
+    case 12: return (<g>
+      <Sawah phase="sore" scroll={620} frame={g} red={0.04} variant="petak" />
+      <Rain frame={g} amt={0.34} seed={12} />
+      {/* genangan luas: layar bayangan */}
+      <ellipse cx={540} cy={1618} rx={560} ry={196} fill="#8fa89c" opacity={0.62} />
+      <ellipse cx={540} cy={1618} rx={560} ry={196} fill="none" stroke="#d8e2da" strokeWidth={4} opacity={0.5} />
+      <defs><clipPath id="puddle"><ellipse cx={540} cy={1618} rx={552} ry={188} /></clipPath>
+      <filter id="reflBlur"><feGaussianBlur stdDeviation={3.4} /></filter></defs>
+      <g clipPath="url(#puddle)" opacity={0.58} filter="url(#reflBlur)"
+        transform={`translate(${Math.sin(t * 1.4) * 7} ${2 * 1406}) scale(1 -0.6)`}>
+        <Figure who="mak" x={652} ground={1356} scale={0.8} dir={-1} frame={g}
+          lean={34 + plant * 8} handNear={[242, -154]} handFar={[150, -168]} />
+        <Figure who="rasyid" x={428} ground={1336} scale={0.84} dir={1} frame={g} handNear={[122, -322]} />
+        <Umbrella x={428 + 122 * 0.84} y={1336 - 322 * 0.84} open={1} scale={0.98} tilt={5} frame={g} />
+      </g>
+      {Array.from({length: 22}, (_, i) => {
+        const r = srand(i * 43 + 21);
+        const ph = mod(g * 0.035 + r(), 1);
+        return <ellipse key={i} cx={90 + r() * 900} cy={1490 + r() * 240} rx={5 + ph * 30} ry={2 + ph * 7}
+          fill="none" stroke="#e2ece4" strokeWidth={2.4} opacity={0.6 * (1 - ph)} />;
+      })}
+      <Figure who="mak" x={652} ground={1356} scale={0.8} dir={-1} frame={g}
+        lean={36 + plant * 8} handNear={[242, -152 - plant * 24]} handFar={[150, -168]} />
+      <Figure who="rasyid" x={428} ground={1336} scale={0.84} dir={1} frame={g} nod={3} handNear={[122, -322]} />
+      <Umbrella x={428 + 122 * 0.84} y={1336 - 322 * 0.84} open={1} scale={0.98} tilt={5} frame={g} />
+      {rainFront(0.3, 14)}
+    </g>);
+    case 13: { const redSpread = seg(local, 8, dur - 14);
+      const handIn = seg(local, 6, 52) - seg(local, dur - 46, dur - 8);
+      return (<g>
+      <Sawah phase="sore" scroll={700} frame={g} red={0.1} variant="petak" />
+      <Rain frame={g} amt={0.26} seed={13} />
+      <defs>
+        <clipPath id="leafClip"><path d="M 250 1640 Q 380 1060 806 520 Q 856 470 884 452
+          Q 790 800 612 1200 Q 470 1520 348 1690 Q 276 1700 250 1640 Z" /></clipPath>
+        <linearGradient id="leafRed" x1="0.15" y1="1" x2="0.95" y2="0">
+          <stop offset={Math.max(0, 0.92 - redSpread * 0.72)} stopColor="#3f9e4d" />
+          <stop offset={Math.min(1, 1.02 - redSpread * 0.72)} stopColor="#a83a2c" />
+          <stop offset="1" stopColor="#8e2f24" />
+        </linearGradient>
+      </defs>
+      <g clipPath="url(#leafClip)">
+        <rect x={120} y={380} width={860} height={1380} fill="url(#leafRed)" />
+        {Array.from({length: 12}, (_, i) => (
+          <path key={i} d={`M ${260 + i * 44} ${1560 - i * 88} Q ${430 + i * 36} ${1400 - i * 92} ${620 + i * 22} ${1240 - i * 84}`}
+            fill="none" stroke="#1e4d28" strokeWidth={5} opacity={0.55} strokeLinecap="round" />
+        ))}
+        <path d="M 250 1600 Q 470 1060 856 486" fill="none" stroke="#d8ecc8" strokeWidth={7} opacity={0.65} strokeLinecap="round" />
+        {Array.from({length: 16}, (_, i) => {
+          const r = srand(i * 29 + 31);
+          const px = 330 + r() * 420, py = 620 + r() * 820;
+          return <g key={i}><circle cx={px} cy={py} r={9 + r() * 10} fill="#dcebe8" opacity={0.55} />
+            <circle cx={px - 4} cy={py - 5} r={3.4} fill="#ffffff" opacity={0.85} /></g>;
+        })}
+      </g>
+      <path d="M 250 1640 Q 380 1060 806 520 Q 856 470 884 452 Q 790 800 612 1200 Q 470 1520 348 1690"
+        fill="none" stroke="#e6f0dc" strokeWidth={5} opacity={0.6} strokeLinecap="round" />
+      {/* tangan Mak masuk menyentuh daun lalu menarik diri */}
+      <g transform={`translate(${lerp(330, 0, ease(Math.max(0, Math.min(1, handIn))))} 0)`}>
+        <path fill="#0d1417" d={limb([1180, 1240], [902, 1052], 52, 38)} />
+        <path fill="#07090b" d={limb([902, 1052], [742, 952], 30, 20)} />
+        <circle cx={736} cy={948} r={34} fill="#07090b" />
+        {[0, 1, 2].map(i => (
+          <path key={i} d={`M ${716 - i * 6} ${928 + i * 17} Q ${676 - i * 8} ${916 + i * 19} ${648 - i * 10} ${928 + i * 20}`}
+            fill="none" stroke="#07090b" strokeWidth={15} strokeLinecap="round" />
+        ))}
+        <path d="M 902 1018 Q 830 948 752 916" fill="none" stroke="#e8e4d2" strokeWidth={4} opacity={0.5} strokeLinecap="round" />
+      </g>
+      {rainFront(0.22, 15)}
+    </g>); }
+    case 14: return (<g>
+      <Sawah phase="sore" scroll={760} frame={g} red={0.16} variant="petak" />
+      <Rain frame={g} amt={0.2} seed={14} />
+      <Figure who="rasyid" x={176} ground={1516} scale={1.06} dir={1} frame={g}
+        lean={20} nod={10 - seg(local, 20, 70) * 8} />
+      <Figure who="mak" x={586} ground={1586} scale={1.5} dir={-1} frame={g} talk={talk}
+        lean={14} nod={9} handNear={[214, -306]} handFar={[70, -330]} />
+      {/* daun memerah di tangan Mak */}
+      <g transform={`translate(${586 - 214 * 1.5} ${1586 - 306 * 1.5}) rotate(-32)`}>
+        <path fill="#37934a" d="M 0 0 Q 26 -150 8 -300 Q 66 -160 44 6 Q 20 26 0 0 Z" />
+        <path fill="#a83a2c" d="M 8 -300 Q 40 -212 46 -120 Q 26 -160 12 -196 Q 6 -252 8 -300 Z" />
+        <path d="M 6 -6 Q 20 -150 10 -292" fill="none" stroke="#d8ecc8" strokeWidth={4} opacity={0.7} />
+      </g>
+      {rainFront(0.18, 16)}
+    </g>);
+    case 15: return (<g>
+      <GridSawah phase="kelabu" frame={g} red={lerp(0.22, 0.66, ease(pr))} />
+      <path d="M -60 1506 Q 540 1456 1140 1500 L 1140 1586 Q 540 1540 -60 1590 Z" fill="#403322" />
+      <Figure who="rasyid" x={428} ground={1518} scale={0.64} dir={1} frame={g} nod={5} />
+      <Figure who="mak" x={618} ground={1526} scale={0.6} dir={-1} frame={g}
+        nod={8} handNear={[58, -428]} handFar={[30, -330]} />
+    </g>);
+    case 16: return (<g>
+      <Lumbung frame={g} />
+      <Rat x={626} y={1016} scale={1.06} frame={g} />
+      <Figure who="rasyid" x={216 - seg(local, dur * 0.4, dur) * 26} ground={1466} scale={1.04} dir={1}
+        frame={g} nod={-6} handNear={[94, -544]} handFar={[10, -300]} />
+    </g>);
+    case 17: return (<g>
+      <Gubuk phase="kelabu" frame={g} waterRise={lerp(0.14, 0.96, ease(pr))} />
+      <line x1={884} y1={700} x2={884} y2={792} stroke="#171208" strokeWidth={7} strokeLinecap="round" />
+      <Caping x={884} y={884} scale={0.88} rot={-4} rim="#e2e6da" />
+      <Rain frame={g} amt={0.16} seed={17} />
+    </g>);
+    case 18: return (<g>
+      <Sawah phase="kelabu" scroll={860} frame={g} red={0.62} variant="irigasi" />
+      <Figure who="teungku" x={768} ground={1446} scale={1.04} dir={-1} frame={g}
+        nod={Math.sin(Math.min(1, Math.max(0, (pr - 0.45) / 0.4)) * Math.PI) * 11} />
+      <Figure who="rasyid" x={356} ground={1456} scale={1.04} dir={1} frame={g} talk={talk}
+        nod={13} handNear={[108, -212]} />
+      <Umbrella x={356 + 108 * 1.04} y={1456 - 212 * 1.04} open={0} scale={1.1} tilt={17} frame={g} />
+    </g>);
+    case 19: return (<g>
+      <Sawah phase="kelabu" scroll={920} frame={g} red={0.66} variant="irigasi" />
+      <Figure who="rasyid" x={186} ground={1506} scale={0.96} dir={1} frame={g}
+        nod={-7 + seg(local, dur * 0.35, dur * 0.7) * 15} />
+      <Figure who="mak" x={382} ground={1516} scale={0.88} dir={1} frame={g}
+        nod={11} handNear={[58, -428]} />
+      <Figure who="teungku" x={736} ground={1606} scale={1.56} dir={-1} frame={g} talk={talk} nod={3}
+        handNear={[76, -318]} handFar={[-46, -330]} />
+    </g>);
+    case 20: return (<g>
+      <g transform={`translate(${-pr * 46} 0)`}>
+        <Sawah phase="sore" scroll={980 + pr * 60} frame={g} red={0.68} variant="irigasi" />
+      </g>
+      <Figure who="rasyid" x={346} ground={1456} scale={1.04} dir={1} frame={g}
+        nod={-4 + seg(local, dur * 0.5, dur * 0.85) * 12} />
+      <Figure who="teungku" x={772} ground={1446} scale={1.04} dir={-1} frame={g} talk={talk}
+        nod={2} handNear={[196, -424 + Math.sin(t * 1.6) * 5]} />
+    </g>);
+    case 21: { const release = seg(local, dur * 0.52, dur * 0.78); return (<g>
+      <Sawah phase="sore" scroll={1040} frame={g} red={0.68} variant="irigasi" />
+      <rect x={-60} y={-60} width={1200} height={2040} fill="#1c1a14" opacity={0.34} />
+      <Figure who="mak" x={934} ground={1436} scale={0.72} dir={-1} frame={g}
+        nod={9} handNear={[120, lerp(-452, -318, seg(local, dur * 0.3, dur * 0.75))]} opacity={0.94} />
+      {/* lengan Teungku (jubah) dari kanan, melepas sesudah serah-terima */}
+      <g transform={`translate(${release * 300} ${release * 66})`} opacity={1 - release * 0.25}>
+        <path fill="#11151a" d={limb([1180, 1150], [880, 1046], 58, 42)} />
+        <path fill="#07090b" d={limb([880, 1046], [706, 1006], 32, 22)} />
+        <circle cx={700} cy={1004} r={36} fill="#07090b" />
+        {[0, 1, 2].map(i => (
+          <path key={i} d={`M ${684} ${976 + i * 24} Q ${648} ${968 + i * 26} ${622} ${982 + i * 26}`}
+            fill="none" stroke="#07090b" strokeWidth={16} strokeLinecap="round" />
+        ))}
+        <path d="M 880 1012 Q 800 962 716 966" fill="none" stroke="#e8e4d2" strokeWidth={4.4} opacity={0.5} strokeLinecap="round" />
+      </g>
+      <Wadah x={540} y={1024} scale={1.72} full={1} />
+      {/* lengan Rasyid (jaket) dari kiri menerima, satu wadah frame-exact */}
+      <g>
+        <path fill="#10181c" d={limb([-100, 1180], [206, 1066], 56, 42)} />
+        <path fill="#07090b" d={limb([206, 1066], [382, 1012], 31, 21)} />
+        <circle cx={388} cy={1010} r={35} fill="#07090b" />
+        {[0, 1, 2].map(i => (
+          <path key={i} d={`M ${404} ${982 + i * 24} Q ${440} ${974 + i * 26} ${466} ${988 + i * 26}`}
+            fill="none" stroke="#07090b" strokeWidth={16} strokeLinecap="round" />
+        ))}
+        <path d="M 206 1032 Q 292 974 376 972" fill="none" stroke="#e6f0ea" strokeWidth={4.4} opacity={0.55} strokeLinecap="round" />
+      </g>
+    </g>); }
+    case 22: { const scroll = local * 6.2; return (<g>
+      <Sawah phase="dini" scroll={scroll + 1400} frame={g} red={0.72} />
+      <Rain frame={g} amt={1} seed={22} />
+      <Caping x={318} y={1046} scale={0.8} rot={17} rim="#b9d2e8" />
+      <Figure who="rasyid" x={484} ground={1456} scale={1.06} dir={1} frame={g}
+        walkPhase={scroll / 56} walkAmt={1} nod={12} handNear={[120, -326]} handFar={[-148, -296]} />
+      <Umbrella x={484 + 120 * 1.06} y={1456 - 326 * 1.06} open={0} scale={1.14} tilt={23} frame={g} rim="#b9d2e8" />
+      <Wadah x={484 - 148 * 1.06} y={1456 - 296 * 1.06 + 34} scale={0.74} full={1} />
+      <Splashes frame={g} y={1446} amt={0.9} />
+      {rainFront(0.95, 23)}
+    </g>); }
+    case 23: {
+      const p1 = ease(seg(local, 4, dur * 0.34));
+      const p2 = ease(seg(local, dur * 0.36, dur * 0.64));
+      const p3 = seg(local, dur * 0.66, dur * 0.98);
+      const umbX = lerp(548, 648, p1), umbY = lerp(1116, 1236, p1);
+      const capX = lerp(306, 648, p2), capY = lerp(1042, 1406, p2);
+      const hand: Pt = p2 < 1 && p1 >= 1
+        ? [(capX - 420) + 60, capY - 1456 - 30]
+        : p1 < 1 ? [umbX - 420, umbY - 1456]
+        : [150 + Math.sin(p3 * Math.PI * 3) * 56, -268 + Math.cos(p3 * Math.PI * 3) * 30];
+      return (<g>
+      <Sawah phase="dini" scroll={1900} frame={g} red={0.78} variant="petak" />
+      <Rain frame={g} amt={0.95} seed={23} />
+      {p2 < 1 && <Caping x={capX} y={capY} scale={lerp(0.8, 0.92, p2)} rot={lerp(17, -3, p2)} rim="#b9d2e8" />}
+      <Figure who="rasyid" x={420} ground={1456} scale={1.04} dir={1} frame={g}
+        lean={p3 > 0 ? 34 : 40} nod={14} handNear={hand} handFar={[-120, -300]} />
+      <Umbrella x={umbX} y={umbY} open={0} scale={1.1} tilt={lerp(20, 5, p1)} frame={g} rim="#b9d2e8" gripHand={p1 < 0.98} />
+      {p2 >= 1 && <Caping x={648} y={1406} scale={0.92} rot={-3} rim="#b9d2e8" />}
+      {p3 > 0 && <Wadah x={420 + hand[0] - 52} y={1456 + hand[1] + 52} scale={0.72}
+        rot={-34 * Math.sin(p3 * Math.PI)} full={1 - p3 * 0.92} />}
+      {/* lingkaran beras kuning ditabur melingkar */}
+      {Array.from({length: 64}, (_, i) => {
+        if (i / 64 > p3) return null;
+        const a = (i / 64) * Math.PI * 2;
+        const r = srand(i * 19 + 41);
+        return <ellipse key={i} cx={648 + Math.cos(a) * (238 + r() * 26)}
+          cy={1448 + Math.sin(a) * (50 + r() * 10)} rx={8} ry={3.6}
+          fill={i % 3 ? '#e8c85a' : '#f2d878'} opacity={0.95} />;
+      })}
+      {p3 > 0 && p3 < 1 && Array.from({length: 18}, (_, i) => {
+        const r = srand(i * 27 + 51);
+        const ph = mod(g * 0.06 + r(), 1);
+        return <circle key={i} cx={560 + r() * 220} cy={1180 + ph * 240} r={3.6}
+          fill="#f2d878" opacity={0.9 * (1 - ph)} />;
+      })}
+      {rainFront(0.9, 24)}
+    </g>); }
+    case 24: { const turn = Math.sin(Math.min(1, Math.max(0, (pr - 0.3) / 0.55)) * Math.PI); return (<g>
+      <Sawah phase="dini" scroll={2100} frame={g} red={0.8} variant="irigasi" />
+      <Rain frame={g} amt={0.95} seed={24} />
+      <Umbrella x={918} y={1210} open={0} scale={0.74} tilt={5} frame={g} rim="#b9d2e8" gripHand={false} />
+      <Caping x={918} y={1396} scale={0.62} rot={-3} rim="#b9d2e8" />
+      <Figure who="rasyid" x={486} ground={1626} scale={1.62} dir={1} frame={g} talk={talk}
+        nod={8 - turn * 19} handNear={[152, -336]} fistNear />
+      {rainFront(0.95, 25)}
+    </g>); }
+    case 25: return (<g>
+      <Sawah phase="dini" scroll={2300} frame={g} red={0.84} variant="irigasi" horizon={700} />
+      <rect x={-60} y={-60} width={1200} height={2040} fill="#e8dec6" opacity={pr * 0.22} />
+      <ellipse cx={840} cy={680} rx={560} ry={300} fill="#f4ecd2" opacity={pr * 0.4} />
+      <Rain frame={g} amt={lerp(0.8, 0.04, ease(pr))} seed={25} />
+      <Umbrella x={826} y={1186} open={0} scale={0.76} tilt={5} frame={g} rim="#cfe0ea" gripHand={false} />
+      <Caping x={826} y={1376} scale={0.64} rot={-3} rim="#cfe0ea" />
+      <Figure who="rasyid" x={296} ground={1416} scale={0.74} dir={1} frame={g}
+        nod={7} handNear={[138, -330]} fistNear />
+      {rainFront(lerp(0.75, 0.03, ease(pr)), 26)}
+    </g>);
+    case 26: return (<g>
+      <GridSawah phase="fajar" frame={g} red={1} />
+      <path d="M -60 1506 Q 540 1456 1140 1500 L 1140 1586 Q 540 1540 -60 1590 Z" fill="#4e3d2a" />
+      <Figure who="rasyid" x={386} ground={1518} scale={0.62} dir={1} frame={g} nod={6} />
+      <Figure who="mak" x={548} ground={1526} scale={0.58} dir={1} frame={g}
+        nod={9} handNear={[58, -428]} />
+      <Figure who="teungku" x={700} ground={1520} scale={0.62} dir={1} frame={g} nod={4} />
+    </g>);
+    case 27: return (<g>
+      <Sawah phase="fajar" scroll={2600} frame={g} red={1} variant="petak" horizon={700} />
+      {/* lingkaran padi hijau segar BESAR tengah frame */}
+      <ellipse cx={540} cy={1268} rx={452} ry={168} fill="#2f8540" />
+      <ellipse cx={540} cy={1252} rx={404} ry={142} fill="#3c9c4e" />
+      {Array.from({length: 90}, (_, i) => {
+        const r = srand(i * 37 + 61);
+        const a = r() * Math.PI * 2, rad = Math.sqrt(r());
+        const x = 540 + Math.cos(a) * rad * 410, y = 1258 + Math.sin(a) * rad * 138;
+        const h = 44 + r() * 52;
+        return (
+          <g key={i} stroke={i % 3 ? '#5cc468' : '#7ce08a'} strokeWidth={4.4} strokeLinecap="round" fill="none">
+            <path d={`M ${x} ${y} Q ${x - 10} ${y - h * 0.6} ${x - 18} ${y - h}`} />
+            <path d={`M ${x} ${y} Q ${x + 2} ${y - h * 0.7} ${x + 4} ${y - h * 1.14}`} />
+            <path d={`M ${x} ${y} Q ${x + 12} ${y - h * 0.6} ${x + 20} ${y - h * 0.9}`} />
+          </g>
+        );
+      })}
+      {/* lingkaran beras kuning di tepi */}
+      {Array.from({length: 72}, (_, i) => {
+        const a = (i / 72) * Math.PI * 2;
+        const r = srand(i * 19 + 71);
+        return <ellipse key={i} cx={540 + Math.cos(a) * (452 + r() * 22)}
+          cy={1268 + Math.sin(a) * (168 + r() * 10)} rx={9} ry={4}
+          fill={i % 3 ? '#e8c85a' : '#f2d878'} />;
+      })}
+      <line x1={540} y1={1160} x2={540} y2={1346} stroke="#0a0d0f" strokeWidth={13} strokeLinecap="round" />
+      <Caping x={540} y={1286} scale={1.0} rot={-3} rim="#f2ecd8" />
+      <Umbrella x={540} y={1160} open={1} scale={1.28} tilt={3} frame={g} rim="#f2ecd8" gripHand={false} />
+      <Figure who="rasyid" x={152} ground={1466} scale={0.56} dir={1} frame={g} nod={5} opacity={0.96} />
+      <Figure who="mak" x={928} ground={1472} scale={0.54} dir={-1} frame={g}
+        nod={8} handNear={[58, -428]} opacity={0.96} />
+    </g>);
+    case 28: return (<g>
+      <Sawah phase="fajar" scroll={2800} frame={g} red={1} horizon={740} />
+      {/* bookend Shot 1: komposisi pematang sama, isi berubah */}
+      <ellipse cx={452} cy={1328} rx={348} ry={122} fill="#2f8540" />
+      <ellipse cx={452} cy={1316} rx={308} ry={104} fill="#3c9c4e" />
+      {Array.from({length: 56}, (_, i) => {
+        const r = srand(i * 41 + 81);
+        const a = r() * Math.PI * 2, rad = Math.sqrt(r());
+        const x = 452 + Math.cos(a) * rad * 308, y = 1320 + Math.sin(a) * rad * 100;
+        const h = 36 + r() * 42;
+        return <path key={i} d={`M ${x} ${y} Q ${x + 3} ${y - h * 0.7} ${x + 5} ${y - h}`}
+          fill="none" stroke="#5cc468" strokeWidth={4.2} strokeLinecap="round" />;
+      })}
+      {Array.from({length: 56}, (_, i) => {
+        const a = (i / 56) * Math.PI * 2;
+        return <ellipse key={i} cx={452 + Math.cos(a) * 352} cy={1328 + Math.sin(a) * 124}
+          rx={8} ry={3.6} fill="#e8c85a" />;
+      })}
+      <line x1={452} y1={1196} x2={452} y2={1366} stroke="#0a0d0f" strokeWidth={12} strokeLinecap="round" />
+      <Caping x={452} y={1338} scale={0.86} rot={-3} rim="#f2ecd8" />
+      <Umbrella x={452} y={1196} open={1} scale={1.14} tilt={3} frame={g} rim="#f2ecd8" gripHand={false} />
+      <Figure who="rasyid" x={828} ground={1446} scale={0.6} dir={-1} frame={g} nod={6} />
+      <Figure who="mak" x={936} ground={1454} scale={0.57} dir={-1} frame={g}
+        nod={9} handNear={[58, -428]} />
+      <Figure who="teungku" x={1032} ground={1448} scale={0.6} dir={-1} frame={g} nod={4} />
+    </g>);
+    default: return <g />;
+  }
+};
+
+/* kamera: rotasi skala — tidak ada 2 shot berurutan skala+sudut sama */
+const CAM: Record<number, {s: number; ox: number; oy: number; push: number}> = {
+  1: {s: 1.0, ox: 540, oy: 1080, push: 0.02}, 2: {s: 1.12, ox: 520, oy: 1100, push: 0.03},
+  3: {s: 1.08, ox: 540, oy: 1120, push: 0.04}, 4: {s: 1.22, ox: 540, oy: 920, push: 0.07},
+  5: {s: 1.18, ox: 460, oy: 1020, push: 0.03}, 6: {s: 1.14, ox: 580, oy: 1040, push: 0.03},
+  7: {s: 0.94, ox: 540, oy: 980, push: 0.04}, 8: {s: 1.1, ox: 540, oy: 1080, push: 0.06},
+  9: {s: 1.04, ox: 540, oy: 1100, push: 0.03}, 10: {s: 1.2, ox: 500, oy: 1000, push: 0.03},
+  11: {s: 1.16, ox: 700, oy: 1020, push: 0.03}, 12: {s: 1.02, ox: 540, oy: 1160, push: 0.05},
+  13: {s: 1.18, ox: 560, oy: 1040, push: 0.07}, 14: {s: 1.16, ox: 560, oy: 1020, push: 0.03},
+  15: {s: 1.0, ox: 540, oy: 1080, push: -0.05}, 16: {s: 1.1, ox: 540, oy: 1100, push: 0.04},
+  17: {s: 1.14, ox: 560, oy: 1140, push: 0.03}, 18: {s: 1.08, ox: 540, oy: 1100, push: 0.03},
+  19: {s: 1.18, ox: 700, oy: 1020, push: 0.03}, 20: {s: 1.06, ox: 560, oy: 1100, push: 0.03},
+  21: {s: 1.2, ox: 540, oy: 1040, push: 0.06}, 22: {s: 1.12, ox: 520, oy: 1100, push: 0.03},
+  23: {s: 1.12, ox: 560, oy: 1120, push: 0.06}, 24: {s: 1.22, ox: 520, oy: 1000, push: 0.02},
+  25: {s: 0.98, ox: 540, oy: 1080, push: 0.01}, 26: {s: 1.0, ox: 540, oy: 1080, push: -0.05},
+  27: {s: 1.14, ox: 540, oy: 1080, push: 0.05}, 28: {s: 1.0, ox: 540, oy: 1080, push: -0.04},
+};
+
+const Shot: React.FC<{ln: number; g: number}> = ({ln, g}) => {
+  const cfg = CAM[ln];
+  const local = g - shotStart(ln);
+  const dur = shotEnd(ln) - shotStart(ln);
+  const push = 1 + seg(local, 0, dur) * cfg.push;
+  const hush = ln === 25 ? seg(g, EVENTS.hush_start, EVENTS.hush_start + 18) * 0.35 : 0;
   return (
-    <AbsoluteFill style={{background: '#0a0e14', overflow: 'hidden'}}>
-      <div style={{position: 'absolute', inset: 0, transform: `scale(${cfg.cam * push})`,
+    <AbsoluteFill style={{background: '#10161a', overflow: 'hidden'}}>
+      <div style={{position: 'absolute', inset: 0, transform: `scale(${cfg.s * push})`,
                    transformOrigin: `${cfg.ox}px ${cfg.oy}px`}}>
-        <Street phase={cfg.phase} scroll={scroll} frame={g} variant={cfg.variant} lampPool={lampNow} />
         <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-          <defs>
-            <radialGradient id="lampGlow">
-              <stop offset="0%" stopColor="#f6dfae" stopOpacity={0.9} />
-              <stop offset="45%" stopColor="#e8c98a" stopOpacity={0.32} />
-              <stop offset="100%" stopColor="#e8c98a" stopOpacity={0} />
-            </radialGradient>
-            <linearGradient id="lampCone" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#f6dfae" stopOpacity={0.5} />
-              <stop offset="100%" stopColor="#f6dfae" stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          {cfg.sardi !== undefined && (
-            <Standing who="sardi" x={cfg.sardi} ground={cfg.ground + 4} scale={0.96} dir={1} frame={g}
-              talk={SPEAKER[ln] === 'PAK SARDI' ? talk : 0}
-              arm={ln === 4 ? 'point' : ln === 26 ? 'wave' : 'hold'}
-              nod={ln === 4 ? 3 : 0} />
-          )}
-          <Becak x={cfg.becakX} ground={cfg.ground} scale={cfg.bScale} frame={g}
-            pedalAngle={pedalAngle} wheelAngle={wheelAngle} lamp={lampNow}
-            driver={cfg.driver} passenger={cfg.passenger}
-            talkDriver={SPEAKER[ln] === 'KARSO' && cfg.driver === 'karso' ? talk : 0}
-            talkPass={SPEAKER[ln] === 'FARIDA' && cfg.passenger === 'farida' ? talk : 0}
-            effort={cfg.effort} spionEmpty={spionEmpty} belShake={belShake}
-            driverHeadDir={ln === 20 || ln === 21 ? -1 : 1} passStiff={cfg.passStiff} />
-          {cfg.karsoStand !== undefined && (
-            <Standing who="karso" x={cfg.karsoStand} ground={cfg.ground + 4} scale={0.99}
-              dir={ln === 4 || ln === 5 ? -1 : 1} frame={g}
-              talk={SPEAKER[ln] === 'KARSO' ? talk : 0}
-              arm={ln === 3 ? 'hold' : 'idle'} nod={ln === 2 ? 5 : 0} />
-          )}
-          {cfg.faridaStand !== undefined && (
-            <Standing who="farida" x={faridaX} ground={cfg.ground + 4} scale={0.97} dir={-1} frame={g}
-              talk={SPEAKER[ln] === 'FARIDA' ? talk : 0}
-              walkPhase={(1030 - faridaX) / 54} walkAmt={ln === 7 && faridaWalk < 1 ? 1 : 0}
-              arm={ln === 9 ? 'money' : ln === 22 ? 'point' : 'hold'}
-              hover={hover} money={ln === 9} nod={ln === 21 || ln === 22 ? 2 : 0} />
-          )}
-          {/* uang dingin di saku Karso (b18): kilau dingin kecil di saku */}
-          {ln === 18 && (
-            <g opacity={0.5 + 0.5 * Math.sin(g * 0.3)}>
-              <circle cx={cfg.becakX - 196 * cfg.bScale} cy={cfg.ground - 392 * cfg.bScale} r={26} fill="#bcd6f2" opacity={0.28} />
-              <rect x={cfg.becakX - 222 * cfg.bScale} y={cfg.ground - 408 * cfg.bScale} width={52} height={24} rx={3}
-                fill="#cfd8e2" opacity={0.75} transform={`rotate(-10 ${cfg.becakX - 196 * cfg.bScale} ${cfg.ground - 396 * cfg.bScale})`} />
-            </g>
-          )}
-        </svg>
-        {cfg.wall && <WallShadow frame={g} pedalAngle={pedalAngle} />}
-        <Foreground scroll={scroll} frame={g} phase={cfg.phase} />
-      </div>
-      {darkAmt > 0 && <AbsoluteFill style={{background: '#02040a', opacity: darkAmt * 0.94}} />}
-      {/* grade + vignette */}
-      <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
-        <defs>
+          <Scene ln={ln} g={g} />
+          {/* foreground blur dilewati kamera */}
+          <defs><filter id="fgBlur"><feGaussianBlur stdDeviation={9} /></filter>
           <radialGradient id="vig2" cx="50%" cy="46%" r="78%">
             <stop offset="56%" stopColor="#000" stopOpacity={0} />
-            <stop offset="100%" stopColor="#000" stopOpacity={0.5} />
-          </radialGradient>
-        </defs>
-        <rect x={0} y={0} width={1080} height={1920} fill="url(#vig2)" />
-      </svg>
+            <stop offset="100%" stopColor="#000" stopOpacity={0.46} />
+          </radialGradient></defs>
+          <g filter="url(#fgBlur)" opacity={0.75}>
+            <circle cx={-120} cy={110} r={150} fill="#06090b" opacity={0.36} />
+            <circle cx={1190} cy={70} r={124} fill="#06090b" opacity={0.5} />
+          </g>
+          <ellipse cx={540} cy={1960} rx={840} ry={230} fill="#000" opacity={0.26} filter="url(#fgBlur)" />
+          <rect x={0} y={0} width={1080} height={1920} fill="url(#vig2)" />
+        </svg>
+      </div>
+      {hush > 0 && <AbsoluteFill style={{background: '#05080e', opacity: hush}} />}
     </AbsoluteFill>
   );
 };
@@ -964,46 +1438,46 @@ const Subtitles: React.FC<{g: number}> = ({g}) => {
     <div style={{position: 'absolute', left: 0, right: 0, bottom: 118, display: 'flex',
                  flexDirection: 'column', alignItems: 'center', gap: 6, padding: '0 64px'}}>
       {isDialog && (
-        <div style={{fontFamily: 'Georgia, serif', fontSize: 30, letterSpacing: 5, color: '#e8c98a',
+        <div style={{fontFamily: 'Georgia, serif', fontSize: 30, letterSpacing: 5, color: '#e8c85a',
                      textShadow: '0 2px 10px #000'}}>{sub.speaker}</div>
       )}
       <div style={{fontFamily: 'Georgia, serif', fontWeight: 'bold', fontSize: 47, lineHeight: 1.28,
                    textAlign: 'center', whiteSpace: 'pre-line',
-                   color: isDialog ? '#ffd968' : '#f4efe2',
+                   color: isDialog ? '#ffd968' : '#f4f6ee',
                    textShadow: '0 3px 0 #000, 0 0 22px rgba(0,0,0,0.9)'}}>{sub.text}</div>
     </div>
   );
 };
 
-export const BecakVideo: React.FC = () => {
+export const PayungVideo: React.FC = () => {
   const g = useCurrentFrame();
-  let ln = 27;
-  for (let i = 1; i <= 27; i++) if (g >= shotStart(i) && g < shotEnd(i)) { ln = i; break; }
-  const endcard = seg(g, EVENTS.endcard + 8, EVENTS.endcard + 34);
+  let ln = 28;
+  for (let i = 1; i <= 28; i++) if (g >= shotStart(i) && g < shotEnd(i)) { ln = i; break; }
+  const endcard = seg(g, EVENTS.endcard + 6, EVENTS.endcard + 32);
   return (
-    <AbsoluteFill style={{background: '#0a0e14'}}>
+    <AbsoluteFill style={{background: '#10161a'}}>
       <Shot ln={ln} g={g} />
       {endcard < 0.5 && (
         <div style={{position: 'absolute', top: 54, left: 0, right: 0, textAlign: 'center',
                      fontFamily: 'Georgia, serif', fontSize: 31, letterSpacing: 6,
-                     color: 'rgba(244,239,226,0.88)', textShadow: '0 2px 12px #000'}}>
-          JANGAN ANTAR FARIDA KE PEREMPATAN ITU
+                     color: 'rgba(244,246,238,0.92)', textShadow: '0 2px 12px #000'}}>
+          JANGAN MEMBAWA PAYUNG KE SAWAH
         </div>
       )}
       <Subtitles g={g} />
       {endcard > 0 && (
-        <AbsoluteFill style={{background: `rgba(4,6,12,${endcard * 0.88})`, display: 'flex',
+        <AbsoluteFill style={{background: `rgba(8,12,10,${endcard * 0.9})`, display: 'flex',
                               flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 30}}>
-          <div style={{fontFamily: 'Georgia, serif', fontWeight: 'bold', fontSize: 64, lineHeight: 1.3,
-                       textAlign: 'center', color: '#f4efe2', padding: '0 90px'}}>
-            JANGAN ANTAR FARIDA<br />KE PEREMPATAN ITU
+          <div style={{fontFamily: 'Georgia, serif', fontWeight: 'bold', fontSize: 62, lineHeight: 1.3,
+                       textAlign: 'center', color: '#f4f6ee', padding: '0 90px'}}>
+            JANGAN MEMBAWA<br />PAYUNG KE SAWAH
           </div>
-          <div style={{fontFamily: 'Georgia, serif', fontSize: 38, letterSpacing: 8, color: '#e8c98a'}}>— TAMAT —</div>
-          <div style={{fontFamily: 'Georgia, serif', fontSize: 36, color: '#cfd6e2', textAlign: 'center', padding: '0 90px'}}>
+          <div style={{fontFamily: 'Georgia, serif', fontSize: 38, letterSpacing: 8, color: '#e8c85a'}}>— TAMAT —</div>
+          <div style={{fontFamily: 'Georgia, serif', fontSize: 36, color: '#d8e2da', textAlign: 'center', padding: '0 90px'}}>
             Follow Siluet Malam Stories — satu video, satu larangan 🌑
           </div>
-          <div style={{fontFamily: 'Georgia, serif', fontSize: 32, color: '#93a7cc', textAlign: 'center', padding: '0 90px'}}>
-            Kirim ke teman yang sering pulang tengah malam.
+          <div style={{fontFamily: 'Georgia, serif', fontSize: 32, color: '#a8bcae', textAlign: 'center', padding: '0 90px'}}>
+            Kirim ke teman yang berani melanggar pantangan kampung.
           </div>
         </AbsoluteFill>
       )}
