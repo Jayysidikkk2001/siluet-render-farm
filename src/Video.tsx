@@ -64,8 +64,8 @@ const HEAD_PATH =
 type Who = 'rasyid' | 'mak' | 'teungku';
 const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string; frame?: number}> =
 ({who, dir, talk = 0, nod = 0, scale = 1.24, rim = '#dfe9e4', frame = 0}) => {
-  const sx = who === 'rasyid' ? 1.02 : who === 'mak' ? 0.97 : 0.93;
-  const sy = who === 'teungku' ? 1.06 : 1.0;
+  const sx = who === 'rasyid' ? 1.12 : who === 'mak' ? 1.06 : 1.04;
+  const sy = 0.84;
   const fill = '#07090b';
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const P = who === 'rasyid'
@@ -214,10 +214,10 @@ const Figure: React.FC<{
   const clothDark = '#050607';
   // lebar torso per titik spine [pinggul, pinggang, dada, bahu]: back/front
   const W = who === 'rasyid'
-    ? {back: [70, 60, 68, 54], front: [66, 58, 72, 50]}
+    ? {back: [66, 63, 65, 54], front: [62, 60, 66, 50]}
     : who === 'mak'
-    ? {back: [78, 68, 70, 56], front: [74, 66, 74, 52]}
-    : {back: [68, 58, 66, 52], front: [64, 56, 68, 48]};
+    ? {back: [74, 70, 70, 56], front: [70, 68, 72, 52]}
+    : {back: [64, 61, 63, 52], front: [60, 58, 64, 48]};
   const backPts = spine.map((p, i) => {
     const n = nrm(spineAng[i]);
     return [p[0] - n[0] * W.back[i], p[1] - n[1] * W.back[i]] as Pt;
@@ -280,8 +280,8 @@ const Figure: React.FC<{
       <g key={far ? 'f' : 'n'}>
         <ellipse cx={sh[0]} cy={sh[1] + 6} rx={31} ry={34} fill={far ? clothDark : cloth}
           transform={`rotate(${leanEff * 0.7} ${sh[0]} ${sh[1]})`} />
-        <path fill={far ? clothDark : cloth} d={limb(sh, elbow, 32, 24)} />
-        <path fill={far ? clothDark : cloth} d={limb(elbow, wrist, 23, 18)} />
+        <path fill={far ? clothDark : cloth} d={limb(sh, elbow, 28, 21)} />
+        <path fill={far ? clothDark : cloth} d={limb(elbow, wrist, 20, 16)} />
         <path fill={fill} d={limb(wrist, hand, 15, 12)} />
         <Hand x={hand[0]} y={hand[1]} angle={ang} fist={gripping || (fistNear && !far)} rim={rim} />
       </g>
@@ -305,7 +305,7 @@ const Figure: React.FC<{
     const bootTop: Pt = [lerp(L.ankle[0], L.knee[0], 0.52), lerp(L.ankle[1], L.knee[1], 0.52)];
     return (
       <g>
-        <path fill={c} d={limb(L.hipJ, L.knee, far ? 33 : 36, far ? 27 : 29)} />
+        <path fill={c} d={limb(L.hipJ, L.knee, far ? 29 : 32, far ? 24 : 26)} />
         <path fill={c} d={limb(L.knee, bootTop, far ? 27 : 30, 23)} />
         {/* gulungan celana di betis */}
         <ellipse cx={bootTop[0]} cy={bootTop[1]} rx={28} ry={11} fill={c} />
@@ -360,7 +360,7 @@ const Figure: React.FC<{
   ];
   const headC: Pt = [
     shoulder[0] + Math.sin((leanEff * Math.PI) / 180) * 23 + nrm(leanEff)[0] * 7,
-    shoulder[1] - Math.cos((leanEff * Math.PI) / 180) * 23 + nrm(leanEff)[1] * 7,
+    shoulder[1] - Math.cos((leanEff * Math.PI) / 180) * 12 + nrm(leanEff)[1] * 7,
   ];
 
   return (
@@ -391,10 +391,10 @@ const Figure: React.FC<{
           return [p[0] + n[0] * off, p[1] + n[1] * off] as Pt;
         });
         return <path key={i} d={smooth(pts)} fill="none" stroke="#000" strokeWidth={3}
-          opacity={0.16} strokeLinecap="round" />;
+          opacity={0.07} strokeLinecap="round" />;
       })}
-      <path d={smooth(frontPts)} fill="none" stroke={rim} strokeWidth={2.4} opacity={0.34} strokeLinecap="round" />
-      <path d={smooth(backPts)} fill="none" stroke={rim} strokeWidth={2.6} opacity={bend > 0.25 ? 0.5 : 0.26} strokeLinecap="round" />
+      <path d={smooth(frontPts)} fill="none" stroke={rim} strokeWidth={2.2} opacity={0.2} strokeLinecap="round" />
+      <path d={smooth(backPts)} fill="none" stroke={rim} strokeWidth={2.4} opacity={bend > 0.25 ? 0.32 : 0.18} strokeLinecap="round" />
       {who === 'rasyid' && (
         <g>
           {/* kerah tegak + resleting mengikuti dada */}
@@ -442,6 +442,13 @@ const Figure: React.FC<{
           Q ${frontPts[0][0] + 44} ${frontPts[0][1] + 6} ${frontPts[1][0] + 10} ${frontPts[1][1]}
           Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
       )}
+      <ellipse cx={hip[0]} cy={hip[1] + 18} rx={74} ry={52} fill="#07090b" />
+      {who === 'mak' && bend > 0.35 && handNear && (
+        <path fill="#07090b" d={`M ${spine[2][0]} ${spine[2][1]}
+          L ${handNear[0] - 6} ${handNear[1] - 10}
+          Q ${hip[0] + 116} ${(hip[1] - 44) / 2} ${hip[0] + 96} -38
+          L ${hip[0] - 88} -40 Q ${hip[0] - 104} ${hip[1] + 40} ${spine[1][0]} ${spine[1][1]} Z`} />
+      )}
       {who === 'rasyid' ? legDraw(false)
         : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}</g>)
         : (<g>{skirt(-44, '#07090b')}
@@ -457,7 +464,7 @@ const Figure: React.FC<{
         Q ${headC[0] - 20} ${headC[1] + 26} ${headC[0] - 6} ${headC[1] + 8}
         L ${headC[0] + 16} ${headC[1] + 14} Q ${frontPts[3][0] + 4} ${frontPts[3][1] + 18} ${frontPts[3][0] - 8} ${frontPts[3][1] + 26}
         Q ${shoulder[0]} ${shoulder[1] + 22} ${backPts[3][0] + 10} ${backPts[3][1] + 10} Z`} />
-      <path fill={fill} d={limb([shoulder[0] + 2, shoulder[1] - 4], [headC[0] + 2, headC[1] + 16], 24, 20)} />
+      <path fill={fill} d={limb([shoulder[0] + 2, shoulder[1] - 4], [headC[0] + 2, headC[1] + 20], 30, 26)} />
       <g transform={`translate(${headC[0]} ${headC[1]})`}>
         <Head who={who} dir={1} talk={talk}
           nod={nod + Math.sin(t * 0.9 + x) * 1.5 - leanEff * 0.42}
