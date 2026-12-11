@@ -214,7 +214,7 @@ const Figure: React.FC<{
   const clothDark = '#050607';
   // lebar torso per titik spine [pinggul, pinggang, dada, bahu]: back/front
   const W = who === 'rasyid'
-    ? {back: [66, 63, 65, 54], front: [62, 60, 66, 50]}
+    ? {back: [68, 66, 66, 54], front: [64, 63, 67, 50]}
     : who === 'mak'
     ? {back: [74, 70, 70, 56], front: [70, 68, 72, 52]}
     : {back: [64, 61, 63, 52], front: [60, 58, 64, 48]};
@@ -327,11 +327,11 @@ const Figure: React.FC<{
     const kneeF = legNear.knee;
     return (
       <g>
-        <path fill={col} d={`M ${backPts[0][0] - 10} ${backPts[0][1] - 52}
-          Q ${hemBack + 2} ${(hip[1] + hemY) / 2} ${hemBack + hemSway * 0.4} ${hemY}
+        <path fill={col} d={`M ${backPts[0][0] - 6} ${backPts[0][1] - 18}
+          Q ${hemBack + 26} ${(hip[1] + hemY) / 2} ${hemBack + 18 + hemSway * 0.4} ${hemY}
           Q ${(hemBack + hemFront) / 2 + hemSway} ${hemY + 16 + Math.sin(t * 2.2) * 3} ${hemFront + hemSway * 0.4} ${hemY}
-          Q ${Math.min(hemFront + 6, Math.max(hemFront - 16, kneeF[0] + 24))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 10} ${frontPts[0][1] - 52}
-          Q ${hip[0]} ${hip[1] - 30} ${backPts[0][0] - 10} ${backPts[0][1] - 52} Z`} />
+          Q ${Math.min(hemFront + 6, Math.max(hemFront - 16, kneeF[0] + 24))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 6} ${frontPts[0][1] - 18}
+          Q ${hip[0]} ${hip[1] - 30} ${backPts[0][0] - 6} ${backPts[0][1] - 18} Z`} />
         {[0.22, 0.45, 0.68].map((f, i) => (
           <path key={i} d={`M ${lerp(backPts[0][0], frontPts[0][0], f)} ${hip[1] + 6}
             Q ${lerp(hemBack, hemFront, f) + hemSway * 0.3} ${(hip[1] + hemY) / 2}
@@ -421,10 +421,6 @@ const Figure: React.FC<{
             Q ${backPts[3][0]} ${backPts[3][1] + 14} ${backPts[3][0] + 6} ${backPts[3][1] - 6} Z`} />
           <path d={`M ${frontPts[3][0] - 4} ${frontPts[3][1] + 8} Q ${frontPts[2][0] + 2} ${frontPts[2][1] + 40} ${spine[1][0] + 22} ${spine[1][1] + 52}`}
             fill="none" stroke={rim} strokeWidth={2} opacity={0.34} strokeLinecap="round" />
-          <path fill="#0a0e10" d={`M ${backPts[3][0] + 2} ${backPts[3][1] + 6}
-            Q ${backPts[3][0] - 26} ${shoulder[1] + 110} ${backPts[3][0] - 18 + sway} ${hip[1] + 118}
-            Q ${backPts[3][0] + 8 + sway} ${hip[1] + 128} ${backPts[2][0] + 6} ${backPts[2][1] + 40}
-            Q ${backPts[3][0] + 14} ${backPts[3][1] + 30} ${backPts[3][0] + 2} ${backPts[3][1] + 6} Z`} />
         </g>
       )}
       {who === 'teungku' && (
@@ -436,17 +432,17 @@ const Figure: React.FC<{
       )}
       {who === 'mak' && bend > 0.35 && (
         <path fill="#07090b" d={`M ${backPts[3][0]} ${backPts[3][1]}
-          Q ${backPts[2][0] - 34} ${backPts[2][1] + 30} ${hip[0] - 96} ${hip[1] + 90}
-          Q ${hip[0] - 104} ${(hip[1] - 44) / 2} ${hip[0] - 88} -40
+          Q ${backPts[2][0] - 18} ${backPts[2][1] + 46} ${hip[0] - 72} ${hip[1] + 128}
+          Q ${hip[0] - 92} ${(hip[1] - 44) / 2} ${hip[0] - 80} -40
           Q ${hip[0] + 30} -16 ${hip[0] + 104} -38
           Q ${frontPts[0][0] + 44} ${frontPts[0][1] + 6} ${frontPts[1][0] + 10} ${frontPts[1][1]}
           Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
       )}
-      <ellipse cx={hip[0]} cy={hip[1] + 18} rx={74} ry={52} fill="#07090b" />
+      <ellipse cx={hip[0]} cy={hip[1] + 14} rx={50} ry={36} fill="#07090b" />
       {who === 'mak' && bend > 0.35 && handNear && (
         <path fill="#07090b" d={`M ${spine[2][0]} ${spine[2][1]}
           L ${handNear[0] - 6} ${handNear[1] - 10}
-          Q ${hip[0] + 116} ${(hip[1] - 44) / 2} ${hip[0] + 96} -38
+          Q ${hip[0] + 132} ${(hip[1] - 44) / 2} ${hip[0] + 100} -36
           L ${hip[0] - 88} -40 Q ${hip[0] - 104} ${hip[1] + 40} ${spine[1][0]} ${spine[1][1]} Z`} />
       )}
       {who === 'rasyid' ? legDraw(false)
