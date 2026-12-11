@@ -3,11 +3,13 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* BU MINAH — pria ~30, adik Santi, penyelidik (PROTAGONIS).
-   Lebih ramping dari Edo + rambut rapi (belahan + helai) + kemeja
-   lengan panjang + celana panjang. Signature props: SURAT Edo
-   (Shot 20-23, genggaman nempel R64), LAMPU MINYAK (Shot 25 malam). */
-export type BuMinahProps = {
+/* IBU — ibu Dadan, perempuan paruh baya Sunda ~48 th (PERINGATAN).
+   R74: kepala r45/cy117 oval panjang, mata SAYU rx3,4/ry4,8 (ujung luar
+   turun), KERUDUNG IKAT BELAKANG + simpul tengkuk (tanpa bros), DUA
+   GARIS KERUTAN DAHI + tahi lalat di atas bibir kanan. Kebaya gelap +
+   kain batik di pinggang. HANYA di beranda/rumah — TIDAK PERNAH di
+   kuburan. */
+export type IbuProps = {
   frame: number; g: number; x: number; ground?: number; flip?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
@@ -25,10 +27,10 @@ export type BuMinahProps = {
   stepBack?: number; jawSet?: number; rope?: number; bucket?: number; pail?: number;
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
-  holdCamera?: number; holdRoll?: number; holdPhoto?: number;
+  finger?: number; flowers?: number; holdWrist?: number;
   width?: number;
 };
 
-export const BuMinah: React.FC<BuMinahProps> = (props) => (
-  <CharacterStage {...props} variant="buminah" speaker="BU MINAH" width={props.width ?? 300} />
+export const Ibu: React.FC<IbuProps> = (props) => (
+  <CharacterStage {...props} variant="ibu" speaker="IBU" width={props.width ?? 280} />
 );

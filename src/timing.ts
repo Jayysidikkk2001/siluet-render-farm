@@ -1,4 +1,4 @@
-export const TOTAL_FRAMES = 4138;
-export const SCENES = {opening: {from: 0, dur: 123}, s1: {from: 123, dur: 297}, s2: {from: 420, dur: 336}, s3: {from: 756, dur: 465}, s4: {from: 1221, dur: 428}, s5: {from: 1649, dur: 286}, s6: {from: 1935, dur: 488}, s7: {from: 2423, dur: 565}, s8: {from: 2988, dur: 614}, s9: {from: 3602, dur: 485}, closing: {from: 4087, dur: 51}};
-export const EVENTS = {rana_6a: 792, rana_6b: 837, rana_6c: 882, rana_18: 2678, rana_19: 2739, rana_26: 4006, jantung_12: 1670, jantung_24: 3442, gong_25: 3623, hush: 3385, endcard: 3772, reveal_24: 3550};
-export const STARTS: Record<number, number> = {0: 18, 1: 129, 2: 291, 3: 426, 4: 629, 5: 762, 6: 933, 7: 1076, 8: 1227, 9: 1356, 10: 1526, 11: 1655, 12: 1816, 13: 1941, 14: 2106, 15: 2267, 16: 2429, 17: 2573, 18: 2724, 19: 2882, 20: 2994, 21: 3130, 22: 3298, 23: 3427, 24: 3608, 25: 3781};
+export const TOTAL_FRAMES = 4575;
+export const SCENES = {opening: {from: 0, dur: 222}, s1: {from: 222, dur: 527}, s2: {from: 749, dur: 647}, s3: {from: 1396, dur: 721}, s4: {from: 2117, dur: 665}, s5: {from: 2782, dur: 1105}, s6: {from: 3887, dur: 637}, closing: {from: 4524, dur: 51}};
+export const EVENTS = {reveal_23: 3853, reveal_drop_start: 3846, gong_25: 3977, hush: 3627, endcard: 4183};
+export const STARTS: Record<number, number> = {0: 18, 1: 228, 2: 408, 3: 620, 4: 755, 5: 902, 6: 1067, 7: 1212, 8: 1402, 9: 1574, 10: 1737, 11: 1860, 12: 1987, 13: 2123, 14: 2301, 15: 2478, 16: 2643, 17: 2788, 18: 2990, 19: 3181, 20: 3330, 21: 3503, 22: 3669, 23: 3893, 24: 3962, 25: 4192};

@@ -3,11 +3,15 @@ import {CharacterStage} from './Figure';
 import type {Sub} from '../subs';
 import type {PoseName} from './rig';
 
-/* RAKA — pria ~30, adik Santi, penyelidik (PROTAGONIS).
-   Lebih ramping dari Edo + rambut rapi (belahan + helai) + kemeja
-   lengan panjang + celana panjang. Signature props: SURAT Edo
-   (Shot 20-23, genggaman nempel R64), LAMPU MINYAK (Shot 25 malam). */
-export type RakaMemotretProps = {
+/* DADAN — pemuda desa Sunda ~21 th (PROTAGONIS Kuburan).
+   R74: kepala r43/cy113 lonjong rahang lancip, mata sipit miring NAIK
+   rx4,6/ry3,8, poni depan RATA + helai jatuh, ALIS KANAN PATAH, lesung
+   pipi kiri saat tertawa. Baju koko + celana gelap + sandal jepit.
+   Signature props: LENTERA di tangan kiri (prop `lantern` Figure —
+   pindah ke tangan belakang saat menunjuk, pola Babi/R77) + JARI
+   TELUNJUK KANAN (prop `finger`: 1 normal, 2 kaku, 3 bengkok,
+   4 menunjuk sendiri). */
+export type DadanProps = {
   frame: number; g: number; x: number; ground?: number; flip?: boolean;
   subs?: Sub[];
   pose?: PoseName; sitAmt?: number; crouchAmt?: number; sitFloorAmt?: number;
@@ -25,12 +29,10 @@ export type RakaMemotretProps = {
   stepBack?: number; jawSet?: number; rope?: number; bucket?: number; pail?: number;
   gapit?: number;
   leanIn?: number; holdLetter?: number; hugChild?: number; coverMouth?: number; doll?: number;
-  holdCamera?: number; holdRoll?: number; holdPhoto?: number;
-  chestCam?: number; headFlip?: number;
-  holdPhotoKind?: 'jendela' | 'dariDalam' | 'kosong';
+  finger?: number; flowers?: number; holdWrist?: number;
   width?: number;
 };
 
-export const RakaMemotret: React.FC<RakaMemotretProps> = (props) => (
-  <CharacterStage {...props} variant="rakam" speaker="RAKA" width={props.width ?? 300} />
+export const Dadan: React.FC<DadanProps> = (props) => (
+  <CharacterStage {...props} variant="dadan" speaker="DADAN" width={props.width ?? 295} />
 );
