@@ -45,9 +45,13 @@ const limb = (a: Pt, b: Pt, wa: number, wb: number) => {
     `L ${a[0] - nx * wa} ${a[1] - ny * wa} Q ${a[0] - (dx / d) * wa * 0.7} ${a[1] - (dy / d) * wa * 0.7} ${a[0] + nx * wa} ${a[1] + ny * wa} Z`;
 };
 
-/* ---------------- kepala sinematik bersih (R82) ----------------
+/* ---------------- kepala sinematik bersih + wajah detail (R82 amendemen) ----------------
    Path profil menghadap kiri (acuan tes v4), di-flip untuk menghadap kanan.
-   Tanpa detail interior kartun; wajah dari bentuk profil + rim dua lapis. */
+   TANPA detail interior kartun (titik mata/kurva telinga C/mulut putih/coretan
+   alis); wajah TIDAK polos: facial planes dari gradasi cahaya hangat di bidang
+   wajah + bayangan lembut (rongga mata, tulang alis, jembatan hidung, bibir
+   garis bayangan, rahang/dagu, telinga takik ber-rim, helai rambut terpisah).
+   Detail = cahaya/bayangan/bentuk, bukan garis interior. */
 const HEAD_PATH =
   'M 14 -10 C 20 -28 22 -52 16 -70 C 10 -83 -4 -88 -15 -84 ' +
   'C -24 -81 -28 -74 -28 -66 C -28 -61 -30 -58 -29 -53 ' +
@@ -60,43 +64,137 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
   const sx = who === 'karso' ? 1.32 : who === 'farida' ? 1.02 : 1.14;
   const sy = who === 'karso' ? 1.04 : who === 'farida' ? 1.0 : 0.97;
   const fill = '#07090c';
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
+  // intensitas detailing per karakter: Karso tegas, Farida lembut, Sardi tua
+  const P = who === 'karso'
+    ? {plane: 0.30, socket: 0.62, brow: 0.5, naso: 0.42, lip: 0.34, jaw: 0.18, hair: '#54402a'}
+    : who === 'farida'
+    ? {plane: 0.26, socket: 0.5, brow: 0.36, naso: 0.16, lip: 0.5, jaw: 0.14, hair: '#4d5568'}
+    : {plane: 0.28, socket: 0.66, brow: 0.44, naso: 0.68, lip: 0.3, jaw: 0.16, hair: '#9aa3ad'};
   return (
     <g transform={`scale(${dir * scale} ${scale}) rotate(${nod})`}>
       <g transform={`scale(${-sx} ${sy})`}>
+        <defs>
+          <clipPath id={`hc${uid}`}><path d={HEAD_PATH} /></clipPath>
+          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="6" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor={rim} stopOpacity={P.plane} />
+            <stop offset="0.45" stopColor={rim} stopOpacity={P.plane * 0.34} />
+            <stop offset="1" stopColor={rim} stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={`hl${uid}`}>
+            <stop offset="0" stopColor={rim} stopOpacity="0.85" />
+            <stop offset="1" stopColor={rim} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`sh${uid}`}>
+            <stop offset="0" stopColor="#000000" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#000000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
         <path fill={fill} d={HEAD_PATH} />
+        <g clipPath={`url(#hc${uid})`}>
+          {/* bidang wajah kena cahaya: terang di tepi profil, memudar ke belakang */}
+          <rect x={-42} y={-92} width={66} height={92} fill={`url(#fp${uid})`} />
+          {/* bidang dahi + pelipis */}
+          <ellipse cx={-19} cy={-69} rx={14} ry={9} fill={`url(#hl${uid})`} opacity={0.2} />
+          <ellipse cx={-3} cy={-62} rx={9} ry={12} fill={`url(#sh${uid})`} opacity={0.5} />
+          {who === 'sardi' && (
+            <g fill="none" stroke="#000" strokeLinecap="round">
+              {/* garis dahi usia */}
+              <path d="M -27 -72 Q -18 -74.5 -9 -72.5" strokeWidth={1.3} opacity={0.34} />
+              <path d="M -26 -67.5 Q -18 -69.5 -10 -67.8" strokeWidth={1.2} opacity={0.28} />
+            </g>
+          )}
+          {/* tulang alis bertepi highlight + rongga mata bayangan lembut */}
+          <ellipse cx={-20} cy={-59} rx={9} ry={3.2} fill={`url(#hl${uid})`} opacity={P.brow} />
+          <ellipse cx={-19} cy={-52.5} rx={8} ry={4.8} fill={`url(#sh${uid})`} opacity={P.socket} />
+          <path d="M -26 -50.8 Q -19 -48.9 -12.5 -50.8" fill="none" stroke="#000"
+            strokeWidth={1.2} strokeLinecap="round" opacity={0.3} />
+          {/* jembatan hidung highlight + bidang sisi hidung + bayangan lubang hidung */}
+          <path d="M -29.5 -55 Q -33.5 -46 -36.8 -39.8" fill="none" stroke={rim}
+            strokeWidth={1.7} strokeLinecap="round" opacity={0.72} />
+          <ellipse cx={-27} cy={-42} rx={6.5} ry={8} fill={`url(#hl${uid})`} opacity={0.18} />
+          <path d="M -33.5 -32.8 Q -29.5 -30.9 -26 -32.4" fill="none" stroke="#000"
+            strokeWidth={1.7} strokeLinecap="round" opacity={0.6} />
+          {/* tulang pipi highlight + cekung pipi + lipatan nasolabial */}
+          <ellipse cx={-13} cy={-40} rx={9.5} ry={6} fill={`url(#hl${uid})`} opacity={0.22} />
+          <ellipse cx={-6} cy={-27} rx={8} ry={9} fill={`url(#sh${uid})`} opacity={0.42} />
+          <path d="M -25.5 -31.5 Q -21.5 -26.5 -20.5 -21.5" fill="none" stroke="#000"
+            strokeWidth={1.4} strokeLinecap="round" opacity={P.naso} />
+          {/* bibir: garis bayangan + highlight bibir bawah + bayangan dagu */}
+          <path d="M -27.2 -22.9 Q -22 -21.9 -18 -22.8" fill="none" stroke="#000"
+            strokeWidth={1.6} strokeLinecap="round" opacity={0.72} />
+          <path d="M -25.5 -19.3 Q -21.5 -17.6 -17.8 -19.6" fill="none" stroke={rim}
+            strokeWidth={1.7} strokeLinecap="round" opacity={P.lip} />
+          <ellipse cx={-19} cy={-12.5} rx={7} ry={4} fill={`url(#sh${uid})`} opacity={0.4} />
+          {/* rahang: bidang bayangan + tepi rim rahang ke telinga */}
+          <path d="M -22 -16 Q -6 -10 8 -16 L 10 -2 L -16 -2 Q -22 -8 -22 -16 Z" fill="#000" opacity={0.34} />
+          <path d="M -24.5 -11.8 Q -9 -7.6 5 -13.5" fill="none" stroke={rim}
+            strokeWidth={1.9} strokeLinecap="round" opacity={P.jaw} />
+          {who === 'karso' && (
+            /* bayangan jenggot tipis di rahang */
+            <ellipse cx={-12} cy={-13} rx={11} ry={5.5} fill={`url(#sh${uid})`} opacity={0.5} />
+          )}
+          {/* telinga: takik siluet ber-rim (bidang gelap + tepi helix kena cahaya) */}
+          <ellipse cx={3} cy={-44} rx={5.6} ry={8.2} fill="#000" opacity={0.38} />
+          <path d="M 4.5 -54 Q 9.5 -48 7.5 -39.5 Q 5.8 -33.5 0.5 -32.8" fill="none" stroke={rim}
+            strokeWidth={1.3} strokeLinecap="round" opacity={0.22} />
+          <path d="M 3 -50.5 Q 6.2 -45.5 3.6 -39.5" fill="none" stroke="#000"
+            strokeWidth={1.5} strokeLinecap="round" opacity={0.55} />
+        </g>
         {who === 'karso' && (
           <g>
-            {/* rambut pendek belah samping, helai tepi tengkuk */}
+            {/* rambut pendek belah samping + helai terpisah + cambang */}
             <path fill={fill} d="M 15 -16 C 22 -34 23 -56 16 -71 C 10 -84 -4 -89 -15 -85 C -22 -82 -26 -76 -27 -69 C -16 -77 2 -78 9 -71 C 15 -66 17 -52 14 -38 L 18 -30 L 13 -25 L 17 -19 Z" />
-            <path d="M -18 -80 C -4 -85 9 -80 15 -68" fill="none" stroke="#3a2c1c" strokeWidth={2.2} opacity={0.6} strokeLinecap="round" />
+            <g fill="none" stroke={P.hair} strokeLinecap="round">
+              <path d="M -20 -79 C -6 -85 8 -81 14.5 -69" strokeWidth={1.7} opacity={0.45} />
+              <path d="M -16 -74 C -3 -79 8 -75.5 13.5 -64" strokeWidth={1.5} opacity={0.36} />
+              <path d="M -11 -69.5 C 0 -73 8.5 -70.5 12.5 -60" strokeWidth={1.4} opacity={0.3} />
+              <path d="M -22 -73 C -12 -79 2 -79 10 -72" strokeWidth={1.3} opacity={0.26} />
+            </g>
+            
           </g>
         )}
         {who === 'sardi' && (
           <g>
-            {/* rambut uban tipis disisir belakang */}
+            {/* rambut uban tipis disisir belakang, helai abu terpisah */}
             <path fill="#23262b" d="M 15 -20 C 21 -38 22 -58 15 -72 C 9 -84 -4 -88 -15 -84 C -21 -81 -25 -76 -26 -70 C -14 -76 3 -76 10 -69 C 15 -63 16 -50 13 -38 L 16 -30 Z" />
-            <path d="M -16 -79 C -2 -83 10 -78 15 -67 M -12 -73 C 0 -77 10 -73 14 -63" fill="none" stroke="#8b939e" strokeWidth={1.8} opacity={0.55} strokeLinecap="round" />
+            <g fill="none" stroke={P.hair} strokeLinecap="round">
+              <path d="M -18 -80 C -4 -85 9 -80 14.5 -68" strokeWidth={1.6} opacity={0.4} />
+              <path d="M -14 -75 C -1 -79 9 -75 13.5 -64" strokeWidth={1.4} opacity={0.32} />
+              <path d="M -9 -70.5 C 1 -73.5 9 -70.5 12.5 -61" strokeWidth={1.3} opacity={0.42} />
+              <path d="M -20 -74.5 C -9 -80 4 -79.5 11.5 -72" strokeWidth={1.2} opacity={0.36} />
+            </g>
           </g>
         )}
         {who === 'farida' && (
           <g>
-            {/* rambut rapi + sanggul rendah + juntaian panjang */}
+            {/* rambut rapi + sanggul rendah + juntaian panjang, helai halus */}
             <path fill={fill} d="M 14 -14 C 21 -32 22 -56 15 -71 C 9 -84 -4 -89 -15 -85 C -22 -82 -26 -76 -27 -68 C -15 -76 3 -77 10 -70 C 16 -64 17 -50 14 -36 Z" />
+            <g fill="none" stroke={P.hair} strokeLinecap="round">
+              <path d="M -21 -78 C -7 -84.5 7 -80.5 13.5 -68" strokeWidth={1.6} opacity={0.42} />
+              <path d="M -16 -73 C -3 -78 7.5 -74.5 12.5 -63" strokeWidth={1.4} opacity={0.34} />
+              <path d="M -10 -68.5 C 0 -71.5 8 -69 11.5 -59" strokeWidth={1.3} opacity={0.26} />
+            </g>
             <circle cx={19} cy={-52} r={11} fill={fill} />
-            <path d="M 12 -60 Q 20 -66 27 -58" fill="none" stroke="#3a3f4a" strokeWidth={2} opacity={0.7} strokeLinecap="round" />
+            <g fill="none" stroke={P.hair} strokeLinecap="round">
+              <path d="M 11 -59 Q 19 -66 27.5 -57.5" strokeWidth={1.8} opacity={0.45} />
+              <path d="M 10.5 -52 Q 19 -58.5 27.5 -50.5" strokeWidth={1.5} opacity={0.34} />
+              <path d="M 12 -45 Q 19.5 -50.5 26.5 -43.5" strokeWidth={1.3} opacity={0.26} />
+            </g>
             <path fill={fill} d="M 20 -44 Q 27 -18 24 16 Q 21 30 16 18 Q 13 -16 14 -40 Z" />
+            <path d="M 19 -38 Q 23.5 -14 21.5 12" fill="none" stroke={P.hair}
+              strokeWidth={1.4} strokeLinecap="round" opacity={0.5} />
           </g>
         )}
-        {/* volume pipi/rahang sangat gelap */}
-        <path d="M -20 -34 Q -8 -30 -2 -18 Q -10 -9 -20 -12 Q -25 -22 -20 -34 Z" fill="#000" opacity={0.3} />
         {/* mulut bicara: celah kecil di tepi profil */}
         {talk > 0.04 && (
           <path d={`M -27.5 -25 Q -22 ${-24.5 - talk * 1.2} -20.5 -22.5 Q -22 ${-18.5 + talk * 2.4} -26.5 -17.5 Q -28.5 -21 -27.5 -25 Z`}
             fill="#000" opacity={0.95} />
         )}
-        {/* rim dingin tengkorak belakang; rim hangat garis wajah */}
+        {/* rim dingin tengkorak belakang; rim hangat garis wajah penuh dahi-dagu */}
         <path d="M 16 -70 C 21 -52 20 -30 15 -14" fill="none" stroke="#93a7cc" strokeWidth={2.1} strokeLinecap="round" opacity={0.4} />
-        <path d="M -27 -68 C -29 -58 -28 -52 -37 -39 C -38 -35 -34 -32 -29 -31" fill="none" stroke={rim} strokeWidth={2.8} strokeLinecap="round" opacity={0.95} />
+        <path d="M -27 -68 C -29 -58 -28 -52 -37 -39 C -38 -35 -34 -32 -29 -31 C -30.5 -27 -29 -24.5 -27 -22.8 C -28.5 -19 -27.5 -15.5 -24.5 -12.5"
+          fill="none" stroke={rim} strokeWidth={2.8} strokeLinecap="round" opacity={0.95} />
       </g>
     </g>
   );
@@ -467,6 +565,13 @@ const Becak: React.FC<{
       <g transform={`translate(${spion[0]} ${spion[1]}) rotate(-8)`}>
         <ellipse cx={0} cy={0} rx={31} ry={41} fill="#0d1420" stroke="#4a5058" strokeWidth={6} />
         <ellipse cx={-5} cy={-7} rx={21} ry={30} fill="#23344e" opacity={0.9} />
+        {passenger === 'farida' && spionEmpty >= 0.5 && (
+          <g opacity={Math.min(1, (spionEmpty - 0.5) * 2)}>
+            {/* pantulan sandaran + lengkung kap, kursi KOSONG */}
+            <path d="M -17 30 L -17 -14 Q 0 -30 17 -14 L 17 30" fill="none" stroke="#7d90b4" strokeWidth={3.4} opacity={0.75} />
+            <rect x={-15} y={12} width={30} height={7} rx={3} fill="#7d90b4" opacity={0.6} />
+          </g>
+        )}
         {passenger === 'farida' && spionEmpty < 0.5 && (
           <g opacity={1 - spionEmpty * 2}>
             <path d="M -11 28 Q -10 -6 2 -12 Q 15 -6 14 28 Z" fill="#a08e6e" opacity={0.5} />
@@ -544,7 +649,7 @@ const Street: React.FC<{phase: Phase; scroll: number; frame: number; variant: st
         <g>
           <line x1={0} y1={470} x2={86} y2={520} stroke={p.near} strokeWidth={10} strokeLinecap="round" />
           <circle cx={96} cy={536} r={17} fill="#f6dfae" />
-          <circle cx={96} cy={536} r={120} fill="url(#lampGlow)" opacity={0.75} />
+          <circle cx={96} cy={536} r={120} fill="url(#lampGlow)" opacity={0.45} />
           <path d="M 96 536 L -60 1340 L 300 1340 Z" fill="url(#lampCone)" opacity={0.2} />
         </g>
       )}
@@ -575,7 +680,7 @@ const Street: React.FC<{phase: Phase; scroll: number; frame: number; variant: st
         <filter id="soft14"><feGaussianBlur stdDeviation={14} /></filter>
       </defs>
       <rect x={0} y={0} width={1080} height={1920} fill="url(#sky)" />
-      {phase === 'malam' && stars.map((s, i) => <circle key={i} cx={s[0]} cy={s[1]} r={s[2]} fill="#dfe8f8" opacity={0.65} />)}
+      {phase === 'malam' && stars.map((s, i) => <circle key={i} cx={s[0]} cy={s[1]} r={s[2]} fill="#dfe8f8" opacity={0.4} />)}
       {phase === 'malam' && <circle cx={892} cy={252} r={44} fill="#e8ecdf" opacity={0.9} />}
       {phase === 'malam' && <circle cx={892} cy={252} r={104} fill="url(#lampGlow)" opacity={0.35} />}
       {(phase === 'sore' || phase === 'subuh') && <circle cx={phase === 'sore' ? 250 : 830} cy={430} r={86} fill="#f2e2b8" opacity={0.85} />}
@@ -690,7 +795,7 @@ const Foreground: React.FC<{scroll: number; frame: number; phase: Phase}> = ({sc
     <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
       <defs><filter id="fgBlur"><feGaussianBlur stdDeviation={9} /></filter></defs>
       <g filter="url(#fgBlur)" opacity={0.8}>
-        <circle cx={-110} cy={120} r={150} fill="#05070a" opacity={0.65} />
+        <circle cx={-110} cy={120} r={150} fill="#05070a" opacity={0.4} />
         <circle cx={1180} cy={60} r={120} fill="#05070a" opacity={0.6} />
       </g>
       <ellipse cx={540} cy={1920} rx={820} ry={240} fill="#000" opacity={phase === 'malam' ? 0.34 : 0.22} filter="url(#fgBlur)" />
@@ -701,8 +806,8 @@ const Foreground: React.FC<{scroll: number; frame: number; phase: Phase}> = ({sc
 /* bayangan becak di dinding bata (layar kelir) */
 const WallShadow: React.FC<{frame: number; pedalAngle: number}> = ({frame, pedalAngle}) => (
   <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%'}}>
-    <defs><filter id="shBlur"><feGaussianBlur stdDeviation={5} /></filter></defs>
-    <g opacity={0.44} filter="url(#shBlur)" transform="translate(600 1296) scale(0.96)">
+    <defs><filter id="shBlur"><feGaussianBlur stdDeviation={3.2} /></filter></defs>
+    <g opacity={0.64} filter="url(#shBlur)" transform="translate(600 1296) scale(0.98)">
       <circle cx={-235} cy={-118} r={118} fill="none" stroke="#000" strokeWidth={20} />
       <circle cx={305} cy={-102} r={102} fill="none" stroke="#000" strokeWidth={20} />
       <path d="M 66 -548 Q 66 -686 210 -700 Q 392 -704 452 -606 L 452 -500 L 82 -500 L 82 -344 L 374 -344 L 374 -310 L 60 -310 Z" fill="#000" />
