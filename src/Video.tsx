@@ -40,44 +40,39 @@ const limb = (a: Pt, b: Pt, wa: number, wb: number) => {
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const d = Math.hypot(dx, dy) || 1;
   const nx = -dy / d, ny = dx / d;
-  return `M ${a[0] + nx * wa} ${a[1] + ny * wa} L ${b[0] + nx * wb} ${b[1] + ny * wb} ` +
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const bulge = Math.min(9, d * 0.045);
+  const wm = (wa + wb) / 2 + bulge;
+  return `M ${a[0] + nx * wa} ${a[1] + ny * wa} Q ${mx + nx * wm} ${my + ny * wm} ${b[0] + nx * wb} ${b[1] + ny * wb} ` +
     `Q ${b[0] + (dx / d) * wb * 0.9} ${b[1] + (dy / d) * wb * 0.9} ${b[0] - nx * wb} ${b[1] - ny * wb} ` +
-    `L ${a[0] - nx * wa} ${a[1] - ny * wa} Q ${a[0] - (dx / d) * wa * 0.7} ${a[1] - (dy / d) * wa * 0.7} ${a[0] + nx * wa} ${a[1] + ny * wa} Z`;
+    `Q ${mx - nx * wm} ${my - ny * wm} ${a[0] - nx * wa} ${a[1] - ny * wa} Q ${a[0] - (dx / d) * wa * 0.7} ${a[1] - (dy / d) * wa * 0.7} ${a[0] + nx * wa} ${a[1] + ny * wa} Z`;
 };
 
 /* ---------------- kepala: bersih R82 + wajah detail sinematik ----------------
-   Path profil menghadap kiri, di-flip via dir. Detail = facial planes:
-   bidang wajah kena cahaya perak, tulang alis highlight, rongga mata
-   bayangan lembut, jembatan hidung bertepi, bibir garis bayangan,
-   rahang tegas pisah leher, telinga takik ber-rim, helai rambut terpisah. */
+   Revisi karakter v2 (koreksi Paduka 2026-12-12 "karakternya aneh"):
+   kepala proporsi manusia (skala 1,18-1,24, bukan 1,46), bidang wajah
+   bayangan halus intensitas rendah (<=0,28, acuan Becak), blur lembut,
+   NOL titik mata / kurva telinga C / mulut putih / coretan alis.
+   Identitas: Rasyid rambut gelombang sisir belakang; Mak kerudung drape;
+   Teungku kopiah pucat + janggut panjang bentuk siluet. */
 const HEAD_PATH =
-  'M 14 -10 C 20 -28 22 -52 16 -70 C 10 -83 -4 -88 -15 -84 ' +
-  'C -24 -81 -28 -74 -28 -66 C -28 -61 -30 -58 -29 -53 ' +
-  'C -28 -48 -34 -43 -38 -38 C -39 -34 -35 -31 -29 -31 ' +
-  'C -31 -28 -30 -25 -27 -24 C -29 -21 -29 -17 -26 -14 ' +
-  'C -24 -9 -16 -6 -7 -6 C 2 -6 9 -8 14 -10 Z';
+  'M 13 -8 C 19 -24 21 -46 16 -64 C 11 -79 -3 -85 -14 -82 ' +
+  'C -23 -79 -27 -72 -27 -64 C -27 -59 -29 -56 -28 -51 ' +
+  'C -27 -46 -33 -41 -37 -36 C -38 -32 -34 -29 -28 -29 ' +
+  'C -30 -26 -29 -23 -26 -22 C -28 -19 -28 -15 -25 -12 ' +
+  'C -22 -7 -15 -4 -6 -4 C 2 -4 8 -6 13 -8 Z';
 type Who = 'rasyid' | 'mak' | 'teungku';
-/* Kepala reparasi QC putaran 2: NOL kurva telinga interior (komponen
-   telinga dihapus total — sumber cacat v4 adalah goresan rim telinga
-   interior di komponen Head bersama ini), NOL coretan garis terang
-   rambut/kerudung/janggut. Detail = bidang-bidang wajah (facial planes)
-   TERPISAH dengan nilai kontras jelas: dahi, tulang alis menonjol,
-   rongga mata bayangan dalam, jembatan hidung bertepi highlight,
-   tulang pipi, cekungan pipi, nasolabial, bibir atas/bawah terpisah
-   celah mulut di tepi profil, dagu, rahang tegas pisah leher.
-   Rambut/kerudung/janggut = bentuk tepi berlapis gelap (filled shapes)
-   berhelai di tepi, rim tipis hanya di tepi luar profil. */
 const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string; frame?: number}> =
-({who, dir, talk = 0, nod = 0, scale = 1.46, rim = '#dfe9e4', frame = 0}) => {
-  const sx = who === 'rasyid' ? 1.06 : who === 'mak' ? 0.98 : 0.94;
-  const sy = who === 'teungku' ? 1.08 : 1.02;
+({who, dir, talk = 0, nod = 0, scale = 1.24, rim = '#dfe9e4', frame = 0}) => {
+  const sx = who === 'rasyid' ? 1.02 : who === 'mak' ? 0.97 : 0.93;
+  const sy = who === 'teungku' ? 1.06 : 1.0;
   const fill = '#07090b';
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const P = who === 'rasyid'
-    ? {plane: 0.46, socket: 0.8, brow: 0.46, cheek: 0.38, lip: 0.45, jaw: 0.36, fore: 0.3}
+    ? {plane: 0.15, socket: 0.42, brow: 0.13, cheek: 0.11, lip: 0.17, jaw: 0.13, fore: 0.12}
     : who === 'mak'
-    ? {plane: 0.44, socket: 0.72, brow: 0.36, cheek: 0.36, lip: 0.58, jaw: 0.3, fore: 0.28}
-    : {plane: 0.44, socket: 0.84, brow: 0.44, cheek: 0.34, lip: 0.36, jaw: 0.24, fore: 0.26};
+    ? {plane: 0.14, socket: 0.38, brow: 0.11, cheek: 0.11, lip: 0.2, jaw: 0.11, fore: 0.11}
+    : {plane: 0.15, socket: 0.44, brow: 0.12, cheek: 0.1, lip: 0.13, jaw: 0.09, fore: 0.1};
   const flutter = Math.sin(frame / 30 * 2.1 + 1.3) * 2.2;
   const mouthOpen = Math.max(0, Math.min(1, talk));
   return (
@@ -85,131 +80,103 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
       <g transform={`scale(${-sx} ${sy})`}>
         <defs>
           <clipPath id={`hc${uid}`}><path d={HEAD_PATH} /></clipPath>
-          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="14" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`fp${uid}`} x1="-42" y1="0" x2="16" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor={rim} stopOpacity={P.plane} />
-            <stop offset="0.45" stopColor={rim} stopOpacity={P.plane * 0.42} />
+            <stop offset="0.5" stopColor={rim} stopOpacity={P.plane * 0.38} />
             <stop offset="1" stopColor={rim} stopOpacity="0" />
           </linearGradient>
-          <filter id={`soft${uid}`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation={1.15} />
+          <filter id={`soft${uid}`} x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation={2.1} />
           </filter>
         </defs>
         <path fill={fill} d={HEAD_PATH} />
-        <g clipPath={`url(#hc${uid})`}>
-          {/* bidang dasar wajah kena cahaya dari depan-profil */}
-          <rect x={-42} y={-92} width={58} height={92} fill={`url(#fp${uid})`} />
-          <g filter={`url(#soft${uid})`}>
-            {/* sisi belakang kepala: bayangan dalam memisah wajah dari rambut */}
-            <path d="M -4 -88 L 22 -84 L 22 -4 L -2 -6 L -8 -34 L -7 -64 Z" fill="#000" opacity={0.55} />
-            {/* bidang dahi terang, terpisah dari tulang alis */}
-            <path d="M -28.5 -83 Q -20 -86.5 -11.5 -85 Q -9.5 -76 -10 -67 Q -19 -64.5 -27.5 -65 Q -28.5 -74 -28.5 -83 Z" fill={rim} opacity={P.fore} />
-            {/* pelipis bayangan di belakang alis */}
-            <path d="M -10 -66 L 2 -63 L 1 -45 L -10.5 -47 Z" fill="#000" opacity={0.45} />
-            {/* tulang alis: pita highlight menonjol, tepi bawah tegas */}
-            <path d="M -29 -64 Q -20 -66.5 -11 -65 Q -10 -61 -10.5 -58.5 Q -20 -56.8 -28.5 -57.5 Q -29 -60.5 -29 -64 Z" fill={rim} opacity={P.brow} />
-            {/* rongga mata: bayangan dalam berbentuk almond di bawah alis */}
-            <path d="M -27.5 -55.5 Q -20 -58 -13 -55.8 Q -14 -49.5 -20 -48.6 Q -26.5 -49.4 -27.5 -55.5 Z"
-              fill="#000" opacity={P.socket} />
-            {/* kelopak bawah: bidang terang tipis memisah rongga dari pipi */}
-            <path d="M -27 -46.5 L -12 -46 L -13 -42.5 L -25.5 -43 Z" fill={rim} opacity={0.34} />
-            {/* jembatan hidung: bidang sempit terang mengikuti profil */}
-            <path d="M -29.5 -57 L -25.5 -56.2 L -34.5 -40 L -37.8 -40.5 Z" fill={rim} opacity={0.52} />
-            {/* ujung + sayap hidung: highlight kecil dan bayangan lubang hidung */}
-            <path d="M -38 -40.5 L -33 -39.5 L -31 -35 L -36.5 -34.5 Z" fill={rim} opacity={0.5} />
-            <path d="M -35.5 -34 L -27 -33.5 L -27.5 -30 L -34 -30.5 Z" fill="#000" opacity={0.62} />
-            {/* tulang pipi: bidang terang segitiga terpisah */}
-            <path d="M -26 -42.5 Q -17 -44 -10 -41.5 Q -11 -35 -13 -30.5 Q -19 -31 -24.5 -32.5 Q -26 -37 -26 -42.5 Z" fill={rim} opacity={P.cheek} />
-            {/* cekungan pipi bawah: bayangan memisah pipi dari rahang */}
-            <path d="M -23.5 -31.5 L -11 -29.5 L -13.5 -19.5 L -22.5 -21 Z" fill="#000" opacity={0.5} />
-            {/* bayangan nasolabial dari sayap hidung ke sudut mulut */}
-            <path d="M -25.5 -30.5 L -22.5 -30.2 L -21 -21 L -24 -21.2 Z" fill="#000" opacity={0.5} />
-            {/* bibir atas: bidang bayangan kecil di tepi profil */}
-            <path d="M -28.5 -23.8 L -21 -23.4 L -21.5 -21.2 L -28 -21.3 Z" fill="#000" opacity={0.6} />
-            {/* bibir bawah: bidang highlight kecil terpisah celah mulut */}
-            <path d="M -28 -19.6 L -19.5 -19.2 L -20.5 -16.2 L -27 -16.6 Z" fill={rim} opacity={P.lip} />
-            {/* dagu: bidang terang kecil di bawah bibir */}
-            <path d="M -26.5 -15.8 L -17.5 -15.2 L -18.5 -9 L -24.5 -9.6 Z" fill={rim} opacity={0.46} />
-            {/* bayangan bawah rahang memisah wajah dari leher */}
-            <path d="M -22 -16.5 L -4 -12.5 L 10 -15.5 L 11 -1 L -14 -1 L -20.5 -8.5 Z" fill="#000" opacity={0.5} />
-            {/* tulang rahang: pita terang mengikuti garis rahang */}
-            <path d="M -24.5 -11.8 L -8 -7.6 L 6.5 -12.6 L 7 -9.8 L -8 -5.2 L -23.5 -9.2 Z" fill={rim} opacity={P.jaw} />
-          </g>
-          {/* celah mulut: garis bayangan sempit di TEPI profil saja,
-              membuka jadi celah kecil saat bicara — bukan blob */}
-          <path d={`M -29 -21.4 Q -24 ${-21.2 - mouthOpen * 0.8} -20 -20.9
-                    Q -24 ${-19.9 + mouthOpen * 1.9} -28.6 -19.7
-                    Q -29.4 -20.6 -29 -21.4 Z`}
-            fill="#000" opacity={0.92} />
-        </g>
         {who === 'rasyid' && (
           <g>
-            {/* rambut sisir belakang: lapis bentuk gelap, helai runcing di
-                tepi belakang/bawah, kilau = bidang lebar, tanpa coretan */}
-            <path fill="#0a0e11" d="M 17 -12 C 24 -30 25 -56 18 -73 C 12 -87 -5 -92 -16 -87
-              C -23 -84 -27 -78 -28 -71 C -21 -77 -14 -75 -8 -78 C -2 -81 5 -78 9 -72
-              C 14 -66 16 -54 13 -40 L 19 -31 L 13.5 -24 L 18 -17 Z" />
-            <path fill="#1b252c" opacity={0.95} d="M -24 -79 C -14 -87 2 -87 12 -78 C 16 -74 18 -68 17 -62
-              C 10 -71 -2 -75 -12 -73 C -18 -72 -22 -75 -24 -79 Z" />
-            <path fill="#141e24" opacity={0.9} d="M -19 -71 C -10 -77 3 -77 11 -69 C 8 -64 0 -62 -7 -64
-              C -13 -65.5 -17 -67.5 -19 -71 Z" />
-            <path fill="#0d1317" d="M 13 -42 L 20 -33 L 13.5 -27 L 19 -19 L 12 -14 C 15 -24 15 -34 13 -42 Z" />
-            <path fill="#232f37" opacity={0.35} d="M -20 -83 C -10 -88 4 -88 12 -81 C 4 -78 -10 -78 -20 -83 Z" />
+            {/* rambut gelombang tebal sisir belakang: tepi bawah berombak,
+                ujung basah runcing di belakang, kilau bidang lebar redup */}
+            <path fill="#07090b" d="M 16 -10 C 23 -27 24 -50 18 -66 C 15 -74 10 -78 6 -84 C 1 -79 -4 -84 -9 -86
+              C -13 -81 -19 -84 -23 -79 C -26 -75 -27.5 -71 -27.5 -68 C -21 -74 -15 -71 -9 -75
+              C -3 -79 4 -76 8 -70 C 13 -64 15 -52 12 -39 L 18 -30 L 12.5 -23 L 17 -16 Z" />
+            <path fill="#10161a" opacity={0.5} d="M -23 -77 C -13 -85 3 -85 12 -76 C 5 -70 -7 -68 -16 -70
+              C -20 -71 -22.5 -73.5 -23 -77 Z" />
+            <path fill="#0c1216" opacity={0.45} d="M -18 -68 C -9 -74 4 -74 11 -66 C 7 -61 -2 -59 -9 -61
+              C -14 -62.5 -17 -64.5 -18 -68 Z" />
           </g>
         )}
         {who === 'mak' && (
           <g>
-            {/* kerudung drape: bentuk kain berlapis gelap; bukaan wajah =
-                pita bayangan lebar + pita terang lebar redup (bukan garis),
-                lipatan = bidang bayangan lebar, ujung menjuntai bergerak */}
-            <path fill="#090d0f" d={`M -28 -64 C -27 -80 -14 -90 0 -88 C 14 -86 22 -72 21 -52
-              C 20 -34 24 -12 ${26 + flutter} 22 C 27 44 22 66 ${15 + flutter} 84
-              C 8 66 6 40 8 16 L -1 30 C -5 14 -6 -4 -6 -24
-              C -13 -38 -23 -51 -28 -64 Z`} />
-            <path fill="#182228" opacity={0.95} d="M -25 -74 C -15 -85 3 -86 13 -76 C 6 -69 -6 -67 -15 -69
-              C -20 -70 -24 -71.5 -25 -74 Z" />
-            <path fill="#000" opacity={0.5} d="M 13 -62 Q 19 -34 17 4 Q 16 36 11 64 L 5 60 Q 9 30 9 -2 Q 9 -34 6 -58 Z" />
-            <path fill="#000" opacity={0.36} d={`M ${20 + flutter} 26 Q ${23 + flutter} 54 ${15 + flutter} 80 L ${9 + flutter} 74
-              Q ${14 + flutter} 48 ${13 + flutter} 24 Z`} />
-            <path fill="#1e2a30" opacity={0.8} d="M -27.5 -66 C -24 -53 -16 -40 -8 -29 L -4.5 -31
-              C -11 -42 -18 -54 -22.5 -65 Z" />
-            <path fill="#2a383f" opacity={0.45} d="M -22 -80 C -12 -88 4 -88 14 -79 C 5 -75 -11 -75 -22 -80 Z" />
+            {/* kerudung drape panjang: bukaan wajah pita bayangan lebar,
+                lipatan bidang redup, ujung menjuntai bergerak (lag) */}
+            <path fill="#07090b" d={`M -27 -62 C -26 -78 -13 -88 0 -86 C 14 -84 21 -70 20 -50
+              C 19 -33 23 -12 ${25 + flutter} 20 C 26 42 21 62 ${14 + flutter} 80
+              C 7 62 5 38 7 14 L -1 28 C -5 12 -6 -4 -6 -22
+              C -13 -36 -22 -49 -27 -62 Z`} />
+            <path fill="#0e1418" opacity={0.55} d="M -24 -72 C -14 -83 3 -84 12 -74 C 5 -67 -7 -65 -15 -67
+              C -20 -68 -23 -69.5 -24 -72 Z" />
+            <path fill="#000" opacity={0.42} d="M 12 -60 Q 18 -32 16 4 Q 15 34 10 60 L 4 56 Q 8 28 8 -2 Q 8 -32 5 -56 Z" />
+            <path fill="#11181d" opacity={0.5} d="M -26.5 -64 C -23 -51 -15 -38 -7.5 -27 L -4 -29.5
+              C -10.5 -40 -17.5 -52 -21.5 -63 Z" />
           </g>
         )}
         {who === 'teungku' && (
           <g>
-            {/* kopiah pucat berlapis bidang bayangan */}
-            <path fill="#c3ccc9" d="M -27 -66 C -26 -82 -13 -90 1 -88 C 14 -86 21 -76 20 -62
-              C 8 -69 -14 -70 -27 -66 Z" />
-            <path fill="#8f9b9f" opacity={0.9} d="M -27 -66 C -14 -70 8 -69 20 -62 L 19.4 -57.5
-              C 7 -64 -13 -65 -26.4 -61.5 Z" />
-            <path fill="#e2e8e5" opacity={0.85} d="M -22 -78 C -12 -85 4 -85 13 -78 C 4 -74 -12 -74 -22 -78 Z" />
-            <path fill="#6e7c82" opacity={0.55} d="M 8 -84 C 15 -81 20 -73 20 -62 C 15 -66 10 -68 5 -69
-              C 7 -74 8 -79 8 -84 Z" />
-            {/* janggut panjang GELAP berlapis: bentuk siluet abu gelap,
-                helai = pita bidang lebar + ujung runcing di tepi bawah,
-                bukan segitiga putih rata, tanpa coretan */}
-            <path fill="#39444b" d={`M -27 -18 C -29 -4 -27 14 -21 30 C -17 42 -13.5 55 ${-11 + flutter * 0.5} 66
-              L ${-7 + flutter * 0.5} 50 L ${-4 + flutter * 0.5} 72 L 0 49 L 2.5 64 L 5.5 46
-              C 7.5 28 9.5 8 11 -6 C 11.8 -10 12.2 -12 12.5 -14 C 3 -7 -12 -8.5 -20 -13
-              C -24 -15 -26 -16 -27 -18 Z`} />
-            <path fill="#46525a" opacity={0.8} d="M -13 -10 C -12 12 -10 36 -6.5 54 L -2 50 C -4.5 30 -5.5 10 -5.5 -9 Z" />
-            <path fill="#232c31" opacity={0.85} d="M -18 -11 C -16.5 10 -13.5 34 -9.5 56 L -4.5 52 C -7.5 30 -9.5 8 -10.5 -10 Z" />
-            <path fill="#55636b" opacity={0.75} d="M -24.5 -15 C -25.5 -2 -22.5 14 -18.5 28 L -14.5 24 C -17.5 10 -19.5 -4 -19.5 -14 Z" />
-            <path fill="#2c363d" opacity={0.8} d="M 2 -9 C 3.5 12 4.5 34 4 54 L 8 50 C 8.5 30 8 10 7 -8 Z" />
-            <path fill="#66747c" opacity={0.5} d="M -21 -14.5 C -14 -10.5 -2 -9.5 8 -13 L 7 -9.5 C -2 -6.5 -13 -7.5 -20 -11 Z" />
+            {/* kopiah pucat mengikuti tengkorak, bidang bayangan redup */}
+            <path fill="#a7b1ad" d="M -26 -64 C -25 -80 -12 -88 1 -86 C 14 -84 20 -74 19 -60
+              C 7 -67 -13 -68 -26 -64 Z" />
+            <path fill="#8f9b9f" opacity={0.75} d="M -26 -64 C -13 -68 7 -67 19 -60 L 18.4 -55.5
+              C 6 -62 -12 -63 -25.4 -59.5 Z" />
+            <path fill="#dde4e1" opacity={0.6} d="M -21 -76 C -11 -83 4 -83 12 -76 C 3 -72 -11 -72 -21 -76 Z" />
+            {/* janggut panjang bentuk siluet abu gelap berhelai pita lebar */}
+            <path fill="#161d22" d={`M -26 -16 C -28 -2 -26 14 -20 29 C -16 41 -12.5 53 ${-10 + flutter * 0.5} 63
+              L ${-6 + flutter * 0.5} 47 L ${-3 + flutter * 0.5} 68 L 1 46 L 3.5 60 L 6.5 43
+              C 8.5 26 10.5 7 12 -5 C 12.8 -9 13.2 -11 13.5 -13 C 3 -6 -12 -7.5 -19.5 -12
+              C -23.5 -14 -25 -15 -26 -16 Z`} />
+            <path fill="#1d262c" opacity={0.5} d="M -12 -9 C -11 12 -9 34 -5.5 51 L -1 47 C -3.5 28 -4.5 9 -4.5 -8 Z" />
+            <path fill="#0d1216" opacity={0.7} d="M -17 -10 C -15.5 10 -12.5 32 -8.5 53 L -3.5 49 C -6.5 28 -8.5 7 -9.5 -9 Z" />
+            <path fill="#232e34" opacity={0.35} d="M -23.5 -13.5 C -24.5 -1 -21.5 13 -17.5 26 L -13.5 22 C -16.5 9 -18.5 -3 -18.5 -13 Z" />
           </g>
         )}
-        {/* rim tipis hanya di tepi luar profil wajah mengikuti cahaya */}
-        <path d="M -27 -68 C -29 -58 -28 -52 -37 -39 C -38 -35 -34 -32 -29 -31 C -30.5 -27 -29 -24.5 -27 -22.8 C -28.5 -19 -27.5 -15.5 -24.5 -12.5"
-          fill="none" stroke={rim} strokeWidth={1.15} strokeLinecap="round" opacity={0.62} />
+        {/* rim tipis hanya di tepi luar profil */}
+        <path d="M -26 -66 C -28 -56 -27 -50 -36 -37 C -37 -33 -33 -30 -28 -29 C -29.5 -25 -28 -22.5 -26 -20.8 C -27.5 -17 -26.5 -13.5 -23.5 -10.5"
+          fill="none" stroke={rim} strokeWidth={1} strokeLinecap="round" opacity={0.5} />
       </g>
     </g>
   );
 };
 
-/* ---------------- figur: rig IK, jalan walkPhase, membungkuk ----------------
-   Koordinat lokal menghadap kanan; dir=-1 mem-flip. Tangan diberikan
-   eksplisit (handNear/handFar) supaya genggaman NEMPEL prop (R64). */
+/* Tangan manusia: telapak + jari tapered. +x = arah jari (lanjutan
+   forearm). fist = jari melilit gagang; terbuka = jari terentang. */
+const Hand: React.FC<{x: number; y: number; angle: number; fist?: boolean; rim?: string; s?: number}> =
+({x, y, angle, fist = false, rim = '#dfe9e4', s = 1}) => (
+  <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${s})`}>
+    <ellipse cx={0} cy={0} rx={20} ry={16} fill="#07090b" />
+    {fist ? (
+      <g fill="none" stroke="#07090b" strokeLinecap="round">
+        {[-9, -3, 3, 9].map((dy, i) => (
+          <path key={i} d={`M 6 ${dy - 3} Q 19 ${dy - 2} 17 ${dy + 5} Q 14 ${dy + 9} 7 ${dy + 7}`}
+            strokeWidth={8.5 - i * 0.5} />
+        ))}
+        <path d="M -4 11 Q 8 16 15 9" strokeWidth={8} />
+      </g>
+    ) : (
+      <g fill="none" stroke="#07090b" strokeLinecap="round">
+        {[-10, -3.5, 3, 9.5].map((dy, i) => (
+          <path key={i} d={`M 10 ${dy} Q ${24 - Math.abs(i - 1.5) * 2} ${dy - 2 + i * 1.6} ${33 - Math.abs(i - 1.5) * 4} ${dy - 1 + i * 2.6}`}
+            strokeWidth={7.6 - i * 0.5} />
+        ))}
+        <path d="M 2 11 Q 14 17 23 13" strokeWidth={7.6} />
+      </g>
+    )}
+    <path d="M -8 -11 Q 6 -15 15 -9" fill="none" stroke={rim} strokeWidth={2}
+      opacity={0.38} strokeLinecap="round" />
+  </g>
+);
+
+/* ---------------- figur: rig manusia v2 ----------------
+   Spine melengkung (bukan torso kotak diputar): sudut lean terdistribusi
+   pinggul->pinggang->dada->bahu, pinggul mundur + turun saat membungkuk,
+   lutut menekuk ke DEPAN (bend IK kaki = -1), siku ke belakang/bawah,
+   tangan eksplisit nempel prop (R64). Koordinat lokal menghadap kanan. */
 const Figure: React.FC<{
   who: Who; x: number; ground: number; scale?: number; dir?: 1 | -1; frame: number;
   talk?: number; walkPhase?: number; walkAmt?: number; runAmt?: number;
@@ -219,177 +186,282 @@ const Figure: React.FC<{
       runAmt = 0, lean = 0, nod = 0, handNear, handFar, backpack = false,
       rim = '#dfe9e4', opacity = 1, fistNear = false}) => {
   const t = frame / 30;
-  const breath = Math.sin(t * 1.7 + x * 0.01) * 3;
+  const breath = Math.sin(t * 1.7 + x * 0.01) * 2.6;
   const amp = Math.max(walkAmt, runAmt);
-  const bob = Math.abs(Math.sin(walkPhase)) * -(runAmt > 0 ? 20 : 10) * amp;
-  const hipY = -330 + bob + breath * 0.4 + Math.max(0, lean - 6) * 1.85;
-  const leanRad = ((lean + runAmt * 13) * Math.PI) / 180;
-  const torsoLen = 186;
-  const shoulder: Pt = [Math.sin(leanRad) * torsoLen + 6, hipY - Math.cos(leanRad) * torsoLen + breath];
-  const hip: Pt = [0, hipY];
+  const bob = Math.abs(Math.sin(walkPhase)) * -(runAmt > 0 ? 18 : 9) * amp;
+  const leanEff = lean + runAmt * 12;
+  const bend = Math.max(0, Math.min(1, (leanEff - 8) / 62));
+  const drop = leanEff <= 8 ? leanEff * 0.6 : 5 + Math.min(112, (leanEff - 8) * 1.85);
+  const hip: Pt = [-bend * 54, -348 + bob + breath * 0.3 + drop];
+  // spine melengkung: 3 segmen, sudut membesar ke bahu
+  const segLen = [56, 62, 68];
+  const segFac = [lerp(0.38, 0.62, bend), lerp(0.72, 0.88, bend), 1];
+  const spine: Pt[] = [hip];
+  const spineAng: number[] = [leanEff * segFac[0]];
+  for (let i = 0; i < 3; i++) {
+    const a = ((leanEff * segFac[i] + (1 - bend) * [-1, 0, 1][i]) * Math.PI) / 180;
+    const prev = spine[i];
+    spine.push([prev[0] + Math.sin(a) * segLen[i], prev[1] - Math.cos(a) * segLen[i]]);
+    spineAng.push(leanEff * segFac[Math.min(2, i + 1)]);
+  }
+  const shoulder: Pt = [spine[3][0] + 4, spine[3][1] + breath];
+  const nrm = (deg: number): Pt => {
+    const a = (deg * Math.PI) / 180;
+    return [Math.cos(a), Math.sin(a)]; // normal depan (belly/chest side)
+  };
   const fill = '#07090b';
-  const cloth = who === 'rasyid' ? '#10181c' : who === 'mak' ? '#0d1417' : '#11151a';
-  const clothDark = '#05070a';
+  const cloth = '#080a0c';
+  const clothDark = '#050607';
+  // lebar torso per titik spine [pinggul, pinggang, dada, bahu]: back/front
+  const W = who === 'rasyid'
+    ? {back: [70, 60, 68, 54], front: [66, 58, 72, 50]}
+    : who === 'mak'
+    ? {back: [78, 68, 70, 56], front: [74, 66, 74, 52]}
+    : {back: [68, 58, 66, 52], front: [64, 56, 68, 48]};
+  const backPts = spine.map((p, i) => {
+    const n = nrm(spineAng[i]);
+    return [p[0] - n[0] * W.back[i], p[1] - n[1] * W.back[i]] as Pt;
+  });
+  const frontPts = spine.map((p, i) => {
+    const n = nrm(spineAng[i]);
+    return [p[0] + n[0] * W.front[i], p[1] + n[1] * W.front[i]] as Pt;
+  });
+  const smooth = (pts: Pt[]) => {
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ` Q ${pts[i][0]} ${pts[i][1]} ${mx} ${my}`;
+    }
+    const last = pts[pts.length - 1];
+    return d + ` L ${last[0]} ${last[1]}`;
+  };
+  const torsoPath =
+    smooth(backPts) +
+    ` Q ${shoulder[0] + 6} ${shoulder[1] - 26} ${frontPts[3][0] + 8} ${frontPts[3][1] - 8} ` +
+    smooth([...frontPts].reverse()).replace(/^M [^Q L]+/, '') +
+    ` Q ${hip[0]} ${hip[1] + 34} ${backPts[0][0]} ${backPts[0][1]} Z`;
+
   const leg = (ph: number, far: boolean) => {
-    const swingAmp = runAmt > 0 ? 0.72 : 0.47;
+    const swingAmp = runAmt > 0 ? 0.66 : 0.44;
     const swing = Math.sin(ph) * swingAmp * amp;
-    const lift = Math.max(0, Math.cos(ph)) * (runAmt > 0 ? 88 : 46) * amp;
-    const stance: Pt = lean > 18
-      ? (far ? [-44, 0] : [40, 0])
-      : lean > 8 ? (far ? [-50, 0] : [56, 0])
-      : [far ? -36 : 32, far ? -2 : 0];
-    const foot: Pt = [lerp(stance[0], Math.sin(swing) * 330, amp), lerp(stance[1], -lift, amp)];
-    const knee = ik([hip[0] + (far ? -8 : 8), hipY + 6], foot, 168, 168, 1);
-    return {foot, knee};
+    const lift = Math.max(0, Math.cos(ph)) * (runAmt > 0 ? 82 : 42) * amp;
+    const stance: Pt = [hip[0] + (far ? -54 - bend * 18 : 50 + bend * 24), far ? -2 : 0];
+    const foot: Pt = [lerp(stance[0], hip[0] + Math.sin(swing) * 318, amp), lerp(stance[1], -lift, amp)];
+    const ankle: Pt = [foot[0] - 4, foot[1] - 17];
+    const hipJ: Pt = [hip[0] + (far ? -10 : 10), hip[1] + 8];
+    // lutut ke DEPAN: bend -1 (bend +1 lama = lutut ke belakang, kaki hewan)
+    const knee = ik(hipJ, ankle, 174, 166, -1);
+    const pitch = amp * (lift > 8 ? Math.cos(ph) * 20 - 8 : Math.sin(ph) * 7);
+    return {foot, ankle, knee, hipJ, pitch};
   };
   const legFar = leg(walkPhase + Math.PI, true);
   const legNear = leg(walkPhase, false);
+
   const defHand = (far: boolean): Pt => [
-    (far ? -32 : 36) + Math.sin(walkPhase + (far ? 0 : Math.PI)) * (runAmt > 0 ? 92 : 52) * amp
-      + Math.sin(t * 1.7 + (far ? 1 : 0)) * 5 * (1 - amp) + Math.sin(leanRad) * 60,
-    shoulder[1] + 196 - (runAmt > 0 ? 34 : 0),
+    shoulder[0] + (far ? -48 : 16)
+      + Math.sin(walkPhase + (far ? 0 : Math.PI)) * (runAmt > 0 ? 88 : 50) * amp
+      + Math.sin(t * 1.7 + (far ? 1 : 0)) * 5 * (1 - amp),
+    shoulder[1] + 252 - (runAmt > 0 ? 52 : 0),
   ];
   const armDraw = (far: boolean) => {
-    const sh: Pt = [shoulder[0] + (far ? -15 : 11), shoulder[1] + (far ? 9 : 0)];
+    const n = nrm(leanEff);
+    const sh: Pt = far
+      ? [shoulder[0] - n[0] * 38, shoulder[1] - n[1] * 38 + 10]
+      : [shoulder[0] + n[0] * 16, shoulder[1] + n[1] * 16 + 6];
     const hand = (far ? handFar : handNear) ?? defHand(far);
-    const eDown = ik(sh, hand, 136, 128, 1);
-    const eBack = ik(sh, hand, 136, 128, -1);
-    const elbow = Math.abs(eDown[1] - eBack[1]) < 18
-      ? (eDown[0] < eBack[0] ? eDown : eBack)
-      : (eDown[1] > eBack[1] ? eDown : eBack);
-    const sleeveEnd: Pt = [lerp(sh[0], elbow[0], who === 'rasyid' ? 0.92 : 0.8),
-                           lerp(sh[1], elbow[1], who === 'rasyid' ? 0.92 : 0.8)];
+    const eA = ik(sh, hand, 140, 132, 1);
+    const eB = ik(sh, hand, 140, 132, -1);
+    // siku manusia: ke belakang (-x) dan bawah (+y)
+    const elbow = (eA[0] - 0.3 * eA[1]) < (eB[0] - 0.3 * eB[1]) ? eA : eB;
+    const wrist: Pt = [lerp(elbow[0], hand[0], 0.86), lerp(elbow[1], hand[1], 0.86)];
+    const ang = (Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) * 180) / Math.PI;
+    const gripping = (far ? handFar : handNear) !== undefined;
     return (
       <g key={far ? 'f' : 'n'}>
-        <path fill={far ? clothDark : cloth} d={limb(sh, sleeveEnd, 26, 20)} />
-        <path fill={fill} d={limb(sleeveEnd, elbow, 17, 14)} />
-        <path fill={fill} d={limb(elbow, hand, 14, 10)} />
-        <circle cx={hand[0]} cy={hand[1]} r={fistNear && !far ? 15 : 13} fill={fill} />
-        {/* jari melilit: tepi rim di atas genggaman */}
-        <path d={`M ${hand[0] - 12} ${hand[1] - 8} Q ${hand[0]} ${hand[1] - 16} ${hand[0] + 12} ${hand[1] - 7}`}
-          fill="none" stroke={rim} strokeWidth={2.4} opacity={0.55} strokeLinecap="round" />
-        <path d={`M ${hand[0] - 11} ${hand[1] - 1} Q ${hand[0]} ${hand[1] - 8} ${hand[0] + 11} ${hand[1]}`}
-          fill="none" stroke={rim} strokeWidth={1.8} opacity={0.32} strokeLinecap="round" />
+        <ellipse cx={sh[0]} cy={sh[1] + 6} rx={31} ry={34} fill={far ? clothDark : cloth}
+          transform={`rotate(${leanEff * 0.7} ${sh[0]} ${sh[1]})`} />
+        <path fill={far ? clothDark : cloth} d={limb(sh, elbow, 36, 27)} />
+        <path fill={far ? clothDark : cloth} d={limb(elbow, wrist, 26, 20)} />
+        <path fill={fill} d={limb(wrist, hand, 15, 12)} />
+        <Hand x={hand[0]} y={hand[1]} angle={ang} fist={gripping || (fistNear && !far)} rim={rim} />
       </g>
     );
   };
+
   const sway = Math.sin(t * 1.5 + x) * 5;
-  const torsoPath = `M ${hip[0] - 68} ${hipY + 28} C ${hip[0] - 74} ${hipY - 86} ${shoulder[0] - 64} ${shoulder[1] + 30} ${shoulder[0] - 28} ${shoulder[1] - 12}
-    C ${shoulder[0] + 20} ${shoulder[1] - 24} ${shoulder[0] + 58} ${shoulder[1] + 2} ${shoulder[0] + 64} ${shoulder[1] + 54}
-    C ${shoulder[0] + 66} ${hipY - 58} ${hip[0] + 62} ${hipY + 10} ${hip[0] + 56} ${hipY + 32}
-    Q 0 ${hipY + 54} ${hip[0] - 68} ${hipY + 28} Z`;
+  const footPath = (far: boolean) => {
+    const L = far ? legFar : legNear;
+    return (
+      <g transform={`translate(${L.foot[0]} ${L.foot[1]}) rotate(${L.pitch})`}>
+        <path fill={far ? clothDark : fill}
+          d="M -17 -15 Q -19 -2 -14 1 L 34 1 Q 47 1 46 -6 Q 45 -12 32 -13 L 6 -15 Q -8 -17 -17 -15 Z" />
+        <path d="M -13 -1 L 42 -1" stroke={rim} strokeWidth={2} opacity={0.3} strokeLinecap="round" />
+      </g>
+    );
+  };
+  const legDraw = (far: boolean) => {
+    const L = far ? legFar : legNear;
+    const c = far ? clothDark : '#0c1214';
+    const bootTop: Pt = [lerp(L.ankle[0], L.knee[0], 0.52), lerp(L.ankle[1], L.knee[1], 0.52)];
+    return (
+      <g>
+        <path fill={c} d={limb(L.hipJ, L.knee, far ? 38 : 42, far ? 30 : 33)} />
+        <path fill={c} d={limb(L.knee, bootTop, far ? 31 : 34, 26)} />
+        {/* gulungan celana di betis */}
+        <ellipse cx={bootTop[0]} cy={bootTop[1]} rx={28} ry={11} fill={c} />
+        <path d={`M ${bootTop[0] - 19} ${bootTop[1] - 3} Q ${bootTop[0]} ${bootTop[1] + 5} ${bootTop[0] + 19} ${bootTop[1] - 3}`}
+          fill="none" stroke={rim} strokeWidth={2.4} opacity={0.38} strokeLinecap="round" />
+        {/* boot karet: shaft mengikuti betis ke pergelangan rendah */}
+        <path fill="#0a0f10" d={limb(bootTop, [L.ankle[0], L.ankle[1] + 4], 25, 20)} />
+        <path d={`M ${L.ankle[0] + 14} ${L.ankle[1] - 52} Q ${L.ankle[0] + 16} ${L.ankle[1] - 22} ${L.ankle[0] + 13} ${L.ankle[1] - 4}`}
+          fill="none" stroke={rim} strokeWidth={2.2} opacity={0.4} strokeLinecap="round" />
+        {footPath(far)}
+      </g>
+    );
+  };
+  // kain panjang / sarung: hem mengikuti sebaran kaki, lipatan gravitasi
+  const skirt = (hemY: number, col: string) => {
+    const hemBack = hip[0] - 84;
+    const hemFront = hip[0] + 92;
+    const hemSway = Math.sin(walkPhase) * 14 * amp + sway * 0.5;
+    const kneeF = legNear.knee;
+    return (
+      <g>
+        <path fill={col} d={`M ${backPts[0][0] - 4} ${backPts[0][1] - 6}
+          Q ${hemBack + 16} ${(hip[1] + hemY) / 2} ${hemBack + hemSway * 0.4} ${hemY}
+          Q ${(hemBack + hemFront) / 2 + hemSway} ${hemY + 16 + Math.sin(t * 2.2) * 3} ${hemFront + hemSway * 0.4} ${hemY}
+          Q ${Math.min(hemFront - 4, Math.max(hemFront - 22, kneeF[0] + 18))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 4} ${frontPts[0][1] - 6}
+          Q ${hip[0]} ${hip[1] + 26} ${backPts[0][0] - 4} ${backPts[0][1] - 6} Z`} />
+        {[0.22, 0.45, 0.68].map((f, i) => (
+          <path key={i} d={`M ${lerp(backPts[0][0], frontPts[0][0], f)} ${hip[1] + 6}
+            Q ${lerp(hemBack, hemFront, f) + hemSway * 0.3} ${(hip[1] + hemY) / 2}
+              ${lerp(hemBack, hemFront, f) + hemSway * 0.4} ${hemY - 4}`}
+            fill="none" stroke="#000" strokeWidth={3} opacity={0.38} strokeLinecap="round" />
+        ))}
+        <path d={`M ${hemBack + hemSway * 0.4} ${hemY - 2} Q ${(hemBack + hemFront) / 2 + hemSway} ${hemY + 12} ${hemFront + hemSway * 0.4} ${hemY - 2}`}
+          fill="none" stroke={rim} strokeWidth={2.2} opacity={0.36} strokeLinecap="round" />
+      </g>
+    );
+  };
+  const shinDraw = (far: boolean) => {
+    const L = far ? legFar : legNear;
+    return (
+      <g>
+        <path fill={far ? clothDark : fill} d={limb([L.ankle[0] + (L.knee[0] - L.ankle[0]) * 0.25, -72], L.ankle, 18, 14)} />
+        {footPath(far)}
+      </g>
+    );
+  };
+
+  // ransel lunak mengikuti punggung (bukan papan kotak)
+  const packC: Pt = [
+    (spine[1][0] + spine[2][0]) / 2 - nrm(leanEff * 0.85)[0] * 90,
+    (spine[1][1] + spine[2][1]) / 2 - nrm(leanEff * 0.85)[1] * 90,
+  ];
+  const headC: Pt = [
+    shoulder[0] + Math.sin((leanEff * Math.PI) / 180) * 23 + nrm(leanEff)[0] * 7,
+    shoulder[1] - Math.cos((leanEff * Math.PI) / 180) * 23 + nrm(leanEff)[1] * 7,
+  ];
+
   return (
     <g transform={`translate(${x} ${ground}) scale(${dir * scale} ${scale})`} opacity={opacity}>
       <ellipse cx={6} cy={7} rx={100} ry={14} fill="#000" opacity={0.42} />
       <ellipse cx={6} cy={10} rx={130} ry={10} fill="#cfe0d8" opacity={0.1} />
       {backpack && (
-        <g>
-          <path fill="#141c20" d={`M ${shoulder[0] - 78} ${shoulder[1] + 6} Q ${shoulder[0] - 96} ${shoulder[1] + 84} ${shoulder[0] - 76} ${hipY - 6}
-            L ${shoulder[0] - 34} ${hipY - 2} Q ${shoulder[0] - 44} ${shoulder[1] + 70} ${shoulder[0] - 38} ${shoulder[1] + 10} Z`} />
-          <path d={`M ${shoulder[0] - 70} ${shoulder[1] + 34} Q ${shoulder[0] - 52} ${shoulder[1] + 40} ${shoulder[0] - 42} ${shoulder[1] + 32}`}
-            fill="none" stroke={rim} strokeWidth={2.2} opacity={0.4} strokeLinecap="round" />
+        <g transform={`translate(${packC[0]} ${packC[1]}) rotate(${leanEff * 0.85}) scale(1.14)`}>
+          <path fill="#0d1216" d="M -25 -68 Q -36 -24 -31 30 Q -27 68 -4 77 Q 20 80 27 54
+            Q 33 12 29 -38 Q 25 -70 2 -76 Q -16 -79 -25 -68 Z" />
+          <path d="M -25 -64 Q -34 -20 -29 32 Q -25 64 -6 74" fill="none" stroke={rim}
+            strokeWidth={2.2} opacity={0.22} strokeLinecap="round" />
+          <path fill="#0a0f13" d="M -26 -70 Q 2 -82 28 -64 Q 30 -44 24 -34 Q -2 -46 -27 -38 Q -30 -56 -26 -70 Z" />
+          <path fill="#070a0c" d="M -28 6 Q -2 -4 28 4 Q 30 38 20 56 Q -4 66 -24 54 Q -30 30 -28 6 Z" />
+          <path d="M -24 -36 Q 0 -46 24 -36" fill="none" stroke={rim} strokeWidth={1.8} opacity={0.2} strokeLinecap="round" />
+          <path d="M -25 8 Q 0 -1 26 6" fill="none" stroke={rim} strokeWidth={1.8} opacity={0.3} strokeLinecap="round" />
         </g>
       )}
-      {/* kaki jauh */}
-      {who === 'rasyid' && (
-        <g>
-          <path fill={clothDark} d={limb([hip[0] - 8, hipY + 8], legFar.knee, 36, 27)} />
-          <path fill={clothDark} d={limb(legFar.knee, [legFar.foot[0], legFar.foot[1] - 96], 22, 19)} />
-          {/* boot karet tinggi */}
-          <path fill="#0a0f10" d={limb([legFar.foot[0], legFar.foot[1] - 104], [legFar.foot[0], legFar.foot[1] - 8], 20, 17)} />
-          <path fill={fill} d={`M ${legFar.foot[0] - 12} ${legFar.foot[1] - 14} L ${legFar.foot[0] + 42} ${legFar.foot[1] - 10} L ${legFar.foot[0] + 44} ${legFar.foot[1] + 2} L ${legFar.foot[0] - 12} ${legFar.foot[1] + 2} Z`} />
-        </g>
-      )}
+      {who === 'rasyid' && legDraw(true)}
+      {(who !== 'rasyid') && shinDraw(true)}
       {armDraw(true)}
-      {/* torso */}
+      {/* torso spine melengkung + lipatan kain lebar */}
       <path fill={cloth} d={torsoPath} />
-      <path d={`M ${shoulder[0] - 42} ${shoulder[1] + 62} Q ${shoulder[0] + 4} ${shoulder[1] + 94} ${shoulder[0] + 44} ${shoulder[1] + 68}
-                L ${shoulder[0] + 46} ${shoulder[1] + 98} Q ${shoulder[0]} ${shoulder[1] + 124} ${shoulder[0] - 44} ${shoulder[1] + 94} Z`}
-        fill="#000" opacity={0.4} />
+      {[0.3, 0.55, 0.8].map((f, i) => {
+        const pts = spine.map((p, k) => {
+          const n = nrm(spineAng[k]);
+          const off = lerp(-W.back[k], W.front[k], f);
+          return [p[0] + n[0] * off, p[1] + n[1] * off] as Pt;
+        });
+        return <path key={i} d={smooth(pts)} fill="none" stroke="#000" strokeWidth={3}
+          opacity={0.16} strokeLinecap="round" />;
+      })}
+      <path d={smooth(frontPts)} fill="none" stroke={rim} strokeWidth={2.4} opacity={0.34} strokeLinecap="round" />
+      <path d={smooth(backPts)} fill="none" stroke={rim} strokeWidth={2.6} opacity={bend > 0.25 ? 0.5 : 0.26} strokeLinecap="round" />
       {who === 'rasyid' && (
         <g>
-          {/* kerah tegak + garis resleting jaket + sheen basah */}
-          <path fill="#0c1216" d={`M ${shoulder[0] - 26} ${shoulder[1] - 16} L ${shoulder[0] + 30} ${shoulder[1] - 12}
-            L ${shoulder[0] + 34} ${shoulder[1] + 22} L ${shoulder[0] - 20} ${shoulder[1] + 18} Z`} />
-          <path d={`M ${shoulder[0] + 40} ${shoulder[1] + 16} Q ${shoulder[0] + 46} ${hipY - 70} ${hip[0] + 42} ${hipY + 24}`}
-            fill="none" stroke={rim} strokeWidth={2.6} opacity={0.5} strokeLinecap="round" />
-          <path d={`M ${shoulder[0] - 44} ${shoulder[1] + 40} Q ${shoulder[0] - 50} ${hipY - 60} ${hip[0] - 46} ${hipY + 20}`}
-            fill="none" stroke="#9fb4c4" strokeWidth={2.2} opacity={0.35} strokeLinecap="round" />
+          {/* kerah tegak + resleting mengikuti dada */}
+          <path fill="#0c1216" d={`M ${backPts[3][0] + 8} ${backPts[3][1] - 4} Q ${shoulder[0] + 4} ${shoulder[1] - 30} ${frontPts[3][0] + 6} ${frontPts[3][1] - 10}
+            L ${frontPts[3][0] - 2} ${frontPts[3][1] + 16} Q ${shoulder[0]} ${shoulder[1] - 4} ${backPts[3][0] + 12} ${backPts[3][1] + 18} Z`} />
+          <path d={smooth(frontPts.map((p, i) => [p[0] - 7, p[1] + (i === 3 ? 14 : 0)] as Pt))}
+            fill="none" stroke={rim} strokeWidth={2.2} opacity={0.42} strokeLinecap="round" />
+          {backpack && (
+            <g fill="none" strokeLinecap="round">
+              {/* tali bahu + tali dada ransel di atas jaket */}
+              <path d={`M ${backPts[3][0] + 16} ${backPts[3][1] - 8} Q ${shoulder[0] + 26} ${shoulder[1] + 26} ${frontPts[2][0] - 16} ${frontPts[2][1] + 6}`}
+                stroke="#11181d" strokeWidth={15} />
+            </g>
+          )}
         </g>
       )}
       {who === 'mak' && (
         <g>
-          {/* drape kerudung menutup dada + ujung menjuntai sekunder */}
-          <path fill="#0a0e10" d={`M ${shoulder[0] - 40} ${shoulder[1] - 8} Q ${shoulder[0] + 30} ${shoulder[1] + 6} ${shoulder[0] + 44} ${shoulder[1] + 66}
-            Q ${shoulder[0] + 6} ${shoulder[1] + 104} ${shoulder[0] - 34} ${shoulder[1] + 78}
-            Q ${shoulder[0] - 48} ${shoulder[1] + 30} ${shoulder[0] - 40} ${shoulder[1] - 8} Z`} />
-          <path d={`M ${shoulder[0] - 30} ${shoulder[1] + 16} Q ${shoulder[0] + 8} ${shoulder[1] + 52} ${shoulder[0] + 34} ${shoulder[1] + 70}`}
-            fill="none" stroke={rim} strokeWidth={2} opacity={0.38} strokeLinecap="round" />
-          <path fill="#0a0e10" d={`M ${shoulder[0] - 46} ${shoulder[1] + 30} Q ${shoulder[0] - 72} ${shoulder[1] + 140} ${shoulder[0] - 62 + sway} ${hipY + 130}
-            Q ${shoulder[0] - 36 + sway} ${hipY + 142} ${shoulder[0] - 30} ${hipY + 40} Q ${shoulder[0] - 26} ${shoulder[1] + 70} ${shoulder[0] - 46} ${shoulder[1] + 30} Z`} />
-          <path d={`M ${shoulder[0] - 56} ${shoulder[1] + 60} Q ${shoulder[0] - 62} ${hipY + 60} ${shoulder[0] - 52 + sway} ${hipY + 126}`}
-            fill="none" stroke={rim} strokeWidth={2} opacity={0.42} strokeLinecap="round" />
+          {/* drape kerudung menutup dada + ujung belakang jatuh gravitasi */}
+          <path fill="#0a0e10" d={`M ${backPts[3][0] + 6} ${backPts[3][1] - 6}
+            Q ${shoulder[0] + 18} ${shoulder[1] - 22} ${frontPts[3][0] + 10} ${frontPts[3][1] - 2}
+            Q ${frontPts[2][0] + 12} ${frontPts[2][1] + 44 - bend * 22} ${spine[1][0] + 30 - bend * 18} ${spine[1][1] + 58 - bend * 34}
+            Q ${spine[1][0] - 6} ${spine[1][1] + 30} ${backPts[2][0] + 4} ${backPts[2][1] + 26}
+            Q ${backPts[3][0]} ${backPts[3][1] + 14} ${backPts[3][0] + 6} ${backPts[3][1] - 6} Z`} />
+          <path d={`M ${frontPts[3][0] - 4} ${frontPts[3][1] + 8} Q ${frontPts[2][0] + 2} ${frontPts[2][1] + 40} ${spine[1][0] + 22} ${spine[1][1] + 52}`}
+            fill="none" stroke={rim} strokeWidth={2} opacity={0.34} strokeLinecap="round" />
+          <path fill="#0a0e10" d={`M ${backPts[3][0] + 2} ${backPts[3][1] + 6}
+            Q ${backPts[3][0] - 26} ${shoulder[1] + 110} ${backPts[3][0] - 18 + sway} ${hip[1] + 118}
+            Q ${backPts[3][0] + 8 + sway} ${hip[1] + 128} ${backPts[2][0] + 6} ${backPts[2][1] + 40}
+            Q ${backPts[3][0] + 14} ${backPts[3][1] + 30} ${backPts[3][0] + 2} ${backPts[3][1] + 6} Z`} />
         </g>
       )}
       {who === 'teungku' && (
         <g>
-          {/* jubah panjang: lipatan vertikal + tepi rim */}
-          {[0, 1, 2].map(i => (
-            <path key={i} d={`M ${shoulder[0] - 30 + i * 30} ${shoulder[1] + 44} Q ${shoulder[0] - 26 + i * 30} ${hipY - 40} ${hip[0] - 30 + i * 34} ${hipY + 96}`}
-              fill="none" stroke="#000" strokeWidth={3} opacity={0.4} strokeLinecap="round" />
-          ))}
-          <path d={`M ${shoulder[0] + 44} ${shoulder[1] + 30} Q ${shoulder[0] + 50} ${hipY - 30} ${hip[0] + 46} ${hipY + 92}`}
-            fill="none" stroke={rim} strokeWidth={2.4} opacity={0.42} strokeLinecap="round" />
+          {/* placket jubah + lipatan vertikal */}
+          <path d={smooth(frontPts.map((p, i) => [p[0] - 6, p[1] + (i === 3 ? 12 : 0)] as Pt))}
+            fill="none" stroke="#000" strokeWidth={3} opacity={0.45} strokeLinecap="round" />
         </g>
       )}
-      {/* kaki dekat / kain panjang */}
-      {who === 'rasyid' ? (
-        <g>
-          <path fill="#0c1214" d={limb([hip[0] + 8, hipY + 8], legNear.knee, 42, 32)} />
-          {/* celana digulung sampai betis */}
-          <path fill="#0c1214" d={limb(legNear.knee, [legNear.foot[0], legNear.foot[1] - 118], 31, 25)} />
-          <path d={`M ${legNear.foot[0] - 22} ${legNear.foot[1] - 122} L ${legNear.foot[0] + 22} ${legNear.foot[1] - 122}`}
-            stroke={rim} strokeWidth={3} opacity={0.4} strokeLinecap="round" />
-          <path fill="#0a0f10" d={limb([legNear.foot[0], legNear.foot[1] - 116], [legNear.foot[0], legNear.foot[1] - 8], 19, 16)} />
-          <path d={`M ${legNear.foot[0] + 16} ${legNear.foot[1] - 110} L ${legNear.foot[0] + 16} ${legNear.foot[1] - 16}`}
-            stroke={rim} strokeWidth={2.4} opacity={0.45} strokeLinecap="round" />
-          <path fill={fill} d={`M ${legNear.foot[0] - 12} ${legNear.foot[1] - 14} L ${legNear.foot[0] + 44} ${legNear.foot[1] - 10} L ${legNear.foot[0] + 46} ${legNear.foot[1] + 2} L ${legNear.foot[0] - 12} ${legNear.foot[1] + 2} Z`} />
-        </g>
-      ) : who === 'mak' ? (
-        <g>
-          {/* kain panjang sampai mata kaki, kelim basah bergerak */}
-          <path fill="#0b1013" d={`M ${hip[0] - 62} ${hipY + 16} Q ${hip[0] - 58} ${hipY + 150} ${-52 - Math.sin(walkPhase) * 16 * amp} -30
-            Q 4 ${-16 + Math.sin(t * 2.2) * 3} ${52 + Math.sin(walkPhase) * 16 * amp + sway * 0.4} -30
-            Q ${hip[0] + 58} ${hipY + 140} ${hip[0] + 60} ${hipY + 16} Z`} />
-          <path d={`M -54 -34 Q 0 -20 54 -34`} fill="none" stroke={rim} strokeWidth={2.4} opacity={0.4} strokeLinecap="round" />
-          <path fill={fill} d={limb([20, -44], [legNear.foot[0], legNear.foot[1]], 13, 9)} />
-          <path fill={fill} d={`M ${legNear.foot[0] - 8} ${legNear.foot[1] - 9} L ${legNear.foot[0] + 36} ${legNear.foot[1] - 7} L ${legNear.foot[0] + 38} ${legNear.foot[1] + 3} L ${legNear.foot[0] - 8} ${legNear.foot[1] + 3} Z`} />
-          <path fill={clothDark} d={limb([-16, -44], [legFar.foot[0], legFar.foot[1]], 12, 8)} />
-          <path fill={clothDark} d={`M ${legFar.foot[0] - 8} ${legFar.foot[1] - 9} L ${legFar.foot[0] + 34} ${legFar.foot[1] - 7} L ${legFar.foot[0] + 36} ${legFar.foot[1] + 3} L ${legFar.foot[0] - 8} ${legFar.foot[1] + 3} Z`} />
-        </g>
-      ) : (
-        <g>
-          {/* jubah sampai lutut + sarung panjang */}
-          <path fill="#0e1218" d={`M ${hip[0] - 52} ${hipY + 14} L ${hip[0] + 50} ${hipY + 14}
-            L ${56 + Math.sin(walkPhase) * 12 * amp} -196 Q 0 -182 ${-56 - Math.sin(walkPhase) * 12 * amp} -196 Z`} />
-          <path fill="#0a0e12" d={`M -48 -200 L 48 -200 L ${52 + Math.sin(walkPhase) * 14 * amp} -26
-            Q 0 -14 ${-52 - Math.sin(walkPhase) * 14 * amp} -26 Z`} />
-          {[0, 1, 2].map(i => (
-            <path key={i} d={`M ${-30 + i * 30} -196 L ${-28 + i * 30} -34`} stroke="#000" strokeWidth={3} opacity={0.35} strokeLinecap="round" />
-          ))}
-          <path fill={fill} d={`M ${legNear.foot[0] - 10} ${legNear.foot[1] - 12} L ${legNear.foot[0] + 40} ${legNear.foot[1] - 9} L ${legNear.foot[0] + 42} ${legNear.foot[1] + 2} L ${legNear.foot[0] - 10} ${legNear.foot[1] + 2} Z`} />
-          <path fill={clothDark} d={`M ${legFar.foot[0] - 10} ${legFar.foot[1] - 12} L ${legFar.foot[0] + 38} ${legFar.foot[1] - 9} L ${legFar.foot[0] + 40} ${legFar.foot[1] + 2} L ${legFar.foot[0] - 10} ${legFar.foot[1] + 2} Z`} />
-        </g>
+      {who === 'mak' && bend > 0.35 && (
+        <path fill="#07090b" d={`M ${backPts[3][0]} ${backPts[3][1]}
+          Q ${backPts[2][0] - 34} ${backPts[2][1] + 30} ${hip[0] - 96} ${hip[1] + 90}
+          Q ${hip[0] - 104} ${(hip[1] - 44) / 2} ${hip[0] - 88} -40
+          Q ${hip[0]} -22 ${hip[0] + 92} -40
+          Q ${frontPts[0][0] + 16} ${frontPts[0][1] + 30} ${frontPts[1][0]} ${frontPts[1][1]}
+          Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
       )}
-      {lean > 18 && (
-        <path d={`M ${shoulder[0] - 58} ${shoulder[1] + 16} Q ${hip[0] - 76} ${hipY - 70} ${hip[0] - 62} ${hipY + 22}`}
-          fill="none" stroke={rim} strokeWidth={3.4} opacity={0.55} strokeLinecap="round" />
-      )}
+      {who === 'rasyid' ? legDraw(false)
+        : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}</g>)
+        : (<g>{skirt(-44, '#07090b')}
+            <path fill="#080a0c" d={`M ${backPts[0][0] - 6} ${backPts[0][1] - 8}
+              Q ${hip[0] - 62} ${(hip[1] - 196) / 2} ${hip[0] - 52 + Math.sin(walkPhase) * 10 * amp} -196
+              Q ${hip[0]} -182 ${hip[0] + 54 + Math.sin(walkPhase) * 10 * amp} -196
+              Q ${hip[0] + 62} ${(hip[1] - 196) / 2} ${frontPts[0][0] + 6} ${frontPts[0][1] - 8}
+              Q ${hip[0]} ${hip[1] + 28} ${backPts[0][0] - 6} ${backPts[0][1] - 8} Z`} />
+            {shinDraw(false)}</g>)}
       {armDraw(false)}
-      {/* leher + kepala (rahang pisah dari leher) */}
-      <path fill={fill} d={limb([shoulder[0] + 2, shoulder[1] - 2], [shoulder[0] + 12, shoulder[1] - 38], 16, 14)} />
-      <g transform={`translate(${shoulder[0] + 14} ${shoulder[1] - 33})`}>
-        <Head who={who} dir={1} talk={talk} nod={nod + Math.sin(t * 0.9 + x) * 1.5 - lean * 0.58}
+      {/* leher menyatu bahu (trapezius) + kepala */}
+      <path fill={cloth} d={`M ${backPts[3][0] + 10} ${backPts[3][1] + 10}
+        Q ${headC[0] - 20} ${headC[1] + 26} ${headC[0] - 6} ${headC[1] + 8}
+        L ${headC[0] + 16} ${headC[1] + 14} Q ${frontPts[3][0] + 4} ${frontPts[3][1] + 18} ${frontPts[3][0] - 8} ${frontPts[3][1] + 26}
+        Q ${shoulder[0]} ${shoulder[1] + 22} ${backPts[3][0] + 10} ${backPts[3][1] + 10} Z`} />
+      <path fill={fill} d={limb([shoulder[0] + 2, shoulder[1] - 4], [headC[0] + 2, headC[1] + 16], 24, 20)} />
+      <g transform={`translate(${headC[0]} ${headC[1]})`}>
+        <Head who={who} dir={1} talk={talk}
+          nod={nod + Math.sin(t * 0.9 + x) * 1.5 - leanEff * 0.42}
+          scale={who === 'rasyid' ? 1.52 : who === 'mak' ? 1.46 : 1.48}
           rim={rim} frame={frame} />
       </g>
     </g>
@@ -434,13 +506,7 @@ const Umbrella: React.FC<{x: number; y: number; open: number; scale?: number; ti
       <circle cx={0} cy={topY - 8} r={10} fill="#0a0d0f" />
       <line x1={0} y1={topY - 34} x2={0} y2={topY - 4} stroke="#0a0d0f" strokeWidth={8} strokeLinecap="round" />
       {/* jari melilit gagang: genggaman nempel terbaca di semua fase */}
-      {gripHand && (<g>
-        <circle cx={0} cy={0} r={17} fill="#07090b" />
-        {[-11, -2, 7].map((dy, i) => (
-          <path key={i} d={`M -15 ${dy} Q 0 ${dy - 9} 15 ${dy - 2}`} fill="none"
-            stroke={rim} strokeWidth={3} opacity={0.62 - i * 0.14} strokeLinecap="round" />
-        ))}
-      </g>)}
+      {gripHand && <Hand x={0} y={0} angle={8} fist rim={rim} s={1.05} />}
       {/* tetesan dari tepi lengkung */}
       {o > 0.6 && [-0.92, -0.55, 0.55, 0.92].map((f, i) => {
         const ph = mod(frame * (0.05 + i * 0.013) + i * 0.37, 1);
@@ -1081,7 +1147,7 @@ const MakPlant: React.FC<{x: number; ground: number; scale: number; dir: 1 | -1;
   const cycFloat = (local / 30) * 0.42 + phaseOff;
   const cyc = Math.floor(cycFloat);
   const ph = cycFloat - cyc;
-  const spots = [234, 264, 206];
+  const spots = [172, 196, 156];
   const spotX = spots[mod(cyc, 3)];
   // keyframe tangan tanam: naik-ambil -> turun -> tancap di lumpur -> lepas-naik
   const key = (pts: [number, number][]) => {
@@ -1093,10 +1159,10 @@ const MakPlant: React.FC<{x: number; ground: number; scale: number; dir: 1 | -1;
     }
     return pts[pts.length - 1][1];
   };
-  const handY = key([[0, -148], [0.3, -120], [0.48, -18], [0.6, -12], [0.82, -118], [1, -148]]);
+  const handY = key([[0, -150], [0.3, -122], [0.48, -32], [0.6, -26], [0.82, -120], [1, -150]]);
   const handX = key([[0, spotX - 34], [0.3, spotX - 22], [0.48, spotX], [0.6, spotX + 2], [0.82, spotX - 26], [1, spotX - 34]]);
-  const downAmt = Math.max(0, Math.min(1, (handY + 148) / 136));
-  const lean = 62 + downAmt * 9;
+  const downAmt = Math.max(0, Math.min(1, (handY + 150) / 124));
+  const lean = 70 + downAmt * 16;
   const seedInHand = ph < 0.52;
   const plantedNow = ph >= 0.52;
   const seedling = (lx: number, keyId: string, big = 1) => {
@@ -1117,20 +1183,20 @@ const MakPlant: React.FC<{x: number; ground: number; scale: number; dir: 1 | -1;
   return (
     <g opacity={opacity}>
       {/* petak lumpur basah di titik tanam + deret bibit tertancap */}
-      <ellipse cx={x + dir * 222 * scale} cy={ground + 12 * scale} rx={205 * scale} ry={30 * scale}
+      <ellipse cx={x + dir * 190 * scale} cy={ground + 12 * scale} rx={205 * scale} ry={30 * scale}
         fill="#2b2013" opacity={0.88} />
-      <ellipse cx={x + dir * 222 * scale} cy={ground + 8 * scale} rx={168 * scale} ry={21 * scale}
+      <ellipse cx={x + dir * 190 * scale} cy={ground + 8 * scale} rx={168 * scale} ry={21 * scale}
         fill="#3a2c1a" opacity={0.8} />
       {[-70, 10, 84].map((dx, i) => (
-        <ellipse key={i} cx={x + dir * (222 + dx) * scale} cy={ground + (4 + i * 7) * scale}
+        <ellipse key={i} cx={x + dir * (190 + dx) * scale} cy={ground + (4 + i * 7) * scale}
           rx={42 * scale} ry={6 * scale} fill="#a9beb2" opacity={0.28} />
       ))}
       {[0, 1, 2].filter(k => k < Math.min(3, cyc)).map(k => seedling(spots[k], `prev${k}`))}
       {plantedNow && seedling(spotX, 'now', 1.06)}
       <Figure who="mak" x={x} ground={ground} scale={scale} dir={dir} frame={frame} talk={talk}
-        lean={lean} nod={nod} handNear={[handX, handY]} handFar={[104, -226]} />
+        lean={lean} nod={nod} handNear={[handX, handY]} handFar={[92, -214]} />
       {/* segenggam bibit nempel di tangan jauh, akar di genggaman */}
-      <Bibit x={x + dir * 104 * scale} y={ground - 232 * scale} scale={scale * 0.62} rot={dir * 16} />
+      <Bibit x={x + dir * 92 * scale} y={ground - 220 * scale} scale={scale * 0.62} rot={dir * 16} />
       {/* bibit di jari tangan tanam sampai menyentuh lumpur */}
       {seedInHand && (
         <Bibit x={x + dir * handX * scale} y={ground + (handY + 4) * scale}
@@ -1220,10 +1286,10 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <Sawah phase="hujan" scroll={320} frame={g} red={0} variant="petak" />
       <Rain frame={g} amt={0.95} seed={8} />
       <Figure who="mak" x={726} ground={1472} scale={1.0} dir={-1} frame={g}
-        lean={lerp(68, 9, ease(open))} nod={lerp(30, -11, ease(open))}
-        handNear={[lerp(234, 96, ease(open)), lerp(-20, -296, ease(open))]}
-        handFar={[lerp(104, 30, ease(open)), lerp(-226, -310, ease(open))]} />
-      {open < 0.5 && <Bibit x={726 - 104} y={1472 - 232} scale={0.92} rot={-16} />}
+        lean={lerp(85, 9, ease(open))} nod={lerp(30, -11, ease(open))}
+        handNear={[lerp(176, 96, ease(open)), lerp(-30, -296, ease(open))]}
+        handFar={[lerp(92, 30, ease(open)), lerp(-214, -310, ease(open))]} />
+      {open < 0.5 && <Bibit x={726 - 92} y={1472 - 220} scale={0.92} rot={-16} />}
       <Figure who="rasyid" x={376} ground={1452} scale={1.04} dir={1} frame={g}
         nod={-4} handNear={[122, -322]} />
       <Umbrella x={376 + 122 * 1.04} y={1452 - 322 * 1.04} open={open} scale={1.14} tilt={5} frame={g} />
@@ -1264,7 +1330,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <Figure who="mak" x={404} ground={1496} scale={0.86} dir={1} frame={g}
         lean={12} nod={13} handNear={[64, -306]} />
       <Figure who="teungku" x={758} ground={1572} scale={1.34} dir={-1} frame={g} talk={talk} nod={3}
-        handNear={[76, -318]} handFar={[-46, -330]} />
+        handNear={[118, -352]} handFar={[28, -302]} />
       {rainFront(0.55, 13)}
     </g>);
     case 12: return (<g>
@@ -1286,7 +1352,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
         <g opacity={0.88} filter="url(#reflWave)"
           transform={`translate(${Math.sin(t * 1.4) * 6} 2186) scale(1 -0.55)`}>
           <Figure who="mak" x={752} ground={1356} scale={0.8} dir={-1} frame={g}
-            lean={68} nod={26} handNear={[234, -20]} handFar={[104, -226]} />
+            lean={85} nod={26} handNear={[176, -30]} handFar={[92, -214]} />
           <Figure who="rasyid" x={398} ground={1336} scale={0.84} dir={1} frame={g} handNear={[122, -322]} />
           <Umbrella x={398 + 122 * 0.84} y={1336 - 322 * 0.84} open={1} scale={0.98} tilt={5} frame={g} />
         </g>
@@ -1351,11 +1417,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <g transform={`translate(${lerp(330, 0, ease(Math.max(0, Math.min(1, handIn))))} 0)`}>
         <path fill="#0d1417" d={limb([1180, 1240], [902, 1052], 52, 38)} />
         <path fill="#07090b" d={limb([902, 1052], [742, 952], 30, 20)} />
-        <circle cx={736} cy={948} r={34} fill="#07090b" />
-        {[0, 1, 2].map(i => (
-          <path key={i} d={`M ${716 - i * 6} ${928 + i * 17} Q ${676 - i * 8} ${916 + i * 19} ${648 - i * 10} ${928 + i * 20}`}
-            fill="none" stroke="#07090b" strokeWidth={15} strokeLinecap="round" />
-        ))}
+        <Hand x={736} y={948} angle={168} rim="#e8e4d2" s={2} />
         <path d="M 902 1018 Q 830 948 752 916" fill="none" stroke="#e8e4d2" strokeWidth={4} opacity={0.5} strokeLinecap="round" />
       </g>
       {rainFront(0.22, 15)}
@@ -1409,7 +1471,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <Figure who="mak" x={382} ground={1516} scale={0.88} dir={1} frame={g}
         nod={11} handNear={[58, -428]} />
       <Figure who="teungku" x={752} ground={1572} scale={1.34} dir={-1} frame={g} talk={talk} nod={3}
-        handNear={[76, -318]} handFar={[-46, -330]} />
+        handNear={[118, -352]} handFar={[28, -302]} />
     </g>);
     case 20: return (<g>
       <g transform={`translate(${-pr * 46} 0)`}>
@@ -1429,11 +1491,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <g transform={`translate(${release * 300} ${release * 66})`} opacity={1 - release * 0.25}>
         <path fill="#11151a" d={limb([1180, 1150], [880, 1046], 58, 42)} />
         <path fill="#07090b" d={limb([880, 1046], [706, 1006], 32, 22)} />
-        <circle cx={700} cy={1004} r={36} fill="#07090b" />
-        {[0, 1, 2].map(i => (
-          <path key={i} d={`M ${684} ${976 + i * 24} Q ${648} ${968 + i * 26} ${622} ${982 + i * 26}`}
-            fill="none" stroke="#07090b" strokeWidth={16} strokeLinecap="round" />
-        ))}
+        <Hand x={700} y={1004} angle={176} rim="#e8e4d2" s={2.05} />
         <path d="M 880 1012 Q 800 962 716 966" fill="none" stroke="#e8e4d2" strokeWidth={4.4} opacity={0.5} strokeLinecap="round" />
       </g>
       <Wadah x={540} y={1024} scale={1.72} full={1} />
@@ -1441,11 +1499,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <g>
         <path fill="#10181c" d={limb([-100, 1180], [206, 1066], 56, 42)} />
         <path fill="#07090b" d={limb([206, 1066], [382, 1012], 31, 21)} />
-        <circle cx={388} cy={1010} r={35} fill="#07090b" />
-        {[0, 1, 2].map(i => (
-          <path key={i} d={`M ${404} ${982 + i * 24} Q ${440} ${974 + i * 26} ${466} ${988 + i * 26}`}
-            fill="none" stroke="#07090b" strokeWidth={16} strokeLinecap="round" />
-        ))}
+        <Hand x={388} y={1010} angle={4} rim="#e6f0ea" s={2.05} />
         <path d="M 206 1032 Q 292 974 376 972" fill="none" stroke="#e6f0ea" strokeWidth={4.4} opacity={0.55} strokeLinecap="round" />
       </g>
     </g>); }
@@ -1490,7 +1544,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       const farHand: Pt = transfer > 0
         ? [lerp(toLocal([357, 1146])[0], -65, transfer), lerp(toLocal([357, 1146])[1], -294, transfer)]
         : toLocal([357, 1146]);
-      const lean = release > 0 ? lerp(70, 38, release) : lerp(38, 70, Math.max(p1 * 0.4, capP));
+      const lean = release > 0 ? lerp(76, 38, release) : lerp(38, 76, Math.max(p1 * 0.4, capP));
       const wadahHang: Pt = [352, 1268];
       const wadahScatter: Pt = [420 + scatterHand[0] * 1.04 - 52, 1456 + scatterHand[1] * 1.04 + 52];
       const wadahPos: Pt = [lerp(wadahHang[0], wadahScatter[0], release),
