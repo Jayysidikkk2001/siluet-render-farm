@@ -607,7 +607,7 @@ const Sawah: React.FC<{phase: Phase; scroll: number; frame: number; red?: number
       <ellipse cx={540 + Math.sin(t * 0.2) * 70} cy={horizon - 30} rx={760} ry={110} fill={`url(#fog-${phase})`} filter="url(#soft10)" />
       {/* meunasah jauh + deret pohon kelapa */}
       <Meunasah x={variant === 'irigasi' ? 250 : 858 - mod(scroll * 0.12, 60)} y={horizon + 16} s={0.62} col={p.far2} />
-      <g transform={`translate(${-mod(scroll * 0.16, 720)} 0)`} stroke={p.far2} fill={p.far2}>
+      <g transform={`translate(${-mod(scroll * 0.16, 720)} 0)`} stroke={p.far2} fill={p.far2} opacity={0.72}>
         {[0, 720, 1440].map(x => (
           <g key={x} transform={`translate(${x} 0)`}>
             {[90, 300, 560].map((tx, i) => (
@@ -970,9 +970,9 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
     case 1: return (<g>
       <Sawah phase="hujan" scroll={local * 0.7} frame={g} red={0} />
       <Rain frame={g} amt={0.9} seed={1} />
-      <Figure who="mak" x={828} ground={1472} scale={0.62} dir={-1} frame={g}
+      <Figure who="mak" x={828} ground={1472} scale={0.72} dir={-1} frame={g}
         lean={42 + plant * 8} handNear={[242, -152 - plant * 26]} handFar={[150, -168]} />
-      <Bibit x={828 - 150 * 0.62} y={1472 - 168 * 0.62} scale={0.62} rot={-14} />
+      <Bibit x={828 - 150 * 0.72} y={1472 - 168 * 0.72} scale={0.72} rot={-14} />
       <Figure who="rasyid" x={356} ground={1446} scale={1.04} dir={1} frame={g}
         nod={4} handNear={[112, -316]} />
       <Umbrella x={356 + 112 * 1.04} y={1446 - 316 * 1.04} open={0} scale={1.18} tilt={11} frame={g} />
