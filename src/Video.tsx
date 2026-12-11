@@ -760,6 +760,7 @@ const GridSawah: React.FC<{phase: Phase; frame: number; red: number}> = ({phase,
   return (
     <g>
       <rect x={-220} y={-220} width={1520} height={2360} fill={p.sky2} />
+      <rect x={-220} y={500} width={1520} height={1660} fill={p.bank} />
       <ellipse cx={780} cy={300} rx={640} ry={380} fill="#f4ecd2" opacity={phase === 'fajar' ? 0.4 : 0.18} />
       <path d="M -60 470 L 240 330 L 520 430 L 800 300 L 1140 440 L 1140 560 L -60 560 Z" fill={p.far} opacity={0.8} />
       <Meunasah x={170} y={512} s={0.5} col={p.far2} />
@@ -1092,7 +1093,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <defs><clipPath id="puddle"><ellipse cx={540} cy={1618} rx={552} ry={188} /></clipPath>
       <filter id="reflBlur"><feGaussianBlur stdDeviation={3.4} /></filter></defs>
       <g clipPath="url(#puddle)" opacity={0.72} filter="url(#reflBlur)"
-        transform={`translate(${Math.sin(t * 1.4) * 7} ${2 * 1406}) scale(1 -0.6)`}>
+        transform={`translate(${Math.sin(t * 1.4) * 7} 2262) scale(1 -0.6)`}>
         <Figure who="mak" x={652} ground={1356} scale={0.8} dir={-1} frame={g}
           lean={34 + plant * 8} handNear={[242, -154]} handFar={[150, -168]} />
         <Figure who="rasyid" x={428} ground={1336} scale={0.84} dir={1} frame={g} handNear={[122, -322]} />
