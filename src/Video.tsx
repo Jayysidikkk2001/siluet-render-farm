@@ -214,7 +214,7 @@ const S15: React.FC<{g: number}> = ({g}) => {
         <g transform={`translate(0 ${dip})`}>
           <path d="M180 420 L600 1180" stroke="#241a12" strokeWidth="42" strokeLinecap="round" />
           <path d="M196 430 L606 1170" stroke="rgba(255,205,110,0.4)" strokeWidth="8" strokeLinecap="round" />
-          <ellipse cx="648" cy="1270" rx="72" ry="168" transform="rotate(28 648 1270)" fill="#241a12" stroke="rgba(255,205,110,0.6)" strokeWidth="5" />
+          <ellipse cx="648" cy="1270" rx="72" ry="168" transform="rotate(-29 648 1270)" fill="#241a12" stroke="rgba(255,205,110,0.6)" strokeWidth="5" />
         </g>
       </svg>
       <FogDrift frame={g} opacity={0.7} />
@@ -252,7 +252,7 @@ const S18: React.FC<{g: number}> = ({g}) => {
     <Bg><Cam scale={1.12} oy={1100}>
       <SkyRiver frame={g} time="senja" horizon={1040} sunX={840} sunY={560} />
       <TiangRow count={1} x0={800} h={640} fadeLast={1 - reveal} />
-      <PapanNama x={470} y={660} scale={0.72} opacity={reveal} />
+      <PapanNama x={470} y={660} scale={0.72} opacity={reveal} hideYear frame={g} />
       <Kelotok x={60} y={1180} scale={0.98} frame={g} />
       <Darma frame={g} g={g} x={280} ground={1480} kain={2} arm="lampHigh" headUp={0.25} />
       <FogDrift frame={g} time="senja" opacity={0.75 - reveal * 0.3} />
@@ -266,7 +266,7 @@ const S19: React.FC<{g: number}> = ({g}) => (
     <RumahLanting x={520} y={700} scale={0.9} newPaint />
     <TiangRow count={3} x0={620} gap={190} h={540} />
     <Dermaga />
-    <PapanNama x={30} y={800} scale={0.78} />
+    <PapanNama x={30} y={800} scale={0.78} hideYear frame={g} />
     <Kelotok x={420} y={1210} scale={0.85} frame={g} />
     <Darma frame={g} g={g} x={610} ground={1470} width={240} kain={2} arm="lamp" />
     <FogDrift frame={g} time="senja" opacity={0.45} />

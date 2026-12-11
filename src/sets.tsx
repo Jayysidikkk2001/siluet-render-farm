@@ -187,19 +187,41 @@ export const PosTambat: React.FC<{frame: number}> = () => (
   </Svg>
 );
 
-/* Papan nama desa + 1998 BESAR (reveal terbaca tanpa suara). */
-export const PapanNama: React.FC<{x: number; y: number; scale?: number; opacity?: number}> = ({x, y, scale = 1, opacity = 1}) => (
-  <div style={{position: 'absolute', left: x, top: y, width: 640 * scale, height: 520 * scale, opacity}}>
-    <svg viewBox="0 0 640 520" style={{width: '100%', height: '100%', overflow: 'visible'}}>
-      <rect x="96" y="300" width="34" height="220" fill="#2a1c10" />
-      <rect x="510" y="300" width="34" height="220" fill="#2a1c10" />
-      <rect x="20" y="30" width="600" height="290" rx="14" fill="#e8dcc4" stroke="#3a2812" strokeWidth="12" />
-      <rect x="44" y="54" width="552" height="242" fill="none" stroke="#b83a2e" strokeWidth="5" />
-      <text x="320" y="138" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="54" letterSpacing="2" fill="#3a2812">DESA SEBERANG</text>
-      <text x="320" y="282" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="150" letterSpacing="10" fill="#b83a2e">1998</text>
-    </svg>
-  </div>
-);
+/* Papan nama desa + 1998 BESAR (reveal terbaca tanpa suara).
+   hideYear (revisi QC minor M-1): sebelum reveal shot 22, angka tahun
+   tertutup pita kabut/asap radial senja yang drift pelan — nama desa
+   tetap terbaca, tahun TIDAK terbaca. Shot 22+ tanpa hideYear. */
+export const PapanNama: React.FC<{x: number; y: number; scale?: number; opacity?: number; hideYear?: boolean; frame?: number}> = ({x, y, scale = 1, opacity = 1, hideYear, frame = 0}) => {
+  const drift = Math.sin(frame * 0.02) * 20;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: 640 * scale, height: 520 * scale, opacity}}>
+      <svg viewBox="0 0 640 520" style={{width: '100%', height: '100%', overflow: 'visible'}}>
+        <defs>
+          <radialGradient id="papanfog" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="rgba(250,220,178,0.98)" />
+            <stop offset="55%" stopColor="rgba(248,212,165,0.94)" />
+            <stop offset="82%" stopColor="rgba(245,200,150,0.62)" />
+            <stop offset="100%" stopColor="rgba(245,200,150,0)" />
+          </radialGradient>
+        </defs>
+        <rect x="96" y="300" width="34" height="220" fill="#2a1c10" />
+        <rect x="510" y="300" width="34" height="220" fill="#2a1c10" />
+        <rect x="20" y="30" width="600" height="290" rx="14" fill="#e8dcc4" stroke="#3a2812" strokeWidth="12" />
+        <rect x="44" y="54" width="552" height="242" fill="none" stroke="#b83a2e" strokeWidth="5" />
+        <text x="320" y="138" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="54" letterSpacing="2" fill="#3a2812">DESA SEBERANG</text>
+        <text x="320" y="282" textAnchor="middle" fontFamily="Georgia, serif" fontWeight="bold" fontSize="150" letterSpacing="10" fill="#b83a2e">1998</text>
+        {hideYear && (
+          <g>
+            <ellipse cx={150 + drift} cy="238" rx="205" ry="84" fill="url(#papanfog)" />
+            <ellipse cx={330 - drift} cy="228" rx="225" ry="90" fill="url(#papanfog)" />
+            <ellipse cx={505 + drift * 0.6} cy="242" rx="200" ry="82" fill="url(#papanfog)" />
+            <ellipse cx={320 + drift * 0.4} cy="262" rx="300" ry="66" fill="url(#papanfog)" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};
 
 export const ContactShadow: React.FC<{x: number; y?: number; w?: number; opacity?: number}> = ({x, y = 1462, w = 300, opacity = 0.45}) => (
   <div style={{position: 'absolute', left: x - w / 2, top: y - 18, width: w, height: 40, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 70%)', opacity}} />

@@ -92,11 +92,28 @@ export const Figure: React.FC<FigureProps> = (p) => {
   const headTilt = (p.headDown ?? 0) * 24 - (p.headUp ?? 0) * 22
     + ((p.headShake ?? 0) > 0 ? Math.sin(frame * 0.5) * 7 * (p.headShake ?? 0) : 0)
     + Math.sin(frame * 0.021 + 1) * 2 * (1 - walkAmt);
-  const lean = (p.leanFwd ?? 0) * 10 + walkAmt * 3 + Math.sin(frame * 0.055 + 0.6) * 0.7 * (1 - walkAmt);
+  /* condong badan sinkron dayung: maju saat bilah menyambar air (sin=1),
+     mundur saat bilah keluar (sin=-1); rotasi kaku, genggaman tetap di poros */
+  const lean = (p.leanFwd ?? 0) * 10 + walkAmt * 3 + Math.sin(frame * 0.055 + 0.6) * 0.7 * (1 - walkAmt)
+    + (arm === 'row' ? Math.sin(frame * 0.16) * 3.2 : 0);
 
   /* --- tangan: target per pose, semua dari frame (deterministik) --- */
-  const rowC = Math.sin(frame * 0.16);           // siklus dayung
-  const rowC2 = Math.cos(frame * 0.16);
+  /* DAYUNG (revisi QC R64): poros adalah garis lewat KEDUA genggaman.
+     Tangan belakang/atas B dan tangan depan/bawah H=B+82u terletak persis
+     pada poros berarah u (φ dari vertikal ke depan); bilah di B+360u.
+     dip=1 fase tarik (bilah dalam air), dip=0 fase angkat (bilah keluar,
+     tangan naik + φ membesar). Jarak tangan-ke-poros = 0 by construction. */
+  const rowTh = frame * 0.16;
+  const rowS = Math.sin(rowTh);
+  const rowDip = 0.5 - 0.5 * Math.cos(rowTh);
+  const rowPhiDeg = 26 + 12 * rowS + 8 * (1 - rowDip);
+  const rowPhi = (rowPhiDeg * Math.PI) / 180;
+  const rowU: [number, number] = [Math.sin(rowPhi), Math.cos(rowPhi)];
+  const rowB: [number, number] = [186 + 20 * rowS, 318 - 84 * (1 - rowDip)];
+  const rowH: [number, number] = [rowB[0] + 82 * rowU[0], rowB[1] + 82 * rowU[1]];
+  const rowTop: [number, number] = [rowB[0] - 48 * rowU[0], rowB[1] - 48 * rowU[1]];
+  const rowBlade: [number, number] = [rowB[0] + 360 * rowU[0], rowB[1] + 360 * rowU[1]];
+  const rowTip: [number, number] = [rowB[0] + 418 * rowU[0], rowB[1] + 418 * rowU[1]];
   const tieW = Math.sin(frame * 0.45) * 9;
   const cradleSway = Math.sin(frame * 0.07) * 7; // ayun bayi pelan
   let hx = 190, hy = 338, ex = 172, ey = 266;    // tangan depan (kanan)
@@ -108,8 +125,9 @@ export const Figure: React.FC<FigureProps> = (p) => {
     case 'holdChest': hx = 224; hy = 306; ex = 196; ey = 264; bx = 196; by = 340; bex = 158; bey = 286; break;
     case 'lamp': hx = 238; hy = 300; ex = 204; ey = 256; break;
     case 'lampHigh': hx = 238; hy = 66; ex = 208; ey = 150; bx = 150; by = 250; bex = 118; bey = 262; break;
-    case 'row': hx = 238 + rowC * 34; hy = 318 - rowC2 * 20; ex = 206 + rowC * 18; ey = 262 - rowC2 * 10;
-      bx = 196 + rowC * 34; by = 352 - rowC2 * 20; bex = 158 + rowC * 16; bey = 292 - rowC2 * 10; break;
+    case 'row': hx = rowH[0]; hy = rowH[1]; bx = rowB[0]; by = rowB[1];
+      ex = (176 + hx) / 2 - 16; ey = (206 + hy) / 2 + 28;
+      bex = (130 + bx) / 2 - 20; bey = (206 + by) / 2 + 24; break;
     case 'shout': hx = 214; hy = 146; ex = 196; ey = 214; break;
     case 'reachDown': hx = 258; hy = 428; ex = 218; ey = 326; bx = 168; by = 380; bex = 140; bey = 300; break;
     case 'wash': hx = 252; hy = 452 + Math.sin(frame * 0.3) * 10; ex = 216; ey = 340; bx = 214; by = 430 + Math.cos(frame * 0.3) * 10; bex = 176; bey = 330; break;
@@ -121,7 +139,8 @@ export const Figure: React.FC<FigureProps> = (p) => {
       bx = 112 - swing; by = 330; bex = 100 - swing * 0.5; bey = 258;
   }
   const idleSway = arm === 'idle' ? Math.sin(frame * 0.065) * 3 * (1 - walkAmt) : 0;
-  hx += idleSway; hy += Math.sin(frame * 0.065 + 2) * 2.5 * (1 - walkAmt) * (arm === 'idle' ? 1 : 0.3);
+  /* jitter idle dimatikan untuk row: tangan depan tidak boleh lepas poros */
+  hx += idleSway; hy += Math.sin(frame * 0.065 + 2) * 2.5 * (1 - walkAmt) * (arm === 'idle' ? 1 : arm === 'row' ? 0 : 0.3);
 
   const isDarma = variant === 'darma';
   const isJalil = variant === 'jalil';
@@ -289,11 +308,25 @@ export const Figure: React.FC<FigureProps> = (p) => {
             <g transform={`translate(${hx} ${hy})`}><LampuKelotok frame={frame} scale={1.15} /></g>
           )}
           {arm === 'row' && (
-            /* dayung dua tangan: poros lewat kedua genggaman, bilah ke air */
+            /* dayung dua tangan (R64): poros = garis rowTop->bilah lewat
+               persis kedua genggaman rowB & rowH; bilah searah poros,
+               masuk air fase tarik (dip->1), keluar fase angkat (dip->0) */
             <g>
-              <path d={`M${bx - (hx - bx) * 1.1} ${by - (hy - by) * 1.1} L${hx + (hx - bx) * 3.4} ${Math.max(hy + (hy - by) * 3.4 + 150, hy + 205)}`} stroke="#241a12" strokeWidth="13" strokeLinecap="round" />
-              <ellipse cx={hx + (hx - bx) * 3.55} cy={Math.max(hy + (hy - by) * 3.55 + 168, hy + 228)} rx="17" ry="48" transform={`rotate(38 ${hx + (hx - bx) * 3.55} ${Math.max(hy + (hy - by) * 3.55 + 168, hy + 228)})`} fill="#241a12" stroke={rim} strokeWidth="2.5" />
+              {rowDip > 0.55 && rowTip[1] > 652 && (
+                /* riak di titik poros menembus garis air (dasar lambung y=652 lokal) */
+                <g opacity={(rowDip - 0.55) / 0.45}>
+                  <ellipse cx={rowB[0] + (652 - rowB[1]) * Math.tan(rowPhi)} cy="652" rx="46" ry="11" fill="none" stroke="rgba(255,240,200,0.55)" strokeWidth="4" />
+                  <ellipse cx={rowB[0] + (652 - rowB[1]) * Math.tan(rowPhi)} cy="652" rx="74" ry="17" fill="none" stroke="rgba(255,240,200,0.30)" strokeWidth="4" />
+                </g>
+              )}
+              <path d={`M${rowTop[0]} ${rowTop[1]} L${rowB[0] + 372 * rowU[0]} ${rowB[1] + 372 * rowU[1]}`} stroke="#33241a" strokeWidth="13" strokeLinecap="round" />
+              <path d={`M${rowTop[0] + 4.5 * rowU[1]} ${rowTop[1] - 4.5 * rowU[0]} L${rowB[0] + 372 * rowU[0] + 4.5 * rowU[1]} ${rowB[1] + 372 * rowU[1] - 4.5 * rowU[0]}`} stroke="rgba(255,205,110,0.55)" strokeWidth="3.5" strokeLinecap="round" />
+              <ellipse cx={rowBlade[0]} cy={rowBlade[1]} rx="18" ry="58" transform={`rotate(${-rowPhiDeg} ${rowBlade[0]} ${rowBlade[1]})`} fill="#241a12" stroke={rim} strokeWidth="2.5" />
+              <circle cx={rowTop[0]} cy={rowTop[1]} r="9" fill="#241a12" stroke={rim} strokeWidth="2" />
+              {/* genggaman digambar ulang DI ATAS poros, pusatnya di poros */}
               <circle cx={hx} cy={hy} r="14" fill={INK} /><circle cx={bx} cy={by} r="13" fill={INK} />
+              <path d={`M${hx - 9} ${hy - 8} A12 12 0 0 1 ${hx + 10} ${hy - 6}`} stroke="rgba(255,225,160,0.6)" strokeWidth="2.5" fill="none" />
+              <path d={`M${bx - 8} ${by - 8} A11 11 0 0 1 ${bx + 9} ${by - 6}`} stroke="rgba(255,225,160,0.6)" strokeWidth="2.5" fill="none" />
             </g>
           )}
           {p.obat && (
