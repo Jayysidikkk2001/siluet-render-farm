@@ -459,22 +459,13 @@ export const Figure: React.FC<{
                   <path d="M104 176 L132 164 L226 340 L206 356 Z" fill={INK} />
                   <path d="M112 178 L136 168 L222 330" stroke="rgba(255,214,130,0.6)" strokeWidth="3.5" fill="none" />
                   <path d="M124 186 L146 176 L210 322" stroke="rgba(255,214,130,0.30)" strokeWidth="3" fill="none" />
-                  {/* R77 (cacat kamera double, Paduka 2026-12-11): kamera dada
-                      DISEMBUNYIKAN saat kamera dipegang/di mata — SATU kamera
-                      per shot (R69 lanjutan: prop permanen vs prop dipegang
-                      harus saling eksklusif). Crossfade halus opacity
-                      1-holdCamera (tanpa hard threshold); strap tetap
-                      terlihat karena strap bukan kamera.
-                      R77 lanjutan (audit ulang v1): chestCam=0 menyembunyikan
-                      kamera dada saat kamera ada DI MEJA (kamar gelap S09/
-                      S11/S21) — satu kamera per shot, yang di meja. */}
-                  <g opacity={Math.max(0, Math.min(1, chestCam * (1 - holdCamera)))}>
-                    {/* kamera analog menggantung di dada (bodi + lensa) */}
-                    <rect x="168" y="300" width="52" height="36" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.65)" strokeWidth="2.5" />
-                    <circle cx="194" cy="318" r="12" fill="#1a2436" stroke="rgba(255,214,130,0.7)" strokeWidth="2.5" />
-                    <circle cx="194" cy="318" r="5" fill="#3a5a7a" />
-                    <rect x="186" y="292" width="16" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.5)" strokeWidth="2" />
-                  </g>
+                  {/* R77-v2 (audit ulang v1, 2026-12-11): kamera dada DIHAPUS
+                      dari grup torso — crossfade dada<->tangan DIGANTI SATU
+                      kamera yang berpindah (grup "KAMERA ANALOG" di bawah):
+                      crossfade lama meninggalkan DUA kamera semi-transparan
+                      di tiap frame transisi angkat/turun (S01 f23-63, S08
+                      f1086-1136, S20 f2887-2927) + hantu kamera ~7% di f60.
+                      Strap tetap terlihat karena strap bukan kamera. */}
                 </>
               ) : isRaka || isRanggaKecil ? (
                 /* Raka: baju gelap lengan panjang, sarung diselempang di bahu
@@ -969,24 +960,49 @@ export const Figure: React.FC<{
                   <path d="M-10 -8 L-20 6 M10 -8 L20 6" stroke={INK} strokeWidth="7" strokeLinecap="round" />
                 </g>
               )}
-              {/* KAMERA ANALOG di genggaman (Raka Memotret): bodi + lensa +
-                  tombol rana — jangkar = koordinat tangan HASIL HITUNG
-                  (R64: kamera WAJIB nempel di genggaman di semua frame).
+              {/* KAMERA ANALOG — SATU kamera (R77-v2, audit ulang v1):
+                  crossfade DUA kamera (dada + tangan) DIGANTI satu kamera
+                  yang BERPINDAH: jangkar = mix posisi dada (194,314) <->
+                  genggaman (handX,handY) oleh holdCamera; skala mix 0,68
+                  (gantung di dada) <-> 1,0 (di mata). Opacity SELALU 1 —
+                  tidak pernah dua kamera, tidak pernah kamera hantu.
+                  chestCam=0 (kamar gelap S09/S11/S21: kamera ada DI MEJA)
+                  menyembunyikan kamera di figur. Strap tetap terlihat.
+                  R64: kamera nempel di genggaman saat dipegang; saat
+                  menggantung, tangan istirahat di samping kamera.
                   Lensa menghadap kanan (ke arah subjek yang dipotret). */}
-              {holdCamera > 0.05 && (
-                <g opacity={holdCamera} transform={`translate(${handX} ${handY})`}>
-                  {/* R73: kamera DIPERBESAR (+12%) + rim diperkuat supaya
-                      objek kunci terbaca sekali lirik */}
-                  <rect x="-42" y="-22" width="76" height="44" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
-                  <rect x="-32" y="-30" width="18" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
-                  <circle cx="16" cy="0" r="14" fill="#1a2436" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
-                  <circle cx="16" cy="0" r="6.5" fill="#3a5a7a" />
-                  <circle cx="16" cy="0" r="2.5" fill="rgba(255,240,200,0.85)" />
-                  <circle cx="26" cy="-22" r="4.5" fill="#FFD666" stroke="rgba(120,70,0,0.6)" strokeWidth="1.5" />
-                  {/* jari menahan bodi kamera */}
-                  <circle cx="-32" cy="24" r="8" fill={INK} />
-                  <circle cx="-8" cy="26" r="8" fill={INK} />
-                </g>
+              {isRakaM ? (
+                chestCam > 0 && (
+                  <g transform={`translate(${mix(194, handX, holdCamera)} ${mix(314, handY, holdCamera)}) scale(${mix(0.68, 1, holdCamera)})`}>
+                    {/* R73: kamera DIPERBESAR (+12%) + rim diperkuat supaya
+                        objek kunci terbaca sekali lirik */}
+                    <rect x="-42" y="-22" width="76" height="44" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
+                    <rect x="-32" y="-30" width="18" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+                    <circle cx="16" cy="0" r="14" fill="#1a2436" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
+                    <circle cx="16" cy="0" r="6.5" fill="#3a5a7a" />
+                    <circle cx="16" cy="0" r="2.5" fill="rgba(255,240,200,0.85)" />
+                    <circle cx="26" cy="-22" r="4.5" fill="#FFD666" stroke="rgba(120,70,0,0.6)" strokeWidth="1.5" />
+                    {/* jari menahan bodi kamera — hanya saat dipegang */}
+                    <g opacity={holdCamera}>
+                      <circle cx="-32" cy="24" r="8" fill={INK} />
+                      <circle cx="-8" cy="26" r="8" fill={INK} />
+                    </g>
+                  </g>
+                )
+              ) : (
+                holdCamera > 0.05 && (
+                  <g opacity={holdCamera} transform={`translate(${handX} ${handY})`}>
+                    <rect x="-42" y="-22" width="76" height="44" rx="6" fill="#0d0a06" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
+                    <rect x="-32" y="-30" width="18" height="10" rx="2" fill="#0d0a06" stroke="rgba(255,214,130,0.6)" strokeWidth="2" />
+                    <circle cx="16" cy="0" r="14" fill="#1a2436" stroke="rgba(255,214,130,0.85)" strokeWidth="3" />
+                    <circle cx="16" cy="0" r="6.5" fill="#3a5a7a" />
+                    <circle cx="16" cy="0" r="2.5" fill="rgba(255,240,200,0.85)" />
+                    <circle cx="26" cy="-22" r="4.5" fill="#FFD666" stroke="rgba(120,70,0,0.6)" strokeWidth="1.5" />
+                    {/* jari menahan bodi kamera */}
+                    <circle cx="-32" cy="24" r="8" fill={INK} />
+                    <circle cx="-8" cy="26" r="8" fill={INK} />
+                  </g>
+                )
               )}
               {/* ROL FILM di genggaman (Raka Memotret): SILINDER + lidah film
                   berlubang — jangkar = tangan HASIL HITUNG (R64).
