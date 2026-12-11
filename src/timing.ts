@@ -1,4 +1,5 @@
-// Timing KABUT — digenerate Divisi Suara dari timeline.json
-export const TOTAL_FRAMES = 5130;
-export const STARTS: Record<number, number> = {1: 18, 2: 131, 3: 385, 4: 591, 5: 808, 6: 965, 7: 1138, 8: 1320, 9: 1535, 10: 1725, 11: 1922, 12: 2025, 13: 2199, 14: 2313, 15: 2489, 16: 2674, 17: 2793, 18: 2995, 19: 3220, 20: 3417, 21: 3595, 22: 3819, 23: 4008, 24: 4134, 25: 4305, 26: 4490, 27: 4741};
-export const EVENTS = {hush: 3777, reveal_22: 3921, gong_26: 4505, endcard: 5070};
+// Timing BECAK — digenerate Divisi Suara dari timeline.json
+export const TOTAL_FRAMES = 5035;
+export const STARTS: Record<number, number> = {1: 18, 2: 146, 3: 423, 4: 611, 5: 817, 6: 960, 7: 1157, 8: 1304, 9: 1453, 10: 1595, 11: 1798, 12: 1989, 13: 2136, 14: 2258, 15: 2445, 16: 2665, 17: 2815, 18: 3062, 19: 3277, 20: 3364, 21: 3501, 22: 3723, 23: 3862, 24: 4064, 25: 4223, 26: 4317, 27: 4620};
+export const DURS: Record<number, number> = {1: 110, 2: 260, 3: 169, 4: 186, 5: 124, 6: 178, 7: 128, 8: 129, 9: 122, 10: 185, 11: 171, 12: 128, 13: 102, 14: 169, 15: 200, 16: 130, 17: 230, 18: 195, 19: 68, 20: 118, 21: 203, 22: 96, 23: 185, 24: 139, 25: 75, 26: 286, 27: 355};
+export const EVENTS = {hush: 3823, bel_15: 2555, bel_25: 4212, lampu_padam: 3871, twist_24: 4076, endcard: 4975};
