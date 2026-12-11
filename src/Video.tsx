@@ -56,11 +56,11 @@ const limb = (a: Pt, b: Pt, wa: number, wb: number) => {
    Identitas: Rasyid rambut gelombang sisir belakang; Mak kerudung drape;
    Teungku kopiah pucat + janggut panjang bentuk siluet. */
 const HEAD_PATH =
-  'M 13 -8 C 19 -24 21 -46 16 -64 C 11 -79 -3 -85 -14 -82 ' +
-  'C -23 -79 -27 -72 -27 -64 C -27 -59 -29 -56 -28 -51 ' +
+  'M 15 2 C 24 -12 27 -34 23 -54 C 19 -74 6 -86 -8 -85 ' +
+  'C -20 -84 -27 -76 -28 -66 C -28 -60 -29 -56 -28 -51 ' +
   'C -27 -46 -33 -41 -37 -36 C -38 -32 -34 -29 -28 -29 ' +
-  'C -30 -26 -29 -23 -26 -22 C -28 -19 -28 -15 -25 -12 ' +
-  'C -22 -7 -15 -4 -6 -4 C 2 -4 8 -6 13 -8 Z';
+  'C -30 -26 -29 -23 -26 -22 C -28 -19 -28 -15 -24 -11 ' +
+  'C -18 -5 -6 -1 4 1 C 8 2 12 2 15 2 Z';
 type Who = 'rasyid' | 'mak' | 'teungku';
 const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?: number; rim?: string; frame?: number}> =
 ({who, dir, talk = 0, nod = 0, scale = 1.24, rim = '#dfe9e4', frame = 0}) => {
@@ -127,7 +127,7 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
               C 6 -62 -12 -63 -25.4 -59.5 Z" />
             <path fill="#dde4e1" opacity={0.6} d="M -21 -76 C -11 -83 4 -83 12 -76 C 3 -72 -11 -72 -21 -76 Z" />
             {/* janggut panjang bentuk siluet abu gelap berhelai pita lebar */}
-            <path fill="#161d22" d={`M -26 -16 C -28 -2 -26 14 -20 29 C -16 41 -12.5 53 ${-10 + flutter * 0.5} 63
+            <path fill="#0b0f12" d={`M -26 -16 C -28 -2 -26 14 -20 29 C -16 41 -12.5 53 ${-10 + flutter * 0.5} 63
               L ${-6 + flutter * 0.5} 47 L ${-3 + flutter * 0.5} 68 L 1 46 L 3.5 60 L 6.5 43
               C 8.5 26 10.5 7 12 -5 C 12.8 -9 13.2 -11 13.5 -13 C 3 -6 -12 -7.5 -19.5 -12
               C -23.5 -14 -25 -15 -26 -16 Z`} />
@@ -280,8 +280,8 @@ const Figure: React.FC<{
       <g key={far ? 'f' : 'n'}>
         <ellipse cx={sh[0]} cy={sh[1] + 6} rx={31} ry={34} fill={far ? clothDark : cloth}
           transform={`rotate(${leanEff * 0.7} ${sh[0]} ${sh[1]})`} />
-        <path fill={far ? clothDark : cloth} d={limb(sh, elbow, 36, 27)} />
-        <path fill={far ? clothDark : cloth} d={limb(elbow, wrist, 26, 20)} />
+        <path fill={far ? clothDark : cloth} d={limb(sh, elbow, 32, 24)} />
+        <path fill={far ? clothDark : cloth} d={limb(elbow, wrist, 23, 18)} />
         <path fill={fill} d={limb(wrist, hand, 15, 12)} />
         <Hand x={hand[0]} y={hand[1]} angle={ang} fist={gripping || (fistNear && !far)} rim={rim} />
       </g>
@@ -305,8 +305,8 @@ const Figure: React.FC<{
     const bootTop: Pt = [lerp(L.ankle[0], L.knee[0], 0.52), lerp(L.ankle[1], L.knee[1], 0.52)];
     return (
       <g>
-        <path fill={c} d={limb(L.hipJ, L.knee, far ? 38 : 42, far ? 30 : 33)} />
-        <path fill={c} d={limb(L.knee, bootTop, far ? 31 : 34, 26)} />
+        <path fill={c} d={limb(L.hipJ, L.knee, far ? 33 : 36, far ? 27 : 29)} />
+        <path fill={c} d={limb(L.knee, bootTop, far ? 27 : 30, 23)} />
         {/* gulungan celana di betis */}
         <ellipse cx={bootTop[0]} cy={bootTop[1]} rx={28} ry={11} fill={c} />
         <path d={`M ${bootTop[0] - 19} ${bootTop[1] - 3} Q ${bootTop[0]} ${bootTop[1] + 5} ${bootTop[0] + 19} ${bootTop[1] - 3}`}
@@ -327,11 +327,11 @@ const Figure: React.FC<{
     const kneeF = legNear.knee;
     return (
       <g>
-        <path fill={col} d={`M ${backPts[0][0] - 4} ${backPts[0][1] - 6}
-          Q ${hemBack + 16} ${(hip[1] + hemY) / 2} ${hemBack + hemSway * 0.4} ${hemY}
+        <path fill={col} d={`M ${backPts[0][0] - 10} ${backPts[0][1] - 52}
+          Q ${hemBack + 2} ${(hip[1] + hemY) / 2} ${hemBack + hemSway * 0.4} ${hemY}
           Q ${(hemBack + hemFront) / 2 + hemSway} ${hemY + 16 + Math.sin(t * 2.2) * 3} ${hemFront + hemSway * 0.4} ${hemY}
-          Q ${Math.min(hemFront - 4, Math.max(hemFront - 22, kneeF[0] + 18))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 4} ${frontPts[0][1] - 6}
-          Q ${hip[0]} ${hip[1] + 26} ${backPts[0][0] - 4} ${backPts[0][1] - 6} Z`} />
+          Q ${Math.min(hemFront + 6, Math.max(hemFront - 16, kneeF[0] + 24))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 10} ${frontPts[0][1] - 52}
+          Q ${hip[0]} ${hip[1] - 30} ${backPts[0][0] - 10} ${backPts[0][1] - 52} Z`} />
         {[0.22, 0.45, 0.68].map((f, i) => (
           <path key={i} d={`M ${lerp(backPts[0][0], frontPts[0][0], f)} ${hip[1] + 6}
             Q ${lerp(hemBack, hemFront, f) + hemSway * 0.3} ${(hip[1] + hemY) / 2}
@@ -438,8 +438,8 @@ const Figure: React.FC<{
         <path fill="#07090b" d={`M ${backPts[3][0]} ${backPts[3][1]}
           Q ${backPts[2][0] - 34} ${backPts[2][1] + 30} ${hip[0] - 96} ${hip[1] + 90}
           Q ${hip[0] - 104} ${(hip[1] - 44) / 2} ${hip[0] - 88} -40
-          Q ${hip[0]} -22 ${hip[0] + 92} -40
-          Q ${frontPts[0][0] + 16} ${frontPts[0][1] + 30} ${frontPts[1][0]} ${frontPts[1][1]}
+          Q ${hip[0] + 30} -16 ${hip[0] + 104} -38
+          Q ${frontPts[0][0] + 44} ${frontPts[0][1] + 6} ${frontPts[1][0] + 10} ${frontPts[1][1]}
           Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
       )}
       {who === 'rasyid' ? legDraw(false)
