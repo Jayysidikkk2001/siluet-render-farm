@@ -538,13 +538,13 @@ const PAL: Record<Phase, {sky1: string; sky2: string; far: string; far2: string;
     bank: '#443625', water: '#aebbb2', fog: '#cfd2c2', rim: '#e8e4d2'},
   kelabu: {sky1: '#77848a', sky2: '#b4b8aa', far: '#55665e', far2: '#3e4f47',
     greens: ['#235c2f', '#2a6a38', '#317842', '#1e5029'], reds: ['#862d22', '#93352a', '#74281e', '#8a3328'],
-    bank: '#403322', water: '#a3b0a6', fog: '#c2c8ba', rim: '#e2e6da'},
+    bank: '#332818', water: '#a3b0a6', fog: '#c2c8ba', rim: '#e2e6da'},
   dini: {sky1: '#0d1830', sky2: '#22334e', far: '#18263c', far2: '#101c2c',
     greens: ['#14301f', '#183a26', '#1c422c', '#122a1b'], reds: ['#4a1c16', '#56221a', '#401712', '#4e1f18'],
     bank: '#1c1712', water: '#2c4258', fog: '#42566e', rim: '#b9d2e8'},
   fajar: {sky1: '#9fb2b4', sky2: '#e8dec6', far: '#6a7d74', far2: '#4e6258',
     greens: ['#2a7538', '#338a44', '#3f9c50', '#256b32'], reds: ['#96362a', '#aa4230', '#843024', '#9c3b2e'],
-    bank: '#4e3d2a', water: '#c2cfc6', fog: '#e2e4d2', rim: '#f2ecd8'},
+    bank: '#3e2f1e', water: '#c2cfc6', fog: '#e2e4d2', rim: '#f2ecd8'},
 };
 
 const Meunasah: React.FC<{x: number; y: number; s: number; col: string}> = ({x, y, s, col}) => (
@@ -775,7 +775,7 @@ const GridSawah: React.FC<{phase: Phase; frame: number; red: number}> = ({phase,
           return (
             <g key={`${r}-${c}`}>
               <path d={`M ${x0 + 30} ${y1} L ${x0 + 66} ${y0} L ${x1 + 30} ${y0} L ${x1 - 6} ${y1} Z`} fill={col} />
-              <path d={`M ${x0 + 30} ${y1} L ${x0 + 66} ${y0}`} stroke={p.bank} strokeWidth={9} />
+              <path d={`M ${x0 + 30} ${y1} L ${x0 + 66} ${y0}`} stroke={p.bank} strokeWidth={8} opacity={0.8} />
               {Array.from({length: 14}, (_, i) => {
                 const rr = srand(i * 43 + r * 211 + c * 37);
                 const x = x0 + 70 + rr() * 220, y = y0 + 26 + rr() * Math.max(20, y1 - y0 - 40);
@@ -790,7 +790,7 @@ const GridSawah: React.FC<{phase: Phase; frame: number; red: number}> = ({phase,
       })}
       {Array.from({length: rows + 1}, (_, r) => {
         const y = 520 + Math.pow(r / rows, 1.4) * 1180;
-        return <line key={r} x1={-100} y1={y} x2={1180} y2={y} stroke={p.bank} strokeWidth={7 + r * 2} opacity={0.9} />;
+        return <line key={r} x1={-100} y1={y} x2={1180} y2={y} stroke={p.bank} strokeWidth={6 + r * 2} opacity={0.75} />;
       })}
       <ellipse cx={540 + Math.sin(t * 0.22) * 80} cy={980} rx={760} ry={130} fill={p.fog} opacity={0.2} />
     </g>
@@ -1091,7 +1091,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
       <ellipse cx={540} cy={1618} rx={560} ry={196} fill="none" stroke="#d8e2da" strokeWidth={4} opacity={0.5} />
       <defs><clipPath id="puddle"><ellipse cx={540} cy={1618} rx={552} ry={188} /></clipPath>
       <filter id="reflBlur"><feGaussianBlur stdDeviation={3.4} /></filter></defs>
-      <g clipPath="url(#puddle)" opacity={0.58} filter="url(#reflBlur)"
+      <g clipPath="url(#puddle)" opacity={0.72} filter="url(#reflBlur)"
         transform={`translate(${Math.sin(t * 1.4) * 7} ${2 * 1406}) scale(1 -0.6)`}>
         <Figure who="mak" x={652} ground={1356} scale={0.8} dir={-1} frame={g}
           lean={34 + plant * 8} handNear={[242, -154]} handFar={[150, -168]} />
@@ -1302,7 +1302,7 @@ const Scene: React.FC<{ln: number; g: number}> = ({ln, g}) => {
     case 25: return (<g>
       <Sawah phase="dini" scroll={2300} frame={g} red={0.84} variant="irigasi" horizon={700} />
       <rect x={-60} y={-60} width={1200} height={2040} fill="#e8dec6" opacity={pr * 0.22} />
-      <ellipse cx={840} cy={680} rx={560} ry={300} fill="#f4ecd2" opacity={pr * 0.4} />
+      <ellipse cx={840} cy={680} rx={620} ry={340} fill="url(#fog-dini)" opacity={pr * 0.85} filter="url(#soft10)" />
       <Rain frame={g} amt={lerp(0.8, 0.04, ease(pr))} seed={25} />
       <Umbrella x={826} y={1186} open={0} scale={0.76} tilt={5} frame={g} rim="#cfe0ea" gripHand={false} />
       <Caping x={826} y={1376} scale={0.64} rot={-3} rim="#cfe0ea" />
