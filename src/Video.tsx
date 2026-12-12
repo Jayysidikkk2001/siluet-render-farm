@@ -238,7 +238,7 @@ const Figure: React.FC<{
   const torsoPath =
     smooth(backPts) +
     ` Q ${shoulder[0] + 6} ${shoulder[1] - 26} ${frontPts[3][0] + 8} ${frontPts[3][1] - 8} ` +
-    smooth([...frontPts].reverse()).replace(/^M [^Q L]+/, '') +
+    smooth([...frontPts].reverse()).replace(/^M -?[\d.]+ -?[\d.]+ /, '') +
     ` Q ${hip[0]} ${hip[1] + 34} ${backPts[0][0]} ${backPts[0][1]} Z`;
 
   const leg = (ph: number, far: boolean) => {
@@ -384,6 +384,12 @@ const Figure: React.FC<{
       {armDraw(true)}
       {/* torso spine melengkung + lipatan kain lebar */}
       <path fill={cloth} d={torsoPath} />
+      {/* filler overlap sambungan torso->rok (reparasi QC #7): elips cembung
+          mengikuti hip/spine, menutup celah sambungan selama siklus lean;
+          tetap di dalam siluet torso+pelvis+rok, tidak menutup tangan/bibit */}
+      {who === 'mak' && bend > 0.35 && (
+        <ellipse cx={hip[0]} cy={hip[1] - 2} rx={46} ry={30} fill="#07090b" />
+      )}
       {[0.3, 0.55, 0.8].map((f, i) => {
         const pts = spine.map((p, k) => {
           const n = nrm(spineAng[k]);
@@ -424,14 +430,10 @@ const Figure: React.FC<{
             fill="none" stroke="#000" strokeWidth={3} opacity={0.45} strokeLinecap="round" />
         </g>
       )}
-      {who === 'mak' && bend > 0.35 && (
-        <path fill="#07090b" d={`M ${backPts[3][0]} ${backPts[3][1]}
-          Q ${backPts[2][0] - 18} ${backPts[2][1] + 46} ${hip[0] - 72} ${hip[1] + 128}
-          Q ${hip[0] - 92} ${(hip[1] - 44) / 2} ${hip[0] - 80} -40
-          Q ${hip[0] + 30} -16 ${hip[0] + 104} -38
-          Q ${frontPts[0][0] + 44} ${frontPts[0][1] + 6} ${frontPts[1][0] + 10} ${frontPts[1][1]}
-          Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
-      )}
+      {/* drape belakang Mak DIHAPUS (reparasi QC #7, opsi a): ujung runcingnya
+          jadi sirip/tenda + tepi atasnya membuka takik hijau A/B di torso.
+          Torso (front edge kini terisi penuh setelah perbaikan regex
+          torsoPath) + skirt + blob pelvis sudah membentuk satu gundukan. */}
       <ellipse cx={hip[0]} cy={hip[1] + 14} rx={50} ry={36} fill="#07090b" />
       {who === 'rasyid' ? legDraw(false)
         : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}
