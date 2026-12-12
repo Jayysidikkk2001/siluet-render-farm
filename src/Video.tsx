@@ -108,8 +108,8 @@ const Head: React.FC<{who: Who; dir: 1 | -1; talk?: number; nod?: number; scale?
             {/* kerudung drape panjang: bukaan wajah pita bayangan lebar,
                 lipatan bidang redup, ujung menjuntai bergerak (lag) */}
             <path fill="#07090b" d={`M -27 -62 C -26 -78 -13 -88 0 -86 C 14 -84 21 -70 20 -50
-              C 19 -33 23 -12 ${25 + flutter} 20 C 26 42 21 62 ${14 + flutter} 80
-              C 7 62 5 38 7 14 L -1 28 C -5 12 -6 -4 -6 -22
+              C 19 -33 22 -16 ${23 + flutter} 2 C 23 16 19 28 ${13 + flutter} 36
+              C 7 24 5 10 7 -2 L -1 12 C -5 0 -6 -10 -6 -22
               C -13 -36 -22 -49 -27 -62 Z`} />
             <path fill="#0e1418" opacity={0.55} d="M -24 -72 C -14 -83 3 -84 12 -74 C 5 -67 -7 -65 -15 -67
               C -20 -68 -23 -69.5 -24 -72 Z" />
@@ -216,7 +216,7 @@ const Figure: React.FC<{
   const W = who === 'rasyid'
     ? {back: [68, 66, 66, 54], front: [64, 63, 67, 50]}
     : who === 'mak'
-    ? {back: [74, 70, 70, 56], front: [70, 68, 72, 52]}
+    ? {back: [56, 52, 50, 44], front: [58, 56, 58, 46]}
     : {back: [64, 61, 63, 52], front: [60, 58, 64, 48]};
   const backPts = spine.map((p, i) => {
     const n = nrm(spineAng[i]);
@@ -413,12 +413,6 @@ const Figure: React.FC<{
       )}
       {who === 'mak' && (
         <g>
-          {/* drape kerudung menutup dada + ujung belakang jatuh gravitasi */}
-          <path fill="#0a0e10" d={`M ${backPts[3][0] + 6} ${backPts[3][1] - 6}
-            Q ${shoulder[0] + 18} ${shoulder[1] - 22} ${frontPts[3][0] + 10} ${frontPts[3][1] - 2}
-            Q ${frontPts[2][0] + 12} ${frontPts[2][1] + 44 - bend * 22} ${spine[1][0] + 30 - bend * 18} ${spine[1][1] + 58 - bend * 34}
-            Q ${spine[1][0] - 6} ${spine[1][1] + 30} ${backPts[2][0] + 4} ${backPts[2][1] + 26}
-            Q ${backPts[3][0]} ${backPts[3][1] + 14} ${backPts[3][0] + 6} ${backPts[3][1] - 6} Z`} />
           <path d={`M ${frontPts[3][0] - 4} ${frontPts[3][1] + 8} Q ${frontPts[2][0] + 2} ${frontPts[2][1] + 40} ${spine[1][0] + 22} ${spine[1][1] + 52}`}
             fill="none" stroke={rim} strokeWidth={2} opacity={0.34} strokeLinecap="round" />
         </g>
@@ -439,18 +433,13 @@ const Figure: React.FC<{
           Q ${spine[2][0]} ${spine[2][1] + 44} ${backPts[3][0]} ${backPts[3][1]} Z`} />
       )}
       <ellipse cx={hip[0]} cy={hip[1] + 14} rx={50} ry={36} fill="#07090b" />
-      {who === 'mak' && bend > 0.35 && handNear && (
-        <path fill="#07090b" d={`M ${spine[2][0]} ${spine[2][1]}
-          L ${handNear[0] - 6} ${handNear[1] - 10}
-          Q ${hip[0] + 132} ${(hip[1] - 44) / 2} ${hip[0] + 100} -36
-          L ${hip[0] - 88} -40 Q ${hip[0] - 104} ${hip[1] + 40} ${spine[1][0]} ${spine[1][1]} Z`} />
-      )}
       {who === 'rasyid' ? legDraw(false)
         : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}
             {bend > 0.35 && handNear && (
               <path fill="#07090b" d={`M ${spine[2][0]} ${spine[2][1]}
+                Q ${spine[1][0] - 30} ${spine[1][1] - 10} ${hip[0] - 40} ${hip[1] - 6}
+                Q ${hip[0] + 30} ${hip[1] + 26} ${hip[0] + 84} ${hip[1] + 52}
                 L ${handNear[0] - 6} ${handNear[1] - 10}
-                Q ${hip[0] + 140} ${(hip[1] - 44) / 2 + 30} ${hip[0] + 118} ${hip[1] + 34}
                 L ${hip[0] - 96} -34 Q ${hip[0] - 112} ${hip[1] + 60} ${spine[1][0]} ${spine[1][1]} Z`} />
             )}</g>)
         : (<g>{skirt(-44, '#07090b')}
