@@ -327,11 +327,11 @@ const Figure: React.FC<{
     const kneeF = legNear.knee;
     return (
       <g>
-        <path fill={col} d={`M ${backPts[0][0] - 6} ${backPts[0][1] - 18}
+        <path fill={col} d={`M ${backPts[0][0] + 16} ${backPts[0][1] + 30}
           Q ${hemBack + 26} ${(hip[1] + hemY) / 2} ${hemBack + 18 + hemSway * 0.4} ${hemY}
           Q ${(hemBack + hemFront) / 2 + hemSway} ${hemY + 16 + Math.sin(t * 2.2) * 3} ${hemFront + hemSway * 0.4} ${hemY}
           Q ${Math.min(hemFront + 6, Math.max(hemFront - 16, kneeF[0] + 24))} ${(hip[1] + hemY) / 2} ${frontPts[0][0] + 6} ${frontPts[0][1] - 18}
-          Q ${hip[0]} ${hip[1] - 30} ${backPts[0][0] - 6} ${backPts[0][1] - 18} Z`} />
+          Q ${hip[0]} ${hip[1] - 30} ${backPts[0][0] + 16} ${backPts[0][1] + 30} Z`} />
         {[0.22, 0.45, 0.68].map((f, i) => (
           <path key={i} d={`M ${lerp(backPts[0][0], frontPts[0][0], f)} ${hip[1] + 6}
             Q ${lerp(hemBack, hemFront, f) + hemSway * 0.3} ${(hip[1] + hemY) / 2}
@@ -446,7 +446,13 @@ const Figure: React.FC<{
           L ${hip[0] - 88} -40 Q ${hip[0] - 104} ${hip[1] + 40} ${spine[1][0]} ${spine[1][1]} Z`} />
       )}
       {who === 'rasyid' ? legDraw(false)
-        : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}</g>)
+        : who === 'mak' ? (<g>{skirt(-44, '#07090b')}{shinDraw(false)}
+            {bend > 0.35 && handNear && (
+              <path fill="#07090b" d={`M ${spine[2][0]} ${spine[2][1]}
+                L ${handNear[0] - 6} ${handNear[1] - 10}
+                Q ${hip[0] + 140} ${(hip[1] - 44) / 2 + 30} ${hip[0] + 118} ${hip[1] + 34}
+                L ${hip[0] - 96} -34 Q ${hip[0] - 112} ${hip[1] + 60} ${spine[1][0]} ${spine[1][1]} Z`} />
+            )}</g>)
         : (<g>{skirt(-44, '#07090b')}
             <path fill="#080a0c" d={`M ${backPts[0][0] - 6} ${backPts[0][1] - 8}
               Q ${hip[0] - 62} ${(hip[1] - 196) / 2} ${hip[0] - 52 + Math.sin(walkPhase) * 10 * amp} -196
