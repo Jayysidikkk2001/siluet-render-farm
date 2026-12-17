@@ -1,7 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {PayungVideo} from './Video';
-import {TOTAL_FRAMES} from './timing';
+import {SiluetMendongakV4Video, FINAL_FRAMES} from './SiluetMendongakV4';
 export const Root: React.FC = () => (
-  <Composition id="Payung" component={PayungVideo} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="TesGayaMendongakV4" component={SiluetMendongakV4Video}
+    durationInFrames={FINAL_FRAMES} fps={30} width={1080} height={1920} />
 );
