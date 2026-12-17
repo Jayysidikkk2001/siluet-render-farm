@@ -19,7 +19,7 @@ import {PaintDefs} from './paint';
  * Scene digeser turun 520px agar tanah/kaki di ~85% frame seperti Mendongak.
  */
 const FPS = 30;
-export const FINAL_FRAMES = 600; // 20 dtk
+export const FINAL_FRAMES_V6 = 819; // 27,3 dtk
 const SCENE_H = 1920;
 const SHIFT = 520;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -110,22 +110,23 @@ const handAngle = (elbow: Pt, hand: Pt) => Math.atan2(hand.y - elbow.y, hand.x -
 /* target telapak satu kaki: stance menapak diam (bergerak mundur relatif
  * badan secepat badan maju), swing terangkat melengkung ke depan.
  * phase = pi per langkah (dari jarak tempuh), leg 0/1 bergantian. */
-const footTarget = (phase: number, leg: 0 | 1, walkAmt: number, stride: number, lift: number) => {
+const footTarget = (phase: number, leg: 0 | 1, walkAmt: number, stride: number, lift: number, runAmt = 0) => {
   const s = (((phase / (2 * Math.PI) + leg * 0.5) % 1) + 1) % 1;
+  const stanceR = lerp(0.58, 0.36, runAmt); // lari: kontak singkat + fase melayang
   let fx: number, fy = 0, roll = 0;
-  if (s < 0.58) { // stance: tumit mendarat -> datar -> mendorong jari
-    const q = s / 0.58;
+  if (s < stanceR) { // stance: tumit mendarat -> datar -> mendorong jari
+    const q = s / stanceR;
     fx = lerp(stride / 2, -stride / 2, q);
     roll = q < 0.18 ? lerp(-9, 0, q / 0.18) : q > 0.78 ? lerp(0, 13, (q - 0.78) / 0.22) : 0;
     fy = q > 0.85 ? -(q - 0.85) / 0.15 * 7 : 0;
   } else { // swing: terangkat, lutut menekuk, mendarat tumit dulu
-    const q = (s - 0.58) / 0.42;
+    const q = (s - stanceR) / (1 - stanceR);
     fx = lerp(-stride / 2, stride / 2, easeIO(q));
     fy = -Math.sin(Math.PI * Math.pow(q, 0.85)) * lift;
     roll = lerp(13, -9, easeIO(q));
   }
   const standX = leg === 0 ? 30 : -26;
-  return {x: lerp(standX, fx, walkAmt), y: fy * walkAmt, roll: roll * walkAmt, stance: s < 0.58};
+  return {x: lerp(standX, fx, walkAmt), y: fy * walkAmt, roll: roll * walkAmt, stance: s < stanceR};
 };
 const Foot: React.FC<{ankle: Pt; roll: number; far?: boolean}> = ({ankle, roll, far}) => (
   <g transform={`rotate(${roll} ${ankle.x} ${ankle.y})`} opacity={far ? 0.88 : 1}>
@@ -175,34 +176,41 @@ const HeadIbu4: React.FC<{tilt: number; look: number}> = ({tilt, look}) => (
 );
 
 const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; headTilt: number;
-  armUp: number; look: number; leanExtra: number}> =
-({frame, walkAmt, walkPhase, headTilt, armUp, look, leanExtra}) => {
+  armUp: number; look: number; leanExtra: number; runAmt?: number; tugAmt?: number; recoil?: number}> =
+({frame, walkAmt, walkPhase, headTilt, armUp, look, leanExtra, runAmt = 0, tugAmt = 0, recoil = 0}) => {
   const t = frame / FPS;
   const ph = walkPhase;
   /* berat: pinggul terendah saat kaki terbelah (double support), tertinggi
    * saat kaki melewati badan; napas kecil saat diam */
-  const hipY = 332 + walkAmt * 8 * (0.5 + 0.5 * Math.cos(2 * ph)) + Math.sin(t * 1.7) * 1.6 * (1 - walkAmt);
-  const hipX = walkAmt * 7 * Math.sin(ph) + leanExtra * 10;
-  const lean = 3.5 * walkAmt + leanExtra * 7 + walkAmt * 1.8 * Math.sin(ph - 0.6);
+  const tugCycle = tugAmt * (Math.sin(t * 2.6) * 0.5 + Math.sin(t * 2.6 - 1.2) * 0.5); // tarik-ulur berbobot
+  const hipY = 332 + runAmt * 16 + walkAmt * (8 + runAmt * 13) * (0.5 + 0.5 * Math.cos(2 * ph))
+    + Math.sin(t * 1.7) * 1.6 * (1 - walkAmt) + tugAmt * 7 + recoil * 9;
+  const hipX = walkAmt * 7 * Math.sin(ph) + leanExtra * 10 - tugCycle * 13 - recoil * 17;
+  const lean = 3.5 * walkAmt + runAmt * 11 + leanExtra * 7 + walkAmt * (1.8 + runAmt * 2.4) * Math.sin(ph - 0.6)
+    - tugAmt * 10 - tugCycle * 6 - recoil * 9;
   const shoulderSway = walkAmt * 3.2 * Math.sin(ph + Math.PI - 0.45); // counter-rotation bahu, lag
   const headBob = walkAmt * 3 * Math.sin(2 * ph - 0.9); // kepala stabil, lag dari pinggul
-  const stride = 138, lift = 38;
-  const feet = [footTarget(ph, 0, walkAmt, stride, lift), footTarget(ph, 1, walkAmt, stride, lift)];
+  const stride = lerp(138, 178, runAmt) - tugAmt * 52, lift = lerp(38, 78, runAmt) - tugAmt * 16;
+  const feet = [footTarget(ph, 0, walkAmt, stride, lift, runAmt), footTarget(ph, 1, walkAmt, stride, lift, runAmt)];
   const hips: Pt[] = [{x: hipX + 12, y: hipY}, {x: hipX - 12, y: hipY + 3}];
   const ankles: Pt[] = feet.map((f) => ({x: f.x, y: 534 + f.y}));
   const knees = hips.map((h, i) => ikJoint(h, ankles[i], 104, 104, 1));
-  const hemLag = walkAmt * 9 * Math.sin(ph - 1.05) + Math.sin(t * 1.3) * 2;
-  const tailLag = walkAmt * 13 * Math.sin(ph - 1.25) + Math.sin(t * 1.1) * 3;
+  const hemLag = walkAmt * (9 + runAmt * 17) * Math.sin(ph - 1.05) - runAmt * 15 + Math.sin(t * 1.3) * 2;
+  const tailLag = walkAmt * (13 + runAmt * 19) * Math.sin(ph - 1.25) - runAmt * 22 + Math.sin(t * 1.1) * 3;
   /* lengan bebas: ayun berlawanan kaki dekat, siku menekuk berubah, lag */
   const shFar: Pt = {x: hipX - 30, y: 196 + headBob * 0.4};
-  const handFar: Pt = {x: shFar.x + walkAmt * 52 * Math.sin(ph - 0.55) - 6,
-    y: 338 + walkAmt * 7 * Math.abs(Math.cos(ph - 0.55)) + Math.sin(t * 1.7 + 1) * 2};
+  const armAmp = 52 + runAmt * 46;
+  const handFarSwing: Pt = {x: shFar.x + walkAmt * armAmp * Math.sin(ph - 0.55) - 6 - runAmt * 8,
+    y: 338 - runAmt * 26 + walkAmt * (7 + runAmt * 12) * Math.abs(Math.cos(ph - 0.55)) + Math.sin(t * 1.7 + 1) * 2};
+  const handFarTug: Pt = {x: shFar.x + 88 + tugCycle * 15, y: 176 + tugCycle * 9};
+  const handFar: Pt = {x: lerp(handFarSwing.x, handFarTug.x, tugAmt), y: lerp(handFarSwing.y, handFarTug.y, tugAmt)};
   const elbFar = ikJoint(shFar, handFar, 84, 82, -1);
   /* lengan tali layangan: naik dengan lag + tarikan layangan, badan menahan */
   const shNear: Pt = {x: hipX + 34, y: 192 + headBob * 0.4};
-  const handSwing: Pt = {x: shNear.x + walkAmt * 52 * Math.sin(ph + Math.PI - 0.55) + 8,
-    y: 340 + walkAmt * 7 * Math.abs(Math.cos(ph + Math.PI - 0.55))};
-  const handKite: Pt = {x: shNear.x + 96 + Math.sin(t * 0.9) * 7, y: 148 + Math.cos(t * 1.15) * 9};
+  const handSwing: Pt = {x: shNear.x + walkAmt * armAmp * Math.sin(ph + Math.PI - 0.55) + 8 + runAmt * 10,
+    y: 340 - runAmt * 28 + walkAmt * (7 + runAmt * 12) * Math.abs(Math.cos(ph + Math.PI - 0.55))};
+  const handKite: Pt = {x: shNear.x + 96 + Math.sin(t * 0.9) * 7 + tugCycle * 17,
+    y: 148 + Math.cos(t * 1.15) * 9 + tugCycle * 10};
   const handNear: Pt = {x: lerp(handSwing.x, handKite.x, armUp), y: lerp(handSwing.y, handKite.y, armUp)};
   const elbNear = ikJoint(shNear, handNear, 84, 82, -1); // siku selalu di bawah/belakang garis bahu-tangan
   return (
@@ -211,7 +219,7 @@ const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; h
       <Limb pts={[hips[1], knees[1], ankles[1]]} w={40} far />
       <Foot ankle={ankles[1]} roll={feet[1].roll} far />
       <Limb pts={[shFar, elbFar, handFar]} w={27} far />
-      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode="free" far />
+      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode={tugAmt > 0.45 ? 'grip' : 'free'} far />
       {/* kaki dekat (paha tertutup hem kampret sesudahnya) */}
       <Limb pts={[hips[0], knees[0], ankles[0]]} w={44} />
       <Foot ankle={ankles[0]} roll={feet[0].roll} />
@@ -244,7 +252,8 @@ const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; h
 
 /* tangan lampu Ibu dalam koordinat lokal (untuk menempelkan lampu) */
 const IBU_LAMP_HAND: Pt = {x: 122, y: 296};
-const IbuSiluet: React.FC<{frame: number; call: number}> = ({frame, call}) => {
+const IbuSiluet: React.FC<{frame: number; call: number; holdDoor?: number; stepAmt?: number; stepPhase?: number}> =
+({frame, call, holdDoor = 0, stepAmt = 0, stepPhase = 0}) => {
   const t = frame / FPS;
   /* urutan memanggil: mata/kepala dulu, bahu menyusul, lengan terakhir
    * dengan antisipasi turun sedikit lalu naik overshoot dan settle */
@@ -255,10 +264,12 @@ const IbuSiluet: React.FC<{frame: number; call: number}> = ({frame, call}) => {
   const breath = Math.sin(t * 1.45) * 2.2;
   const weightX = torsoCall * 13 + Math.sin(t * 0.55) * 2.5; // berat pindah ke kaki depan
   const lean = torsoCall * 5.5;
-  const hemLag = Math.sin(t * 0.9 - 0.8) * 4 + torsoCall * 7 * Math.sin(t * 1.6);
+  const hemLag = Math.sin(t * 0.9 - 0.8) * 4 + torsoCall * 7 * Math.sin(t * 1.6) + stepAmt * 13 * Math.sin(stepPhase - 1.1);
   const shFar: Pt = {x: weightX - 32, y: 198 + breath * 0.5};
-  const handCall: Pt = {x: lerp(shFar.x - 16, weightX - 104, armCall),
+  const handCall0: Pt = {x: lerp(shFar.x - 16, weightX - 104, armCall),
     y: lerp(342 + anticip * 14, 158, armCall)}; // terulur keluar siluet, terbaca memanggil
+  const handDoor: Pt = {x: weightX - 128, y: 212}; // menahan kusen pintu di belakangnya
+  const handCall: Pt = {x: lerp(handCall0.x, handDoor.x, holdDoor), y: lerp(handCall0.y, handDoor.y, holdDoor)};
   const elbFar = ikJoint(shFar, handCall, 86, 84, handCall.y < shFar.y - 10 ? 1 : -1);
   const shNear: Pt = {x: weightX + 36, y: 194 + breath * 0.5};
   /* tangan lampu STABIL: mengimbangi goyang badan, lampu tidak ikut menari */
@@ -267,10 +278,13 @@ const IbuSiluet: React.FC<{frame: number; call: number}> = ({frame, call}) => {
   return (
     <g>
       <Limb pts={[shFar, elbFar, handCall]} w={28} far />
-      <Hand p={handCall} angle={handAngle(elbFar, handCall)} mode="open" far />
+      <Hand p={handCall} angle={handAngle(elbFar, handCall)} mode={holdDoor > 0.5 ? 'grip' : 'open'} far />
       {/* kaki menapak di bawah sinjang: satu di depan (berat), satu di belakang */}
-      <Foot ankle={{x: 34, y: 534}} roll={0} />
-      <Foot ankle={{x: -38, y: 534}} roll={0} far />
+      {/* melangkah turun: kaki bergantian terangkat, berat berpindah, sinjang bergoyang */}
+      <Foot ankle={{x: 34 + stepAmt * 26 * Math.sin(stepPhase), y: 534 - stepAmt * Math.max(0, Math.sin(stepPhase)) * 34}}
+        roll={stepAmt * 8 * Math.cos(stepPhase)} />
+      <Foot ankle={{x: -38 + stepAmt * 26 * Math.sin(stepPhase + Math.PI), y: 534 - stepAmt * Math.max(0, Math.sin(stepPhase + Math.PI)) * 34}}
+        roll={stepAmt * 8 * Math.cos(stepPhase + Math.PI)} far />
       {/* sinjang: massa A-line pinggang ke mata kaki, hem follow-through */}
       <path d={`M${weightX - 58} 306 C${weightX - 74} 392 ${weightX - 72 + hemLag} 472 ${weightX - 70 + hemLag} 540
         L${weightX + 84 + hemLag} 540 C${weightX + 80 + hemLag} 466 ${weightX + 68} 388 ${weightX + 56} 306 Z`}
@@ -316,53 +330,71 @@ const Rumput: React.FC<{t: number; y: number; seed: number}> = ({t, y, seed}) =>
 );
 
 const LINES = [
-  {at: 0.28, text: 'Raka masih mengejar layang-layangnya di lapangan dekat bale desa.'},
-  {at: 6.28, text: 'Dari beranda, ibunya memanggil, “Geura balik, geus sareupna!”'},
-  {at: 12.06, text: 'Raka menoleh. Suara ibunya terdengar lagi, kali ini dari kebun pisang.'},
-  {at: 18.81, text: 'Padahal ibunya masih berdiri di pintu, memegang lampu minyak.'},
+  {at: 0.15, text: 'Raka masih mengejar layang-layangnya di lapangan dekat bale desa.'},
+  {at: 4.4, text: 'Dari beranda, ibunya memanggil, “Geura balik, geus sareupna!”'},
+  {at: 10.15, text: 'Raka menoleh. Suara ibunya terdengar lagi, kali ini dari kebun pisang.'},
+  {at: 16.9, text: 'Padahal ibunya masih berdiri di pintu, memegang lampu minyak.'},
+  {at: 21.65, text: 'Raka berlari pulang, mencuci kakinya, lalu ibunya menutup pintu.'},
 ];
 
-export const SiluetMendongakV5Video: React.FC = () => {
+export const SiluetMendongakV6Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const shot = t < 6.0 ? 0 : t < 12.06 ? 1 : 2;
-  const shotT = shot === 0 ? t / 6 : shot === 1 ? (t - 6) / 6.06 : (t - 12.06) / 7.94;
-  const dusk = [0.92, 0.96, 1][shot];
+  const BOUNDS = [0, 4.25, 9.98, 16.68, 21.44, 27.3];
+  const shot = t < BOUNDS[1] ? 0 : t < BOUNDS[2] ? 1 : t < BOUNDS[3] ? 2 : t < BOUNDS[4] ? 3 : 4;
+  const shotT = (t - BOUNDS[shot]) / (BOUNDS[shot + 1] - BOUNDS[shot]);
+  const dusk = [0.9, 0.95, 1, 1, 1][shot];
   const p = pal(dusk);
   const sway = Math.sin(t * 0.9) * 6;
   const fogX = ((t * 30) % 1700) - 500;
-  const skyTop = mixC([26, 32, 66], [8, 12, 30], dusk);
-  const skyMid = mixC([58, 62, 104], [22, 30, 58], dusk);
-  const skyLow = mixC([224, 130, 76], [110, 82, 88], dusk);
-  const groundC = mixC([30, 36, 48], [12, 16, 28], dusk);
 
-  /* kamera: A keluar reveal 1.5->0.92 | B masuk 0.95->1.45 ke Ibu | C masuk 1.0->1.42 ke Raka */
-  const cam = shot === 0 ? lerp(1.5, 0.92, ease(Math.min(1, shotT * 1.15)))
-    : shot === 1 ? lerp(0.95, 1.45, ease(shotT))
-    : lerp(1.0, 1.42, ease(Math.min(1, shotT * 1.1)));
-  const origin = shot === 0 ? '540px 1380px' : shot === 1 ? '640px 1320px' : '470px 1400px';
+  /* KAMERA V6 — berani keluar-masuk (kritik Paduka atas v5: aksi+kamera kurang):
+   * A masuk melewati foreground daun ke Raka tarik-ulur tali
+   * B match masuk ke pintu -> rack focus daun pisang -> push ke Ibu memanggil
+   * C masuk cepat saat panggilan kedua + scale rotation halus, tahan di recoil
+   * D close lampu/tangan Ibu -> KELUAR pull-back reveal rumah+kebun+bayangan
+   * E tracking mengikuti lari (parallax) -> push ke pintu yang menutup */
+  const seg = (a: number, b: number, x0: number, x1: number) =>
+    lerp(x0, x1, ease(clamp01((shotT - a) / (b - a))));
+  const cam = shot === 0 ? seg(0, 0.92, 0.76, 1.3)
+    : shot === 1 ? (shotT < 0.3 ? seg(0, 0.3, 1.52, 1.06) : seg(0.3, 1, 1.06, 1.34))
+    : shot === 2 ? (shotT < 0.36 ? seg(0, 0.36, 0.94, 1.08) : seg(0.36, 0.58, 1.08, 1.52))
+    : shot === 3 ? seg(0.08, 0.94, 1.95, 0.8)
+    : seg(0, 1, 1.1, 1.28);
+  const camRot = shot === 2 ? seg(0.36, 0.62, 0, -1.4) + seg(0.8, 1, 0, 0.5)
+    : shot === 4 ? Math.sin(t * 7.2) * 0.35 * (shotT < 0.62 ? 1 : 0) : 0;
+  const origin = shot === 0 ? '540px 1420px' : shot === 1 ? '620px 1330px'
+    : shot === 2 ? '500px 1400px' : shot === 3 ? '660px 1300px' : '520px 1380px';
+  /* foreground: membesar+lewat saat kamera masuk; rack focus = blur berubah */
+  const fgScale = shot === 0 ? seg(0, 0.92, 1, 3.1) : shot === 1 ? seg(0, 0.5, 2.2, 1.15) : 1.15;
+  const fgBlur = shot === 0 ? seg(0, 0.92, 5, 20) : shot === 1 ? seg(0.08, 0.42, 2, 17)
+    : shot === 3 ? seg(0.08, 0.94, 18, 6) : 12;
+  const fgOp = shot === 0 ? seg(0.55, 0.95, 0.62, 0.1) : shot === 3 ? seg(0.08, 0.94, 0.08, 0.5) : 0.5;
 
   const raka = (x: number, groundY: number, h: number, walkAmt: number, phase: number,
-    headTilt: number, armUp: number, look = 0, leanExtra = 0) => (
+    headTilt: number, armUp: number, look = 0, leanExtra = 0,
+    opts: {runAmt?: number; tugAmt?: number; recoil?: number; flip?: number} = {}) => (
     <g>
       <ellipse cx={x + walkAmt * Math.sin(phase) * h * 0.02} cy={groundY + 7}
         rx={h * (0.3 - walkAmt * 0.03 * Math.abs(Math.cos(phase)))} ry="10" fill="rgba(2,4,8,0.55)" />
-      <g transform={`translate(${x} ${groundY - h}) scale(${h / 560})`}>
+      <g transform={`translate(${x} ${groundY - h}) scale(${(opts.flip ?? 1) * h / 560} ${h / 560})`}>
         <RakaSiluet frame={frame} walkAmt={walkAmt} walkPhase={phase} headTilt={headTilt}
-          armUp={armUp} look={look} leanExtra={leanExtra} />
+          armUp={armUp} look={look} leanExtra={leanExtra}
+          runAmt={opts.runAmt ?? 0} tugAmt={opts.tugAmt ?? 0} recoil={opts.recoil ?? 0} />
       </g>
     </g>
   );
-  const ibu = (x: number, groundY: number, h: number, call: number) => (
+  const ibu = (x: number, groundY: number, h: number, call: number,
+    opts: {holdDoor?: number; stepAmt?: number; stepPhase?: number} = {}) => (
     <g>
       <ellipse cx={x} cy={groundY + 7} rx={h * 0.28} ry="10" fill="rgba(2,4,8,0.55)" />
       <g transform={`translate(${x} ${groundY - h}) scale(${h / 560})`}>
-        <IbuSiluet frame={frame} call={call} />
+        <IbuSiluet frame={frame} call={call} holdDoor={opts.holdDoor ?? 0}
+          stepAmt={opts.stepAmt ?? 0} stepPhase={opts.stepPhase ?? 0} />
       </g>
-      {/* lampu menempel di tangan (IBU_LAMP_HAND), berayun lag kecil dari gagang */}
       {(() => { const sc = h / 560; const hx = x + IBU_LAMP_HAND.x * sc;
         const hy = groundY - h + IBU_LAMP_HAND.y * sc;
-        return (<g transform={`rotate(${Math.sin(t * 1.25 - 0.7) * 2.6} ${hx} ${hy})`}>
+        return (<g transform={`rotate(${Math.sin(t * 1.25 - 0.7) * 2.6 + (opts.stepAmt ?? 0) * Math.sin((opts.stepPhase ?? 0) - 0.9) * 4} ${hx} ${hy})`}>
           <LampuMinyak x={hx} y={hy + 112 * sc * 0.88} s={sc * 0.88} frame={frame} lit={1} />
         </g>); })()}
     </g>
@@ -371,6 +403,8 @@ export const SiluetMendongakV5Video: React.FC = () => {
     <ellipse cx={fogX + 400} cy={y} rx="620" ry="42" fill="rgba(228,232,242,0.5)" opacity={op} filter="url(#softS)" />
   );
 
+  /* A: establishing luas -> kamera MASUK lewat daun foreground ke Raka
+   * tarik-ulur tali layangan (condong belakang, langkah kecil menahan) */
   const sceneA = (
     <g>
       <Gunung dusk={dusk} fogX={fogX} />
@@ -381,40 +415,52 @@ export const SiluetMendongakV5Video: React.FC = () => {
       <ArenPalm x={1006} y={982} h={660} dusk={dusk} sway={sway} seed={15} />
       <BananaPlant x={884} y={1016} h={450} dusk={dusk} sway={-sway * 0.8} seed={16} fruit />
       {(() => {
-        const kx = 752 + Math.sin(t * 0.7) * 46, ky = 292 + Math.cos(t * 0.9) * 28;
+        const tug = seg(0.12, 0.4, 0, 1);
+        const rx = 452 + seg(0, 1, 0, 56) - tug * Math.sin(t * 2.6) * 9;
+        const kx = 796 + Math.sin(t * 0.7) * 52 + tug * Math.sin(t * 2.6 - 0.8) * 26;
+        const ky = 262 + Math.cos(t * 0.9) * 30 - tug * 34;
+        const hx = rx + 86, hy = 1106 - 372 + 96; // titik genggam tangan dekat
+        const sag = lerp(46, 4, tug) + Math.sin(t * 2.6) * 5 * tug; // tali menegang saat tarik
         return (<g>
-          <path d={`M${kx} ${ky + 30} Q 680 600, ${429 + 250 * ease(Math.min(1, shotT))} 858`} stroke="rgba(255,235,200,0.55)" strokeWidth="2.5" fill="none" />
-          <Layangan x={kx} y={ky} s={0.82} t={t} dusk={dusk} />
+          <path d={`M${kx} ${ky + 30} Q ${(kx + hx) / 2} ${(ky + hy) / 2 + sag}, ${hx} ${hy}`}
+            stroke="rgba(255,235,200,0.6)" strokeWidth="2.5" fill="none" />
+          <Layangan x={kx} y={ky} s={0.86} t={t} dusk={dusk} />
+          {fog(936, 0.28)}
+          <Lesung x={612} y={1048} s={0.9} dusk={dusk} />
+          <KandangAyam x={806} y={1092} s={1.22} dusk={dusk} t={t} />
+          <KayuBakar x={128} y={1118} s={1.08} dusk={dusk} />
+          <KunangKunang t={t} dusk={dusk} seed={82} n={10} />
+          <GroundDetail y={1010} dusk={dusk} seed={18} />
+          <Rumput t={t} y={1160} seed={5} />
+          <ellipse cx={rx + 30} cy={980} rx={250} ry={200} fill="rgba(205,218,240,0.16)" filter="url(#softS)" />
+          {raka(rx, 1106, 372, 0.5, (seg(0, 1, 0, 56) / 46) * Math.PI + t * 0.55 * tug,
+            -13, 1, 1, -0.3, {tugAmt: tug})}
         </g>);
       })()}
-      {fog(936, 0.28)}
-      <Lesung x={612} y={1048} s={0.9} dusk={dusk} />
-      <KandangAyam x={806} y={1092} s={1.22} dusk={dusk} t={t} />
-      <KayuBakar x={128} y={1118} s={1.08} dusk={dusk} />
-      <KunangKunang t={t} dusk={dusk} seed={82} n={10} />
-      <GroundDetail y={1010} dusk={dusk} seed={18} />
-      <Rumput t={t} y={1160} seed={5} />
-      <ellipse cx={500 + shotT * 130} cy={1010} rx={240} ry={190} fill="rgba(205,218,240,0.16)" filter="url(#softS)" />
-      {/* Raka anak 300px mengejar layangan: fase langkah DARI JARAK TEMPUH
-       * (stride layar 90px/langkah), akselerasi-deselerasi halus, badan
-       * menahan tarikan tali, mata ke layangan */}
-      {(() => { const prog = ease(Math.min(1, shotT)); const dist = 250 * prog;
-        const vel = Math.sin(Math.PI * Math.min(1, shotT));
-        return raka(350 + dist, 1106, 340, Math.min(1, 0.25 + vel), (dist / 102) * Math.PI,
-          -11, ease(Math.min(1, shotT * 3)), 1, -0.35); })()}
     </g>
   );
+  /* B: Ibu KELUAR pintu bawa lampu -> memanggil -> menahan kusen -> turun tangga.
+   * Kamera match-masuk ke pintu, rack focus daun, push ke Ibu. */
   const sceneB = (
     <g>
       <TreeLine y={966} dusk={dusk} seed={21} h={96} />
       <path d="M-80 1022 L1160 982 L1160 1248 L-80 1248 Z" fill={p.ground} />
-      {/* rumah panggung w872: pintu 366px=1,95m, ibu 300px=1,6m di lantai beranda */}
-      <RumahSunda x={308} y={1078} w={872} lit={0.95} dusk={dusk} seed={22} doorOpen={0.65} />
+      <RumahSunda x={308} y={1078} w={872} lit={0.95} dusk={dusk} seed={22}
+        doorOpen={seg(0, 0.25, 0.15, 0.85)} />
       <TanggaKayu x={548} y={1126} w={176} rise={176} dusk={dusk} />
       <BananaPlant x={104} y={1084} h={560} dusk={dusk} sway={sway} seed={23} fruit />
       <ArenPalm x={300} y={1052} h={540} dusk={dusk} sway={-sway * 0.7} seed={24} />
-      <ellipse cx={742} cy={800} rx={330} ry={300} fill="rgba(255,176,92,0.20)" filter="url(#softS)" />
-      {ibu(660, 956, 322, interpolate(shotT, [0.15, 0.4, 0.75, 1], [0, 1, 1, 0.2], clamp))}
+      <ellipse cx={700} cy={820} rx={340} ry={310} fill="rgba(255,176,92,0.20)" filter="url(#softS)" />
+      {(() => {
+        const exit = seg(0.02, 0.26, 0, 1);
+        const call = shotT < 0.58 ? seg(0.26, 0.46, 0, 1) : seg(0.58, 0.74, 1, 0.15);
+        const hold = shotT < 0.78 ? seg(0.56, 0.7, 0, 1) : seg(0.78, 0.92, 1, 0);
+        const down = seg(0.76, 0.99, 0, 1);
+        const stepping = Math.max(seg(0.02, 0.12, 0, 1) * seg(0.2, 0.3, 1, 0),
+          seg(0.76, 0.84, 0, 1) * seg(0.94, 1, 1, 0.4));
+        return ibu(726 - exit * 66 - down * 34, 956 + down * 88, 322, call,
+          {holdDoor: hold, stepAmt: stepping, stepPhase: t * 5.2});
+      })()}
       <AsapDapur x={940} y={700} t={t} dusk={dusk} />
       <Gentong x={486} y={1096} s={0.92} dusk={dusk} />
       <Kendi x={430} y={1112} s={0.8} dusk={dusk} />
@@ -426,6 +472,8 @@ export const SiluetMendongakV5Video: React.FC = () => {
       {fog(1052, 0.26)}
     </g>
   );
+  /* C: kebun pisang. Raka jalan -> dengar panggilan -> BERHENTI mendadak
+   * (deselerasi+settle) -> menoleh mata-kepala-bahu-badan -> recoil kaget. */
   const sceneC = (
     <g>
       <rect x="-80" y="720" width="1240" height="528" fill={p.leafDark} opacity={0.72} />
@@ -440,12 +488,12 @@ export const SiluetMendongakV5Video: React.FC = () => {
           sway={sway * (i ? -1 : 1)} seed={40 + i} fruit={i === 1} />
       ))}
       {(() => {
-        const op = interpolate(shotT, [0.3, 0.55], [0, 0.92], clamp) * (0.75 + 0.25 * Math.sin(t * 2.2));
+        const op = seg(0.52, 0.72, 0, 0.92) * (0.75 + 0.25 * Math.sin(t * 2.2));
         return (<g opacity={op}>
-          <circle cx="692" cy="648" r="24" fill="rgba(255,59,48,0.30)" />
-          <circle cx="728" cy="648" r="24" fill="rgba(255,59,48,0.30)" />
-          <circle cx="692" cy="648" r="7.5" fill="#ff3b30" />
-          <circle cx="728" cy="648" r="7.5" fill="#ff3b30" />
+          <circle cx="712" cy="636" r="26" fill="rgba(255,59,48,0.30)" />
+          <circle cx="750" cy="636" r="26" fill="rgba(255,59,48,0.30)" />
+          <circle cx="712" cy="636" r="8" fill="#ff3b30" />
+          <circle cx="750" cy="636" r="8" fill="#ff3b30" />
         </g>);
       })()}
       {fog(992, 0.44)}
@@ -453,28 +501,144 @@ export const SiluetMendongakV5Video: React.FC = () => {
       <KunangKunang t={t} dusk={dusk} seed={84} n={20} />
       <GroundDetail y={1088} dusk={dusk} seed={44} />
       <Rumput t={t} y={1170} seed={13} />
-      {/* Raka melangkah masuk lalu BERHENTI deselerasi (berat settle),
-       * lalu menoleh berurutan: mata -> kepala -> bahu/badan ikut */}
-      {(() => { const stop = ease(Math.min(1, shotT / 0.22)); const dist = 85 * stop;
-        const turn = clamp01((shotT - 0.14) / 0.3);
-        return raka(420 + dist, 1124, 380, Math.max(0, 1 - stop * 1.15), (dist / 114) * Math.PI,
-          lerp(-4, 13, easeIO(clamp01(turn / 0.7))), lerp(0.55, 0, easeIO(clamp01(turn / 0.5))),
-          easeIO(clamp01(turn / 0.45)), lerp(0.15, -0.3, easeIO(clamp01((turn - 0.35) / 0.65)))); })()}
+      {(() => {
+        const walkP = clamp01(shotT / 0.36);
+        const dist = 190 * (1 - Math.pow(1 - walkP, 3)); // deselerasi berhenti
+        const walkAmt = Math.max(0, 1 - Math.pow(walkP, 2.2) * 1.25);
+        const settle = shotT > 0.36 && shotT < 0.52 ? Math.sin((shotT - 0.36) / 0.16 * Math.PI) * 0.5 : 0;
+        const turn = clamp01((shotT - 0.44) / 0.3); // mata->kepala->bahu->badan
+        const flip = Math.cos(easeIO(clamp01((turn - 0.3) / 0.7)) * Math.PI);
+        const recoil = shotT > 0.7 ? Math.sin(clamp01((shotT - 0.7) / 0.18) * Math.PI) : 0;
+        const tremble = shotT > 0.86 ? Math.sin(t * 26) * 0.012 : 0;
+        return raka(348 + dist - recoil * 22, 1124, 392, walkAmt, (dist / 92) * Math.PI,
+          lerp(-6, 15, easeIO(clamp01(turn / 0.55))) - recoil * 7,
+          lerp(0.5, 0, easeIO(clamp01(turn / 0.5))),
+          easeIO(clamp01(turn / 0.4)), lerp(0.2, -0.25, easeIO(clamp01((turn - 0.3) / 0.7))),
+          {recoil: recoil + settle, flip: flip + tremble});
+      })()}
+    </g>
+  );
+  /* D: close lampu/tangan Ibu -> kamera KELUAR reveal luas: rumah + kebun
+   * pisang + bayangan bersayap melintas + sosok tinggi di kebun. */
+  const sceneD = (
+    <g>
+      <Gunung dusk={dusk} fogX={fogX} />
+      <TreeLine y={940} dusk={dusk} seed={51} h={110} />
+      <path d="M-80 990 L1160 950 L1160 1248 L-80 1248 Z" fill={p.ground} />
+      <RumahSunda x={-40} y={1064} w={760} lit={0.95} dusk={dusk} seed={52} doorOpen={0.8} />
+      <TanggaKayu x={210} y={1112} w={160} rise={160} dusk={dusk} />
+      {[700, 856, 1006].map((x, i) => (
+        <BananaPlant key={i} x={x} y={1060 + i * 22} h={700 - i * 60} dusk={dusk}
+          sway={sway * (i % 2 ? -0.8 : 0.8)} seed={60 + i} fruit={i === 1} />
+      ))}
+      {/* sosok tinggi samar di kebun, terbaca saat reveal */}
+      <g opacity={seg(0.45, 0.85, 0, 0.85)}>
+        <path d="M918 1086 C906 940 908 800 926 690 C934 646 958 646 966 690
+          C984 800 986 940 976 1086 Z" fill="rgba(3,5,10,0.92)" />
+        <circle cx="938" cy="700" r="5" fill="#ff3b30" />
+        <circle cx="956" cy="700" r="5" fill="#ff3b30" />
+      </g>
+      {/* bayangan bersayap melintas menutup bulan */}
+      {(() => { const bx = seg(0.3, 0.92, 140, 960); const by = 330 - Math.sin(shotT * Math.PI) * 60;
+        const flap = Math.sin(t * 5.4) * 26;
+        return (<g opacity={seg(0.3, 0.45, 0, 0.9) * seg(0.86, 1, 1, 0.25)} fill="rgba(2,3,7,0.94)">
+          <ellipse cx={bx} cy={by} rx="34" ry="52" />
+          <path d={`M${bx - 20} ${by - 18} C ${bx - 150} ${by - 84 - flap}, ${bx - 236} ${by - 40 - flap}, ${bx - 268} ${by + 16}
+            C ${bx - 170} ${by - 6}, ${bx - 84} ${by + 16}, ${bx - 24} ${by + 26} Z`} />
+          <path d={`M${bx + 20} ${by - 18} C ${bx + 150} ${by - 84 - flap}, ${bx + 236} ${by - 40 - flap}, ${bx + 268} ${by + 16}
+            C ${bx + 170} ${by - 6}, ${bx + 84} ${by + 16}, ${bx + 24} ${by + 26} Z`} />
+        </g>); })()}
+      <ellipse cx={560} cy={850} rx={320} ry={290} fill="rgba(255,176,92,0.20)" filter="url(#softS)" />
+      {ibu(500, 1024, 372, seg(0.55, 0.8, 0, 0.55),
+        {holdDoor: seg(0.1, 0.4, 0.9, 0.35), stepAmt: seg(0.6, 0.75, 0, 0.7) * seg(0.9, 1, 1, 0.2),
+         stepPhase: t * 4.6})}
+      <KunangKunang t={t} dusk={dusk} seed={85} n={14} />
+      <GroundDetail y={1052} dusk={dusk} seed={53} />
+      <Rumput t={t} y={1176} seed={17} />
+      {fog(1036, 0.34)}
+    </g>
+  );
+  /* E: TRACKING lari pulang (dunia scroll parallax, Raka di tengah) ->
+   * sampai rumah, cuci kaki di baskom, Ibu menutup pintu. */
+  const sceneE = (
+    <g>
+      {shotT < 0.64 ? (() => {
+        const runP = clamp01(shotT / 0.64);
+        const dist = 1750 * (runP < 0.12 ? ease(runP / 0.12) * 0.12 : runP); // akselerasi awal
+        const wrap = (base: number, rate: number, span: number) =>
+          (((base - dist * rate) % span) + span) % span - 240;
+        return (<g>
+          <g transform={`translate(${-dist * 0.08} 0)`}><Gunung dusk={dusk} fogX={fogX} /></g>
+          <g transform={`translate(${-dist * 0.22} 0)`}><TreeLine y={936} dusk={dusk} seed={71} h={116} /></g>
+          <path d="M-80 984 L1160 944 L1160 1248 L-80 1248 Z" fill={p.ground} />
+          {[0, 1, 2].map((i) => (
+            <BananaPlant key={`m${i}`} x={wrap(i * 560 + 120, 0.5, 1680)} y={1046} h={560}
+              dusk={dusk} sway={sway} seed={80 + i} fruit={i === 1} />
+          ))}
+          <BaleDesa x={wrap(900, 0.5, 2100)} y={1024} w={560} lit={0.85} dusk={dusk} seed={74} />
+          {/* tanda tanah scroll secepat langkah: telapak stance tidak meluncur */}
+          {Array.from({length: 14}).map((_, i) => (
+            <ellipse key={`g${i}`} cx={wrap(i * 150, 1, 2100)} cy={1128 + (i % 3) * 34}
+              rx={34 + (i % 4) * 12} ry="7" fill="rgba(6,9,16,0.5)" />
+          ))}
+          <KunangKunang t={t} dusk={dusk} seed={86} n={10} />
+          <ellipse cx={500} cy={980} rx={270} ry={215} fill="rgba(205,218,240,0.15)" filter="url(#softS)" />
+          {raka(478, 1132, 404, seg(0, 0.1, 0.35, 1), (dist / 126) * Math.PI,
+            6, 0, 0.4, 0.55, {runAmt: seg(0.02, 0.16, 0.25, 1)})}
+          {/* foreground cepat: pagar+rumput lewat buram */}
+          <g opacity={0.85}>
+            {Array.from({length: 9}).map((_, i) => (
+              <path key={`fg${i}`} d={`M${wrap(i * 260, 1.45, 2340)} 1248 q 26 -150, 74 -196
+                q -6 104, 22 196 Z`} fill="rgba(4,6,11,0.9)" />
+            ))}
+          </g>
+          {fog(1010, 0.3)}
+        </g>);
+      })() : (() => {
+        const q = clamp01((shotT - 0.64) / 0.36);
+        const arrive = ease(clamp01(q / 0.4));
+        const wash = clamp01((q - 0.42) / 0.3);
+        const close = seg(0.64 + 0.36 * 0.72, 0.995, 0, 1);
+        return (<g>
+          <TreeLine y={956} dusk={dusk} seed={91} h={100} />
+          <path d="M-80 1012 L1160 972 L1160 1248 L-80 1248 Z" fill={p.ground} />
+          <RumahSunda x={330} y={1078} w={800} lit={0.95} dusk={dusk} seed={92}
+            doorOpen={lerp(0.85, 0.04, close)} />
+          <TanggaKayu x={560} y={1126} w={168} rise={168} dusk={dusk} />
+          <BananaPlant x={96} y={1080} h={580} dusk={dusk} sway={sway} seed={93} fruit />
+          <ellipse cx={720} cy={830} rx={320} ry={290} fill="rgba(255,176,92,0.20)" filter="url(#softS)" />
+          {ibu(688, 962, 326, seg(0.64, 0.78, 0.5, 0), {holdDoor: close})}
+          {/* baskom cuci kaki + cipratan */}
+          <g>
+            <path d="M356 1136 L520 1136 L492 1184 L384 1184 Z" fill="rgba(10,14,22,0.96)" />
+            <ellipse cx="438" cy="1136" rx="82" ry="13" fill="rgba(150,180,215,0.4)" />
+            {wash > 0 && wash < 1 && Array.from({length: 9}).map((_, i) => (
+              <circle key={i} cx={438 + Math.sin(i * 2.4) * 58 * wash}
+                cy={1130 - Math.sin(wash * Math.PI) * (26 + (i % 4) * 13)}
+                r={3.4 - wash * 1.4} fill="rgba(190,215,240,0.85)" />
+            ))}
+          </g>
+          {raka(180 + arrive * 238, 1138, 384, Math.max(0, 1 - q * 2.4),
+            (arrive * 238 / 104) * Math.PI, lerp(4, 12, wash), 0, 0.3, lerp(0.4, -0.15, wash),
+            {runAmt: Math.max(0, 1 - q * 3)})}
+          <KunangKunang t={t} dusk={dusk} seed={87} n={10} />
+          <GroundDetail y={1060} dusk={dusk} seed={94} />
+          <Rumput t={t} y={1184} seed={19} />
+          {fog(1046, 0.28)}
+        </g>);
+      })()}
     </g>
   );
 
   const line = [...LINES].reverse().find((l) => t >= l.at) || LINES[0];
   const fadeIn = interpolate(t, [0, 0.7], [1, 0], clamp);
-  const fadeOut = interpolate(t, [19.2, 20], [0, 1], clamp);
-  /* foreground daun membesar saat kamera masuk (shot B) */
-  const fgScale = shot === 1 ? lerp(1, 2.6, ease(shotT)) : 1;
-  const fgOp = shot === 1 ? interpolate(shotT, [0.55, 0.95], [0.55, 0.15], clamp) : 0.55;
+  const fadeOut = interpolate(t, [26.5, 27.3], [0, 1], clamp);
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Audio src={staticFile('assets/mix_final_seg.wav')} />
+      <Audio src={staticFile('assets/mix_v6.wav')} />
       <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: SCENE_H, overflow: 'hidden'}}>
-        <div style={{position: 'absolute', inset: 0, transform: `scale(${cam})`, transformOrigin: origin,
+        <div style={{position: 'absolute', inset: 0, transform: `scale(${cam}) rotate(${camRot}deg)`, transformOrigin: origin,
           filter: 'saturate(0.58) contrast(1.14) brightness(0.9)'}}>
           <svg width="1080" height={SCENE_H} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
             <LampDefs /><PaintDefs />
@@ -491,7 +655,7 @@ export const SiluetMendongakV5Video: React.FC = () => {
               ))}
               <ellipse cx="594" cy="883" rx="720" ry="640" fill="rgba(255,196,92,0.09)"
                 opacity={0.42} filter="url(#softS)" />
-              <g transform={`translate(0 ${SHIFT})`}><rect x="-80" y="1150" width="1240" height="400" fill="#0a0d18" />{shot === 0 ? sceneA : shot === 1 ? sceneB : sceneC}</g>
+              <g transform={`translate(0 ${SHIFT})`}><rect x="-80" y="1150" width="1240" height="400" fill="#0a0d18" />{shot === 0 ? sceneA : shot === 1 ? sceneB : shot === 2 ? sceneC : shot === 3 ? sceneD : sceneE}</g>
               <g opacity={0.16}><TextureWash t={t} dusk={dusk} seed={shot + 3} /></g>
             </g>
             {/* tekstur halus di dalam siluet + pita kabut antar-lapisan (bukan warna penuh) */}
@@ -503,7 +667,7 @@ export const SiluetMendongakV5Video: React.FC = () => {
                   stroke={i%2?'rgba(6,9,16,0.6)':'rgba(226,232,246,0.5)'} strokeWidth={1+rnd(i*7)*1.6}
                   strokeLinecap="round" opacity={0.05+rnd(i*11)*0.08} />;})}
             </g>
-            <g filter="url(#fgS)" fill="#05080f" opacity={fgOp}
+            <g style={{filter: `blur(${fgBlur}px)`}} fill="#05080f" opacity={fgOp}
               transform={`translate(540 0) scale(${fgScale}) translate(-540 0)`}>
               {Array.from({length: 7}).map((_, i) => {
                 const x = (shot % 2 === 0 ? -40 + i * 58 : 1120 - i * 56) + Math.sin(t * 0.8 + i * 1.6) * 8;
