@@ -7,7 +7,7 @@ import {RumahSunda, TanggaKayu, BaleDesa, ArenPalm, BananaPlant, Kendi, Layangan
 import {PaintDefs} from './paint';
 
 /*
- * TES GAYA MENDONGAK V4 — 2026-12-17 (Paduka 08.05 WIB:
+ * TES GAYA MENDONGAK V5 — 2026-12-17 (Paduka 08.05 WIB:
  * "ciri khas kita gaya/konsep kaya yg mendongak").
  * Konsep PERSIS Jangan Mendongak yang tayang: scene layar penuh 9:16
  * (BUKAN 65/35), langit radial cokelat hangat gelap di tengah ke
@@ -50,14 +50,16 @@ type Pt = {x: number; y: number};
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const easeIO = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 const easeOutBack = (v: number) => { const t = clamp01(v); const c = 1.35; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-/* sendi dua-segmen (lutut ke depan dir=+1, siku ke belakang dir=-1) */
+/* sendi dua-segmen: dir=+1 lutut KE DEPAN arah jalan (+x untuk tungkai turun:
+ * tegak lurus (uy,-ux)); v4 memakai (-uy,ux) sehingga lutut ke BELAKANG =
+ * hock binatang (Paduka 09.17 WIB). Siku dir=-1 ke belakang. */
 const ikJoint = (a: Pt, b: Pt, l1: number, l2: number, dir: 1 | -1): Pt => {
   const dx = b.x - a.x, dy = b.y - a.y;
   const d = Math.max(8, Math.min(l1 + l2 - 2, Math.hypot(dx, dy)));
   const ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy);
   const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, l1 * l1 - along * along));
-  return {x: a.x + ux * along + dir * -uy * h, y: a.y + uy * along + dir * ux * h};
+  return {x: a.x + ux * along + dir * uy * h, y: a.y + uy * along + dir * -ux * h};
 };
 /* anggota badan berisi: satu path tebal membulat, sendi tidak terlihat */
 const Limb: React.FC<{pts: Pt[]; w: number; far?: boolean}> = ({pts, w, far}) => (
@@ -65,13 +67,46 @@ const Limb: React.FC<{pts: Pt[]; w: number; far?: boolean}> = ({pts, w, far}) =>
     stroke={INK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none"
     opacity={far ? 0.88 : 1} />
 );
-const Hand: React.FC<{p: Pt; r?: number}> = ({p, r = 15}) => (
-  <g>
-    <ellipse cx={p.x} cy={p.y} rx={r} ry={r * 0.86} fill={INK} />
-    <path d={`M${p.x - r * 0.7} ${p.y - r * 0.45} A${r} ${r * 0.86} 0 0 1 ${p.x + r * 0.7} ${p.y - r * 0.45}`}
-      stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
+/* TANGAN MANUSIA (Paduka 09.18 WIB: tangan v4 cacat — gumpalan ellipse
+ * tanpa jari, pergelangan tidak menyatu, genggaman lampu/tali tidak terbaca).
+ * Tangan digambar searah lengan bawah (angle dari siku ke tangan), pergelangan
+ * menyatu massa lengan, telapak padat + jari terbaca:
+ * grip = jari melingkari gagang/tali + ibu jari lawan; open = jari terulur
+ * memanggil; free = jari rileks menekuk. */
+const Hand: React.FC<{p: Pt; angle: number; mode: 'grip' | 'open' | 'free'; far?: boolean}> =
+({p, angle, mode, far}) => (
+  <g transform={`translate(${p.x} ${p.y}) rotate(${angle})`} opacity={far ? 0.88 : 1}>
+    {/* pergelangan menyatu lengan + telapak padat */}
+    <path d="M-16 -11 L6 -12 C16 -12 22 -6 22 0 C22 7 15 12 5 12 L-16 11 Z" fill={INK} />
+    {mode === 'grip' && (<g>
+      {/* titik genggam = origin (gagang lampu/tali tepat di sini):
+       * telapak di belakang benda, tiga jari melingkari melewati benda,
+       * ibu jari mengunci dari sisi bawah-lawan */}
+      <path d="M-38 -12 L-10 -13 C-2 -13 3 -7 3 0 C3 8 -3 13 -11 13 L-38 12 Z" fill={INK} />
+      <g stroke={INK} strokeLinecap="round" fill="none">
+        <path d="M-8 -14 C3 -17 11 -12 10 -4" strokeWidth="8.5" />
+        <path d="M-7 -5 C4 -8 12 -3 10 4" strokeWidth="8.5" />
+        <path d="M-8 4 C2 2 9 7 6 14" strokeWidth="8" />
+        <path d="M-16 12 C-6 17 4 15 8 8" strokeWidth="8" />
+      </g>
+    </g>)}
+    {mode === 'open' && (<g stroke={INK} strokeLinecap="round" fill="none">
+      <path d="M18 -10 L38 -16" strokeWidth="7.5" />
+      <path d="M20 -4 L42 -6" strokeWidth="7.5" />
+      <path d="M20 3 L40 4" strokeWidth="7.5" />
+      <path d="M18 9 L34 14" strokeWidth="7" />
+      <path d="M10 11 L24 22" strokeWidth="8" />{/* ibu jari */}
+    </g>)}
+    {mode === 'free' && (<g stroke={INK} strokeLinecap="round" fill="none">
+      <path d="M18 -9 C28 -8 33 -3 32 3" strokeWidth="7.5" />
+      <path d="M20 -2 C30 -1 34 4 32 10" strokeWidth="7.5" />
+      <path d="M18 5 C26 7 29 12 26 17" strokeWidth="7" />
+      <path d="M9 11 C16 15 22 14 25 9" strokeWidth="7.5" />{/* ibu jari */}
+    </g>)}
+    <path d="M-8 -11 C2 -13 12 -11 19 -6" stroke="rgba(255,225,160,0.45)" strokeWidth="2.5" fill="none" />
   </g>
 );
+const handAngle = (elbow: Pt, hand: Pt) => Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180 / Math.PI;
 /* target telapak satu kaki: stance menapak diam (bergerak mundur relatif
  * badan secepat badan maju), swing terangkat melengkung ke depan.
  * phase = pi per langkah (dari jarak tempuh), leg 0/1 bergantian. */
@@ -151,11 +186,11 @@ const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; h
   const lean = 3.5 * walkAmt + leanExtra * 7 + walkAmt * 1.8 * Math.sin(ph - 0.6);
   const shoulderSway = walkAmt * 3.2 * Math.sin(ph + Math.PI - 0.45); // counter-rotation bahu, lag
   const headBob = walkAmt * 3 * Math.sin(2 * ph - 0.9); // kepala stabil, lag dari pinggul
-  const stride = 168, lift = 44;
+  const stride = 138, lift = 38;
   const feet = [footTarget(ph, 0, walkAmt, stride, lift), footTarget(ph, 1, walkAmt, stride, lift)];
   const hips: Pt[] = [{x: hipX + 12, y: hipY}, {x: hipX - 12, y: hipY + 3}];
   const ankles: Pt[] = feet.map((f) => ({x: f.x, y: 534 + f.y}));
-  const knees = hips.map((h, i) => ikJoint(h, ankles[i], 112, 112, 1));
+  const knees = hips.map((h, i) => ikJoint(h, ankles[i], 104, 104, 1));
   const hemLag = walkAmt * 9 * Math.sin(ph - 1.05) + Math.sin(t * 1.3) * 2;
   const tailLag = walkAmt * 13 * Math.sin(ph - 1.25) + Math.sin(t * 1.1) * 3;
   /* lengan bebas: ayun berlawanan kaki dekat, siku menekuk berubah, lag */
@@ -169,14 +204,14 @@ const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; h
     y: 340 + walkAmt * 7 * Math.abs(Math.cos(ph + Math.PI - 0.55))};
   const handKite: Pt = {x: shNear.x + 96 + Math.sin(t * 0.9) * 7, y: 148 + Math.cos(t * 1.15) * 9};
   const handNear: Pt = {x: lerp(handSwing.x, handKite.x, armUp), y: lerp(handSwing.y, handKite.y, armUp)};
-  const elbNear = ikJoint(shNear, handNear, 84, 82, handNear.y < shNear.y - 10 ? 1 : -1); // siku di bawah garis bahu-tangan saat tangan naik
+  const elbNear = ikJoint(shNear, handNear, 84, 82, -1); // siku selalu di bawah/belakang garis bahu-tangan
   return (
     <g>
       {/* kaki jauh + lengan jauh di belakang massa torso */}
       <Limb pts={[hips[1], knees[1], ankles[1]]} w={40} far />
       <Foot ankle={ankles[1]} roll={feet[1].roll} far />
       <Limb pts={[shFar, elbFar, handFar]} w={27} far />
-      <Hand p={handFar} r={14} />
+      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode="free" far />
       {/* kaki dekat (paha tertutup hem kampret sesudahnya) */}
       <Limb pts={[hips[0], knees[0], ankles[0]]} w={44} />
       <Foot ankle={ankles[0]} roll={feet[0].roll} />
@@ -202,7 +237,7 @@ const RakaSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; h
       </g>
       {/* lengan dekat di depan torso */}
       <Limb pts={[shNear, elbNear, handNear]} w={30} />
-      <Hand p={handNear} r={15} />
+      <Hand p={handNear} angle={handAngle(elbNear, handNear)} mode={armUp > 0.45 ? 'grip' : 'free'} />
     </g>
   );
 };
@@ -232,7 +267,7 @@ const IbuSiluet: React.FC<{frame: number; call: number}> = ({frame, call}) => {
   return (
     <g>
       <Limb pts={[shFar, elbFar, handCall]} w={28} far />
-      <Hand p={handCall} r={14} />
+      <Hand p={handCall} angle={handAngle(elbFar, handCall)} mode="open" far />
       {/* kaki menapak di bawah sinjang: satu di depan (berat), satu di belakang */}
       <Foot ankle={{x: 34, y: 534}} roll={0} />
       <Foot ankle={{x: -38, y: 534}} roll={0} far />
@@ -263,7 +298,7 @@ const IbuSiluet: React.FC<{frame: number; call: number}> = ({frame, call}) => {
         </g>
       </g>
       <Limb pts={[shNear, elbNear, handLamp]} w={30} />
-      <Hand p={handLamp} r={15} />
+      <Hand p={handLamp} angle={handAngle(elbNear, handLamp)} mode="grip" />
     </g>
   );
 };
@@ -287,7 +322,7 @@ const LINES = [
   {at: 18.81, text: 'Padahal ibunya masih berdiri di pintu, memegang lampu minyak.'},
 ];
 
-export const SiluetMendongakV4Video: React.FC = () => {
+export const SiluetMendongakV5Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const shot = t < 6.0 ? 0 : t < 12.06 ? 1 : 2;
@@ -348,7 +383,7 @@ export const SiluetMendongakV4Video: React.FC = () => {
       {(() => {
         const kx = 752 + Math.sin(t * 0.7) * 46, ky = 292 + Math.cos(t * 0.9) * 28;
         return (<g>
-          <path d={`M${kx} ${ky + 30} Q 680 600, ${420 + 250 * ease(Math.min(1, shotT))} 868`} stroke="rgba(255,235,200,0.55)" strokeWidth="2.5" fill="none" />
+          <path d={`M${kx} ${ky + 30} Q 680 600, ${429 + 250 * ease(Math.min(1, shotT))} 858`} stroke="rgba(255,235,200,0.55)" strokeWidth="2.5" fill="none" />
           <Layangan x={kx} y={ky} s={0.82} t={t} dusk={dusk} />
         </g>);
       })()}
