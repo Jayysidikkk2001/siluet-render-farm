@@ -1,0 +1,655 @@
+{
+ "title": "RUMAH YANG MEMOTRET PENGHUNINYA",
+ "region": "Jakarta",
+ "handle": "@siluetmalamstories",
+ "hook": "Jangan memotret rumah kosong di ujung gang setelah magrib",
+ "audio": "narasi.m4a",
+ "scenes": [
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0.55
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 400,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    }
+   ],
+   "durationSec": 4.109
+  },
+  {
+   "background": "rumah-jalan-malam",
+   "camera": "tracking",
+   "bgOptions": {
+    "lit": 0.9
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 430,
+     "pose": "bawa",
+     "action": "jalan"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "s": 0.8,
+     "state": {
+      "strap": false
+     }
+    },
+    {
+     "id": "street-lamp",
+     "x": 880,
+     "s": 0.9
+    }
+   ],
+   "durationSec": 9.9
+  },
+  {
+   "background": "kampung-warung",
+   "camera": "push-in",
+   "bgOptions": {
+    "lit": 0.9
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 380,
+     "pose": "pegang-dua"
+    },
+    {
+     "variant": "perempuan",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "x": 760,
+     "pose": "menunjuk",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    }
+   ],
+   "durationSec": 11.195
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0.85
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 400,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    },
+    {
+     "id": "kilat",
+     "x": 585,
+     "y": 1120,
+     "s": 0.75,
+     "state": {
+      "level": 0.85
+     }
+    }
+   ],
+   "durationSec": 10.646
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "push-in",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0.95
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 420,
+     "pose": "menunjuk"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "tangan-jauh",
+     "attachTo": 0,
+     "s": 0.78,
+     "state": {
+      "strap": false
+     }
+    }
+   ],
+   "durationSec": 4.844
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "push-in",
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 1
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 400,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 1.0,
+     "state": {
+      "variant": "jendela-menyala"
+     }
+    },
+    {
+     "id": "rol-film",
+     "x": 780,
+     "y": 1330,
+     "s": 0.9
+    },
+    {
+     "id": "safelight",
+     "x": 880,
+     "y": 900,
+     "s": 0.8,
+     "state": {
+      "level": 0.8
+     }
+    }
+   ],
+   "durationSec": 14.287
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.9
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 380,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 1.1,
+     "state": {
+      "variant": "dari-dalam"
+     }
+    },
+    {
+     "id": "rol-film",
+     "x": 820,
+     "y": 1330,
+     "s": 0.85
+    }
+   ],
+   "threats": [
+    {
+     "x": 900,
+     "opacity": 0.32,
+     "scale": 0.9,
+     "eyes": false,
+     "longHair": false
+    }
+   ],
+   "durationSec": 9.532
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 1
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 360,
+     "pose": "pegang-dua"
+    },
+    {
+     "variant": "perempuan",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "x": 770,
+     "pose": "menunjuk",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    }
+   ],
+   "durationSec": 16.252
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "tracking",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0.9
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 420,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    },
+    {
+     "id": "rol-film",
+     "x": 760,
+     "y": 1500,
+     "s": 0.8
+    }
+   ],
+   "durationSec": 10.024
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.12,
+    "windowFigure": 0
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 420,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 0.85,
+     "state": {
+      "strap": false
+     }
+    },
+    {
+     "id": "kilat",
+     "x": 600,
+     "y": 1100,
+     "s": 1.15,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "durationSec": 8.822
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "push-in",
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.95
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 400,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 1.0,
+     "state": {
+      "variant": "jendela-kosong"
+     }
+    },
+    {
+     "id": "rol-film",
+     "x": 790,
+     "y": 1330,
+     "s": 0.9
+    },
+    {
+     "id": "safelight",
+     "x": 880,
+     "y": 900,
+     "s": 0.8,
+     "state": {
+      "level": 0.7
+     }
+    }
+   ],
+   "durationSec": 14.622
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 1
+   },
+   "characters": [
+    {
+     "variant": "pemuda",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "x": 380,
+     "pose": "pegang-dua"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 0,
+     "attach": "dua-tangan",
+     "attachTo": 0,
+     "s": 1.15,
+     "state": {
+      "variant": "sosok-di-jendela"
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 905,
+     "opacity": 0.5,
+     "scale": 0.95,
+     "eyes": false,
+     "longHair": false
+    }
+   ],
+   "durationSec": 6.022
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 1
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 430,
+     "y": 1540,
+     "s": 0.8,
+     "state": {
+      "strap": false
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 880,
+     "opacity": 0.55,
+     "scale": 1.0,
+     "eyes": false,
+     "longHair": false
+    }
+   ],
+   "durationSec": 17.6783
+  }
+ ],
+ "subtitles": [
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan memotret rumah kosong di ujung gang setelah magrib.",
+   "fromSec": 0.6,
+   "durationSec": 3.109
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Raka memotret rumah-rumah kosong di Jakarta untuk konten, satu rumah tiap malam.",
+   "fromSec": 4.309,
+   "durationSec": 5.104
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam itu, tinggal satu rumah di ujung gang yang belum ia potret.",
+   "fromSec": 9.713,
+   "durationSec": 3.896
+  },
+  {
+   "speaker": "BU MINAH",
+   "text": "Bang Raka, rumah itu jangan dipotret. Tiap orang yang motret di sana, selalu nyesel.",
+   "fromSec": 14.209,
+   "durationSec": 6.224
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Ah, Bu Minah mah lebay. Rumah kosong doang, masa ditakutin.",
+   "fromSec": 20.983,
+   "durationSec": 3.821
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Raka mengangkat kameranya. Tiga puluh enam kali ia menekan tombol, sampai magrib lewat.",
+   "fromSec": 25.404,
+   "durationSec": 5.408
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di tiap foto yang ia intip, satu jendela di lantai atas selalu menyala.",
+   "fromSec": 31.112,
+   "durationSec": 4.188
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Jendela itu... padahal rumahnya kosong. Siapa yang nyalain lampunya?",
+   "fromSec": 35.85,
+   "durationSec": 4.444
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Raka masuk ke kamar gelapnya dan mencuci rol film itu malam itu juga.",
+   "fromSec": 40.894,
+   "durationSec": 4.013
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Satu per satu foto muncul di cairan. Tiga puluh enam foto, dan semuanya sama.",
+   "fromSec": 45.207,
+   "durationSec": 5.112
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Tiga puluh enam kali aku motret. Kok hasilnya tiga puluh tujuh?",
+   "fromSec": 50.869,
+   "durationSec": 3.712
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Foto ketiga puluh tujuh itu diambil dari dalam rumah — dan yang dipotret adalah Raka.",
+   "fromSec": 55.181,
+   "durationSec": 4.804
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Ini... ini aku. Siapa yang motret aku dari dalam?",
+   "fromSec": 60.535,
+   "durationSec": 3.578
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam berikutnya, lampu jendela itu menyala lagi. Lebih terang dari sebelumnya.",
+   "fromSec": 64.713,
+   "durationSec": 4.942
+  },
+  {
+   "speaker": "BU MINAH",
+   "text": "Bang, udah dibilangin jangan balik ke sana. Rumah itu milih penghuninya sendiri.",
+   "fromSec": 70.205,
+   "durationSec": 4.804
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Bu Minah ngomong apa sih? Aku cuma mau buktiin kalau itu cuma pantulan cahaya.",
+   "fromSec": 75.559,
+   "durationSec": 4.806
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Raka kembali ke ujung gang, kameranya sudah terisi rol film baru.",
+   "fromSec": 80.965,
+   "durationSec": 4.514
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Ia mengarahkan kamera ke jendela yang menyala, dan menekan tombol sekali.",
+   "fromSec": 85.779,
+   "durationSec": 4.71
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Kilat kamera menyambar. Jendela itu padam, dan gang itu jadi sunyi.",
+   "fromSec": 90.789,
+   "durationSec": 4.73
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Loh, kok mati lampunya? Tadi kan nyala...",
+   "fromSec": 96.069,
+   "durationSec": 3.142
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di kamar gelap, Raka mencuci rol terakhir itu dengan tangan gemetar.",
+   "fromSec": 99.811,
+   "durationSec": 4.207
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Satu foto muncul di cairan. Jendela itu kosong — tidak ada siapa-siapa.",
+   "fromSec": 104.318,
+   "durationSec": 5.078
+  },
+  {
+   "speaker": "RAKA",
+   "text": "Kosong? Terus yang selama ini nyalain lampu siapa?",
+   "fromSec": 109.946,
+   "durationSec": 3.087
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Raka menatap foto itu sekali lagi. Di jendela yang kosong, kini berdiri dirinya sendiri.",
+   "fromSec": 114.233,
+   "durationSec": 5.422
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Rumah di ujung gang itu akhirnya punya penghuni. Dan penghuninya tidak pernah keluar lagi.",
+   "fromSec": 120.255,
+   "durationSec": 5.482
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan memotret rumah kosong di ujung gang setelah magrib... sebab rumah itu sedang memilih penghuni berikutnya. Follow Siluet Malam Stories — satu video, satu larangan.",
+   "fromSec": 126.037,
+   "durationSec": 10.206
+  }
+ ]
+}
