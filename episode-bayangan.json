@@ -417,7 +417,7 @@
    "characters": [
     {
      "variant": "pakde",
-     "x": 500,
+     "x": 640,
      "pose": "bawa",
      "headStyle": "rambut-pendek",
      "outfit": "celana",
@@ -426,7 +426,7 @@
     },
     {
      "variant": "anak",
-     "x": 860,
+     "x": 380,
      "pose": "berbaring",
      "headStyle": "rambut-panjang",
      "outfit": "sinjang",
@@ -583,7 +583,7 @@
     {
      "id": "surat",
      "x": 725,
-     "y": 1545,
+     "y": 1475,
      "s": 1.1
     }
    ]
