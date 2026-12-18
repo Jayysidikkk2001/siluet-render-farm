@@ -1,281 +1,326 @@
 import React from 'react';
-/* Rig Mendongak v6 (kaki manusia IK lutut depan, tangan berjari grip) dipakai ulang
- * untuk remake Bersiul + Pasar 2026-12-18. MaleSiluet/FemaleSiluet tinggi lokal 560. */
-const FPS = 30;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const INK = '#000000';
-type Pt = {x: number; y: number};
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const easeIO = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
-const easeOutBack = (v: number) => { const t = clamp01(v); const c = 1.35; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
-/* sendi dua-segmen: dir=+1 lutut KE DEPAN arah jalan (+x untuk tungkai turun:
- * tegak lurus (uy,-ux)); v4 memakai (-uy,ux) sehingga lutut ke BELAKANG =
- * hock binatang (Paduka 09.17 WIB). Siku dir=-1 ke belakang. */
-const ikJoint = (a: Pt, b: Pt, l1: number, l2: number, dir: 1 | -1): Pt => {
+/* Rig siluet Mendongak: massa hitam legam, IK lutut/siku arah benar,
+   tangan berjari, kaki manusia menapak. Koordinat lokal tinggi 560, tanah y=560. */
+export type Pt = {x: number; y: number};
+export const INK = '#000000';
+export const RIM = 'rgba(255,214,130,0.55)';
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+export const easeIO = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
+
+/* Sendi dua segmen. dir=+1: lutut ke DEPAN (+x) untuk tungkai turun:
+   tegak lurus (uy,-ux). dir=-1: siku ke belakang/bawah. */
+export const ik = (a: Pt, b: Pt, l1: number, l2: number, dir: 1 | -1): Pt => {
   const dx = b.x - a.x, dy = b.y - a.y;
-  const d = Math.max(8, Math.min(l1 + l2 - 2, Math.hypot(dx, dy)));
-  const ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy);
+  const raw = Math.hypot(dx, dy) || 1;
+  const d = Math.max(10, Math.min(l1 + l2 - 2, raw));
+  const ux = dx / raw, uy = dy / raw;
   const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
   const h = Math.sqrt(Math.max(0, l1 * l1 - along * along));
-  return {x: a.x + ux * along + dir * uy * h, y: a.y + uy * along + dir * -ux * h};
+  return {x: a.x + ux * along + dir * uy * h, y: a.y + uy * along - dir * ux * h};
 };
-/* anggota badan berisi: satu path tebal membulat, sendi tidak terlihat */
-const Limb: React.FC<{pts: Pt[]; w: number; far?: boolean}> = ({pts, w, far}) => (
+
+export const Limb: React.FC<{pts: Pt[]; w: number; far?: boolean}> = ({pts, w, far}) => (
   <path d={`M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`}
     stroke={INK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" fill="none"
-    opacity={far ? 0.88 : 1} />
+    opacity={far ? 0.82 : 1} />
 );
-/* TANGAN MANUSIA (Paduka 09.18 WIB: tangan v4 cacat — gumpalan ellipse
- * tanpa jari, pergelangan tidak menyatu, genggaman lampu/tali tidak terbaca).
- * Tangan digambar searah lengan bawah (angle dari siku ke tangan), pergelangan
- * menyatu massa lengan, telapak padat + jari terbaca:
- * grip = jari melingkari gagang/tali + ibu jari lawan; open = jari terulur
- * memanggil; free = jari rileks menekuk. */
-export const Hand: React.FC<{p: Pt; angle: number; mode: 'grip' | 'open' | 'free'; far?: boolean}> =
-({p, angle, mode, far}) => (
-  <g transform={`translate(${p.x} ${p.y}) rotate(${angle})`} opacity={far ? 0.88 : 1}>
-    {/* pergelangan menyatu lengan + telapak padat */}
-    <path d="M-16 -11 L6 -12 C16 -12 22 -6 22 0 C22 7 15 12 5 12 L-16 11 Z" fill={INK} />
-    {mode === 'grip' && (<g>
-      {/* titik genggam = origin (gagang lampu/tali tepat di sini):
-       * telapak di belakang benda, tiga jari melingkari melewati benda,
-       * ibu jari mengunci dari sisi bawah-lawan */}
-      <path d="M-38 -12 L-10 -13 C-2 -13 3 -7 3 0 C3 8 -3 13 -11 13 L-38 12 Z" fill={INK} />
+
+/* Tangan berjari: grip melingkari benda di origin, open terulur, free rileks.
+   angle = arah lengan bawah supaya pergelangan menyatu. */
+export const Hand: React.FC<{p: Pt; angle: number; mode: 'grip' | 'open' | 'free'; far?: boolean; s?: number}> =
+({p, angle, mode, far, s = 1}) => (
+  <g transform={`translate(${p.x} ${p.y}) rotate(${angle}) scale(${s})`} opacity={far ? 0.82 : 1}>
+    <path d="M-34 -12 L4 -13 C16 -13 23 -7 23 0 C23 8 15 13 4 13 L-34 12 Z" fill={INK} />
+    {mode === 'grip' && (
       <g stroke={INK} strokeLinecap="round" fill="none">
-        <path d="M-8 -14 C3 -17 11 -12 10 -4" strokeWidth="8.5" />
-        <path d="M-7 -5 C4 -8 12 -3 10 4" strokeWidth="8.5" />
-        <path d="M-8 4 C2 2 9 7 6 14" strokeWidth="8" />
-        <path d="M-16 12 C-6 17 4 15 8 8" strokeWidth="8" />
+        <path d="M-6 -15 C6 -18 14 -12 12 -3" strokeWidth="9" />
+        <path d="M-5 -5 C7 -8 15 -2 12 6" strokeWidth="9" />
+        <path d="M-6 5 C5 3 12 8 8 16" strokeWidth="8.5" />
+        <path d="M-18 13 C-7 19 5 17 10 9" strokeWidth="8.5" />
       </g>
-    </g>)}
-    {mode === 'open' && (<g stroke={INK} strokeLinecap="round" fill="none">
-      <path d="M18 -10 L38 -16" strokeWidth="7.5" />
-      <path d="M20 -4 L42 -6" strokeWidth="7.5" />
-      <path d="M20 3 L40 4" strokeWidth="7.5" />
-      <path d="M18 9 L34 14" strokeWidth="7" />
-      <path d="M10 11 L24 22" strokeWidth="8" />{/* ibu jari */}
-    </g>)}
-    {mode === 'free' && (<g stroke={INK} strokeLinecap="round" fill="none">
-      <path d="M18 -9 C28 -8 33 -3 32 3" strokeWidth="7.5" />
-      <path d="M20 -2 C30 -1 34 4 32 10" strokeWidth="7.5" />
-      <path d="M18 5 C26 7 29 12 26 17" strokeWidth="7" />
-      <path d="M9 11 C16 15 22 14 25 9" strokeWidth="7.5" />{/* ibu jari */}
-    </g>)}
-    <path d="M-8 -11 C2 -13 12 -11 19 -6" stroke="rgba(255,225,160,0.45)" strokeWidth="2.5" fill="none" />
+    )}
+    {mode === 'open' && (
+      <g stroke={INK} strokeLinecap="round" fill="none">
+        <path d="M19 -11 L40 -18" strokeWidth="8" />
+        <path d="M21 -4 L45 -7" strokeWidth="8" />
+        <path d="M21 3 L43 4" strokeWidth="8" />
+        <path d="M19 10 L36 16" strokeWidth="7.5" />
+        <path d="M10 12 L25 24" strokeWidth="8.5" />
+      </g>
+    )}
+    {mode === 'free' && (
+      <g stroke={INK} strokeLinecap="round" fill="none">
+        <path d="M19 -10 C30 -9 35 -3 34 4" strokeWidth="8" />
+        <path d="M21 -2 C31 -1 36 4 34 11" strokeWidth="8" />
+        <path d="M19 6 C28 8 31 13 28 19" strokeWidth="7.5" />
+        <path d="M9 12 C17 16 24 15 27 10" strokeWidth="8" />
+      </g>
+    )}
+    <path d="M-10 -12 C2 -14 13 -12 20 -7" stroke="rgba(255,225,160,0.5)" strokeWidth="2.5" fill="none" />
   </g>
 );
-const handAngle = (elbow: Pt, hand: Pt) => Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180 / Math.PI;
-/* target telapak satu kaki: stance menapak diam (bergerak mundur relatif
- * badan secepat badan maju), swing terangkat melengkung ke depan.
- * phase = pi per langkah (dari jarak tempuh), leg 0/1 bergantian. */
-const footTarget = (phase: number, leg: 0 | 1, walkAmt: number, stride: number, lift: number, runAmt = 0) => {
+export const handAngle = (elbow: Pt, hand: Pt) =>
+  Math.atan2(hand.y - elbow.y, hand.x - elbow.x) * 180 / Math.PI;
+
+export const Foot: React.FC<{ankle: Pt; roll?: number; far?: boolean}> = ({ankle, roll = 0, far}) => (
+  <g transform={`rotate(${roll} ${ankle.x} ${ankle.y})`} opacity={far ? 0.82 : 1}>
+    <path d={`M${ankle.x - 18} ${ankle.y + 13} L${ankle.x + 42} ${ankle.y + 13}`}
+      stroke={INK} strokeWidth="20" strokeLinecap="round" />
+  </g>
+);
+
+/* Target kaki jalan: stance menapak bergerak mundur relatif badan,
+   swing terangkat melengkung; roll tumit->datar->jari. */
+const footTarget = (phase: number, leg: 0 | 1, walkAmt: number) => {
   const s = (((phase / (2 * Math.PI) + leg * 0.5) % 1) + 1) % 1;
-  const stanceR = lerp(0.58, 0.36, runAmt); // lari: kontak singkat + fase melayang
+  const stride = 150, lift = 42, stanceR = 0.58;
   let fx: number, fy = 0, roll = 0;
-  if (s < stanceR) { // stance: tumit mendarat -> datar -> mendorong jari
+  if (s < stanceR) {
     const q = s / stanceR;
     fx = lerp(stride / 2, -stride / 2, q);
     roll = q < 0.18 ? lerp(-9, 0, q / 0.18) : q > 0.78 ? lerp(0, 13, (q - 0.78) / 0.22) : 0;
     fy = q > 0.85 ? -(q - 0.85) / 0.15 * 7 : 0;
-  } else { // swing: terangkat, lutut menekuk, mendarat tumit dulu
+  } else {
     const q = (s - stanceR) / (1 - stanceR);
     fx = lerp(-stride / 2, stride / 2, easeIO(q));
     fy = -Math.sin(Math.PI * Math.pow(q, 0.85)) * lift;
     roll = lerp(13, -9, easeIO(q));
   }
-  const standX = leg === 0 ? 30 : -26;
-  return {x: lerp(standX, fx, walkAmt), y: fy * walkAmt, roll: roll * walkAmt, stance: s < stanceR};
+  const standX = leg === 0 ? 34 : -30;
+  return {x: lerp(standX, fx, walkAmt), y: fy * walkAmt, roll: roll * walkAmt};
 };
-const Foot: React.FC<{ankle: Pt; roll: number; far?: boolean}> = ({ankle, roll, far}) => (
-  <g transform={`rotate(${roll} ${ankle.x} ${ankle.y})`} opacity={far ? 0.88 : 1}>
-    <path d={`M${ankle.x - 17} ${ankle.y + 12} L${ankle.x + 40} ${ankle.y + 12}`}
-      stroke={INK} strokeWidth="19" strokeLinecap="round" />
+
+export type Kind = 'raka' | 'minah' | 'yuni' | 'darno' | 'pakrt';
+
+const Head: React.FC<{kind: Kind; tilt: number; look: number}> = ({kind, tilt, look}) => (
+  <g transform={`rotate(${tilt} 4 156)`}>
+    <path d="M-30 198 L-22 128 L34 128 L42 198 Z" fill={INK} />
+    <path d="M-42 104 C-44 66 -22 40 8 38 C38 36 58 58 58 88 C58 104 52 118 42 128 C30 140 12 144 -4 140 C-26 134 -40 124 -42 104 Z" fill={INK} />
+    <path d="M50 84 L69 100 L50 111 Z" fill={INK} />
+    {(kind === 'minah' || kind === 'yuni') && (<g>
+      <circle cx="-40" cy="56" r="25" fill={INK} />
+      <path d="M-46 84 C-44 46 -8 28 27 37 C45 41 55 55 53 70 C28 53 -20 55 -40 72 Z" fill={INK} />
+      <path d="M-58 42 A25 25 0 0 1 -26 38" stroke={RIM} strokeWidth="3.5" fill="none" />
+      <circle cx="-4" cy="129" r="4.5" fill="rgba(255,205,130,0.9)" />
+    </g>)}
+    {kind === 'raka' && (<g>
+      <path d="M-45 80 C-43 44 -10 26 24 33 C45 37 57 52 55 68 C30 50 -18 51 -41 66 Z" fill={INK} />
+      <path d="M-40 58 C-14 42 24 41 50 56" stroke={RIM} strokeWidth="3.5" fill="none" />
+    </g>)}
+    {kind === 'darno' && (<g>
+      <path d="M-45 78 C-40 40 -4 24 26 32 C46 37 56 52 53 66 C26 48 -20 50 -41 64 Z" fill={INK} />
+      <path d="M-38 54 C-12 40 22 39 48 52" stroke={RIM} strokeWidth="3" fill="none" />
+    </g>)}
+    {kind === 'pakrt' && (<g>
+      <path d="M-48 66 C-30 34 30 30 54 56 L66 62 L52 72 C20 56 -22 56 -44 74 Z" fill={INK} />
+      <path d="M38 118 C44 132 40 146 28 152 C34 140 34 128 30 118 Z" fill={INK} />
+    </g>)}
+    {kind === 'darno' && false && (<g>
+      <path d="M-47 74 C-42 38 -6 22 26 30 C46 35 56 50 54 64 C28 47 -18 48 -42 62 Z" fill={INK} />
+      <path d="M-44 60 C-16 44 24 43 50 56" stroke="rgba(255,225,170,0.35)" strokeWidth="4" fill="none" />
+      <path d="M36 116 C46 134 44 154 30 166 C36 148 34 130 28 118 Z" fill={INK} />
+    </g>)}
+    <path d="M-40 62 C-44 92 -40 120 -26 138" stroke={RIM} strokeWidth="3.5" fill="none" />
+    <rect x="23" y="80" width="16" height="4" rx="2" fill="rgba(255,240,200,0.92)"
+      transform={`rotate(${-8 - look * 8} 31 82)`} />
+    <ellipse cx={33 + look * 3} cy="94" rx="4" ry="5" fill="rgba(255,240,200,0.95)" />
+    <ellipse cx="45" cy="112" rx="5" ry="2.6" fill="rgba(255,240,200,0.8)" />
   </g>
 );
 
-/* kepala Raka: massa bulat besar + totopong, leher lebar menyatu torso */
-const HeadRaka4: React.FC<{tilt: number; lag: number; look: number}> = ({tilt, lag, look}) => (
-  <g transform={`rotate(${tilt} 4 158)`}>
-    <path d="M-30 196 L-22 128 L34 128 L40 196 Z" fill={INK} />{/* leher lebar */}
-    <path d="M-42 104 C-44 66 -22 40 8 38 C38 36 58 58 58 88 C58 104 52 118 42 128
-      C30 140 12 144 -4 140 C-26 134 -40 124 -42 104 Z" fill={INK} />
-    <path d="M50 84 L68 100 L50 110 Z" fill={INK} />{/* hidung profil */}
-    {/* totopong: lilitan kain padat + simpul + ujung menjuntai follow-through */}
-    <path d="M-46 78 C-40 38 2 18 36 30 C54 36 62 52 58 68 C34 50 -16 50 -40 68 Z" fill={INK} />
-    <path d="M-42 64 C-14 46 26 44 54 60" stroke="rgba(255,214,130,0.35)" strokeWidth="4" fill="none" />
-    <circle cx="-42" cy="66" r="13" fill={INK} />
-    <g transform={`rotate(${lag} -46 76)`}>
-      <path d="M-52 72 C-60 98 -58 124 -48 142 C-41 116 -40 94 -44 74 Z" fill={INK} />
-    </g>
-    <path d="M-40 62 C-44 92 -40 120 -26 138" stroke="rgba(255,214,130,0.45)" strokeWidth="3.5" fill="none" />
-    <rect x="24" y="80" width="16" height="4" rx="2" fill="rgba(255,240,200,0.9)"
-      transform={`rotate(${-8 - look * 8} 32 82)`} />
-    <ellipse cx={34 + look * 3} cy="94" rx="4" ry="5" fill="rgba(255,240,200,0.95)" />
-    <ellipse cx="46" cy="112" rx="5" ry="2.6" fill="rgba(255,240,200,0.8)" />
-  </g>
-);
-const HeadIbu4: React.FC<{tilt: number; look: number}> = ({tilt, look}) => (
-  <g transform={`rotate(${tilt} 2 160)`}>
-    <path d="M-28 198 L-20 132 L32 132 L38 198 Z" fill={INK} />
-    <path d="M-40 106 C-42 70 -20 44 8 42 C36 40 54 60 54 88 C54 104 48 118 38 128
-      C27 140 10 144 -5 140 C-25 134 -38 124 -40 106 Z" fill={INK} />
-    <path d="M46 86 L62 101 L46 111 Z" fill={INK} />
-    {/* rambut + sanggul besar menyatu massa kepala */}
-    <circle cx="-38" cy="58" r="24" fill={INK} />
-    <path d="M-44 84 C-42 48 -8 30 26 38 C44 42 54 56 52 70 C28 54 -20 56 -38 72 Z" fill={INK} />
-    <path d="M-54 44 A24 24 0 0 1 -24 40" stroke="rgba(255,214,130,0.45)" strokeWidth="3.5" fill="none" />
-    <path d="M-38 66 C-42 96 -38 122 -24 140" stroke="rgba(255,214,130,0.45)" strokeWidth="3.5" fill="none" />
-    <rect x="22" y="82" width="15" height="4" rx="2" fill="rgba(255,240,200,0.9)"
-      transform={`rotate(${-6 - look * 6} 30 84)`} />
-    <ellipse cx={32 + look * 3} cy="96" rx="3.8" ry="4.8" fill="rgba(255,240,200,0.95)" />
-    <ellipse cx="43" cy="114" rx="4.8" ry="2.6" fill="rgba(255,240,200,0.8)" />
-    <circle cx="-4" cy="128" r="4.5" fill="rgba(255,205,130,0.85)" />
-  </g>
-);
+export type ArmMode = 'swing' | 'grip' | 'open' | 'free' | 'phone' | 'point' | 'carry' | 'rope' | 'lap' | 'offer';
+const armTarget = (mode: ArmMode, sh: Pt, frame: number, walkAmt: number, phase: number, near: boolean): Pt => {
+  const t = frame / 30;
+  switch (mode) {
+    case 'grip': return {x: sh.x + 92, y: 302 + Math.sin(t * 1.6) * 2};
+    case 'rope': return {x: sh.x + 118 + Math.sin(t * 2.4) * 10, y: 252 + Math.cos(t * 2.4) * 8};
+    case 'phone': return {x: sh.x + 84, y: 258 + Math.sin(t * 1.8) * 2};
+    case 'point': return {x: sh.x + 132, y: 212};
+    case 'open': return {x: sh.x + 118, y: 196 + Math.sin(t * 2.2) * 6};
+    case 'offer': return {x: sh.x + 124, y: 286};
+    case 'carry': return {x: sh.x + 78, y: 368 + Math.sin(t * 1.7) * 2};
+    case 'lap': return {x: sh.x + 62, y: 344};
+    case 'free': return {x: sh.x + 26, y: 342 + Math.sin(t * 1.7) * 2};
+    default: {
+      const sgn = near ? Math.PI : 0;
+      return {x: sh.x + walkAmt * 54 * Math.sin(phase + sgn - 0.55) + (near ? 10 : -8),
+        y: 340 + walkAmt * 8 * Math.abs(Math.cos(phase + sgn - 0.55)) + Math.sin(t * 1.7) * 2};
+    }
+  }
+};
+const handModeOf = (m: ArmMode): 'grip' | 'open' | 'free' =>
+  m === 'grip' || m === 'rope' || m === 'phone' || m === 'carry' ? 'grip' : m === 'open' || m === 'point' ? 'open' : 'free';
 
-export const MaleSiluet: React.FC<{frame: number; walkAmt: number; walkPhase: number; headTilt: number;
-  armUp: number; look: number; leanExtra: number; runAmt?: number; tugAmt?: number; recoil?: number; hold?: number; point?: number}> =
-({frame, walkAmt, walkPhase, headTilt, armUp, look, leanExtra, runAmt = 0, tugAmt = 0, recoil = 0, hold = 0, point = 0}) => {
-  const t = frame / FPS;
-  const ph = walkPhase;
-  /* berat: pinggul terendah saat kaki terbelah (double support), tertinggi
-   * saat kaki melewati badan; napas kecil saat diam */
-  const tugCycle = tugAmt * (Math.sin(t * 2.6) * 0.5 + Math.sin(t * 2.6 - 1.2) * 0.5); // tarik-ulur berbobot
-  const hipY = 332 + runAmt * 16 + walkAmt * (8 + runAmt * 13) * (0.5 + 0.5 * Math.cos(2 * ph))
-    + Math.sin(t * 1.7) * 1.6 * (1 - walkAmt) + tugAmt * 7 + recoil * 9;
-  const hipX = walkAmt * 7 * Math.sin(ph) + leanExtra * 10 - tugCycle * 13 - recoil * 17;
-  const lean = 3.5 * walkAmt + runAmt * 11 + leanExtra * 7 + walkAmt * (1.8 + runAmt * 2.4) * Math.sin(ph - 0.6)
-    - tugAmt * 10 - tugCycle * 6 - recoil * 9;
-  const shoulderSway = walkAmt * 3.2 * Math.sin(ph + Math.PI - 0.45); // counter-rotation bahu, lag
-  const headBob = walkAmt * 3 * Math.sin(2 * ph - 0.9); // kepala stabil, lag dari pinggul
-  const stride = lerp(138, 178, runAmt) - tugAmt * 52, lift = lerp(38, 78, runAmt) - tugAmt * 16;
-  const feet = [footTarget(ph, 0, walkAmt, stride, lift, runAmt), footTarget(ph, 1, walkAmt, stride, lift, runAmt)];
-  const hips: Pt[] = [{x: hipX + 12, y: hipY}, {x: hipX - 12, y: hipY + 3}];
-  const ankles: Pt[] = feet.map((f) => ({x: f.x, y: 534 + f.y}));
-  const knees = hips.map((h, i) => ikJoint(h, ankles[i], 104, 104, 1));
-  const hemLag = walkAmt * (9 + runAmt * 17) * Math.sin(ph - 1.05) - runAmt * 15 + Math.sin(t * 1.3) * 2;
-  const tailLag = walkAmt * (13 + runAmt * 19) * Math.sin(ph - 1.25) - runAmt * 22 + Math.sin(t * 1.1) * 3;
-  /* lengan bebas: ayun berlawanan kaki dekat, siku menekuk berubah, lag */
-  const shFar: Pt = {x: hipX - 30, y: 196 + headBob * 0.4};
-  const armAmp = 52 + runAmt * 46;
-  const handFarSwing: Pt = {x: shFar.x + walkAmt * armAmp * Math.sin(ph - 0.55) - 6 - runAmt * 8,
-    y: 338 - runAmt * 26 + walkAmt * (7 + runAmt * 12) * Math.abs(Math.cos(ph - 0.55)) + Math.sin(t * 1.7 + 1) * 2};
-  const handFarTug: Pt = {x: shFar.x + 88 + tugCycle * 15, y: 176 + tugCycle * 9};
-  const handFar: Pt = {x: lerp(handFarSwing.x, handFarTug.x, tugAmt), y: lerp(handFarSwing.y, handFarTug.y, tugAmt)};
-  const elbFar = ikJoint(shFar, handFar, 84, 82, -1);
-  /* lengan tali layangan: naik dengan lag + tarikan layangan, badan menahan */
-  const shNear: Pt = {x: hipX + 34, y: 192 + headBob * 0.4};
-  const handSwing: Pt = {x: shNear.x + walkAmt * armAmp * Math.sin(ph + Math.PI - 0.55) + 8 + runAmt * 10,
-    y: 340 - runAmt * 28 + walkAmt * (7 + runAmt * 12) * Math.abs(Math.cos(ph + Math.PI - 0.55))};
-  const handKite: Pt = {x: shNear.x + 96 + Math.sin(t * 0.9) * 7 + tugCycle * 17,
-    y: 148 + Math.cos(t * 1.15) * 9 + tugCycle * 10};
-  const handHold: Pt = {x: shNear.x + 88, y: 336 + Math.sin(t * 1.7) * 2};
-  const handPoint: Pt = {x: shNear.x + 128, y: 214};
-  let handNear: Pt = {x: lerp(handSwing.x, handKite.x, armUp), y: lerp(handSwing.y, handKite.y, armUp)};
-  handNear = {x: lerp(handNear.x, handHold.x, hold), y: lerp(handNear.y, handHold.y, hold)};
-  handNear = {x: lerp(handNear.x, handPoint.x, point), y: lerp(handNear.y, handPoint.y, point)};
-  const elbNear = ikJoint(shNear, handNear, 84, 82, -1); // siku selalu di bawah/belakang garis bahu-tangan
+/* Tokoh berdiri/berjalan. x,groundY dalam px layar; h = tinggi px (560 lokal). */
+export const Figure: React.FC<{
+  kind: Kind; x: number; groundY: number; h?: number; flip?: boolean; frame: number;
+  walkAmt?: number; walkPhase?: number; armNear?: ArmMode; armFar?: ArmMode;
+  headTilt?: number; look?: number; lean?: number; hover?: number;
+  handNearPt?: Pt; handFarPt?: Pt;
+}> = ({kind, x, groundY, h = 440, flip, frame, walkAmt = 0, walkPhase = 0,
+  armNear = 'swing', armFar = 'swing', headTilt = 0, look = 0, lean = 0, hover = 0,
+  handNearPt, handFarPt}) => {
+  const t = frame / 30;
+  const sc = h / 560;
+  const female = (kind === 'minah' || kind === 'yuni');
+  const hipY = 334 + walkAmt * 7 * (0.5 + 0.5 * Math.cos(2 * walkPhase)) + Math.sin(t * 1.7) * 1.6 * (1 - walkAmt);
+  const hipX = walkAmt * 7 * Math.sin(walkPhase) + lean * 8;
+  const feet = [footTarget(walkPhase, 0, walkAmt), footTarget(walkPhase, 1, walkAmt)];
+  const hips: Pt[] = [{x: hipX + 13, y: hipY}, {x: hipX - 13, y: hipY + 3}];
+  const ankles: Pt[] = feet.map((f) => ({x: f.x, y: 534 + f.y - hover}));
+  const knees = hips.map((hp, i) => ik(hp, ankles[i], 106, 106, 1));
+  const hemLag = walkAmt * 10 * Math.sin(walkPhase - 1.05) + Math.sin(t * 1.3) * 2.5;
+  const shNear: Pt = {x: hipX + 35, y: 194};
+  const shFar: Pt = {x: hipX - 31, y: 198};
+  const handNear = handNearPt ?? armTarget(armNear, shNear, frame, walkAmt, walkPhase, true);
+  const handFar = handFarPt ?? armTarget(armFar, shFar, frame, walkAmt, walkPhase, false);
+  const elbNear = ik(shNear, handNear, 86, 84, -1);
+  const elbFar = ik(shFar, handFar, 86, 84, -1);
+  const leanDeg = lean * 6 + walkAmt * 3.5;
   return (
-    <g>
-      {/* kaki jauh + lengan jauh di belakang massa torso */}
-      <Limb pts={[hips[1], knees[1], ankles[1]]} w={40} far />
-      <Foot ankle={ankles[1]} roll={feet[1].roll} far />
-      <Limb pts={[shFar, elbFar, handFar]} w={27} far />
-      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode={tugAmt > 0.45 ? 'grip' : 'free'} far />
-      {/* kaki dekat (paha tertutup hem kampret sesudahnya) */}
-      <Limb pts={[hips[0], knees[0], ankles[0]]} w={44} />
-      <Foot ankle={ankles[0]} roll={feet[0].roll} />
-      {/* torso kampret: massa lebar bahu-dada-perut, hem di bawah pinggul
-       * menutup pangkal kaki; condong dari pinggul, bahu counter-sway */}
-      <g transform={`rotate(${lean + shoulderSway * 0.35} ${hipX} ${hipY})`}>
-        <path d={`M${hipX - 66} 372 C${hipX - 70} 300 ${hipX - 62} 234 ${hipX - 52} 186
-          C${hipX - 32} 162 ${hipX + 38} 160 ${hipX + 56} 184
-          C${hipX + 66} 234 ${hipX + 68} 306 ${hipX + 60 + hemLag} 372
-          C${hipX + 30} ${384 + hemLag * 0.4} ${hipX - 28} ${384 - hemLag * 0.4} ${hipX - 62} 372 Z`}
-          fill={INK} />
-        <circle cx={shNear.x} cy={shNear.y + 6} r="30" fill={INK} />{/* massa bahu/lengan baju */}
+    <g transform={`translate(${x} ${groundY}) scale(${flip ? -sc : sc} ${sc}) translate(0 -560)`}>
+      <ellipse cx="0" cy="556" rx="86" ry="13" fill="rgba(0,0,0,0.45)" />
+      {(<g>
+        <Limb pts={[hips[1], knees[1], ankles[1]]} w={41} far />
+        <Foot ankle={ankles[1]} roll={feet[1].roll} far />
+      </g>)}
+      <Limb pts={[shFar, elbFar, handFar]} w={28} far />
+      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode={handModeOf(armFar)} far />
+      {(<g>
+        <Limb pts={[hips[0], knees[0], ankles[0]]} w={45} />
+        <Foot ankle={ankles[0]} roll={feet[0].roll} />
+      </g>)}
+      {female && (<g>
+        <Foot ankle={ankles[1]} roll={feet[1].roll} far />
+        <Foot ankle={ankles[0]} roll={feet[0].roll} />
+        <path d={`M${hipX - 56} 308 C${hipX - 74} 394 ${hipX - 72 + hemLag} 474 ${hipX - 70 + hemLag} ${468 - hover}
+          L${hipX + 86 + hemLag} ${468 - hover} C${hipX + 82 + hemLag} 466 ${hipX + 68} 390 ${hipX + 56} 308 Z`} fill={INK} />
+        <path d={`M${hipX - 66 + hemLag} ${446 - hover} L${hipX + 76 + hemLag} ${446 - hover}`}
+          stroke="rgba(255,225,160,0.22)" strokeWidth="6" />
+        {[-32, -6, 22].map((dx, i) => (
+          <path key={i} d={`M${hipX + dx} 324 C${hipX + dx - 4 + hemLag * 0.5} 404 ${hipX + dx - 6 + hemLag} 480 ${hipX + dx - 6 + hemLag} ${462 - hover}`}
+            stroke="rgba(255,214,130,0.13)" strokeWidth="3" fill="none" />
+        ))}
+      </g>)}
+      <g transform={`rotate(${leanDeg} ${hipX} ${hipY})`}>
+        {female ? (
+          <path d={`M${hipX - 60} 320 C${hipX - 66} 262 ${hipX - 62} 218 ${hipX - 46} 188
+            C${hipX - 26} 164 ${hipX + 36} 162 ${hipX + 54} 186
+            C${hipX + 66} 222 ${hipX + 68} 270 ${hipX + 60} 320 Z`} fill={INK} />
+        ) : (
+          <path d={`M${hipX - 67} 374 C${hipX - 71} 300 ${hipX - 63} 234 ${hipX - 52} 186
+            C${hipX - 32} 162 ${hipX + 38} 160 ${hipX + 57} 184
+            C${hipX + 67} 234 ${hipX + 69} 306 ${hipX + 61 + hemLag} 374
+            C${hipX + 30} ${386 + hemLag * 0.4} ${hipX - 28} ${386 - hemLag * 0.4} ${hipX - 63} 374 Z`} fill={INK} />
+        )}
+        <circle cx={shNear.x} cy={shNear.y + 6} r="30" fill={INK} />
         <circle cx={shFar.x} cy={shFar.y + 6} r="28" fill={INK} />
-        <path d={`M${hipX + 50} 196 C${hipX + 62} 250 ${hipX + 64} 312 ${hipX + 58 + hemLag} 366`}
-          stroke="rgba(255,214,130,0.5)" strokeWidth="3.5" fill="none" />
-        <path d={`M${hipX - 58} 352 C${hipX - 20} ${364 + hemLag * 0.5} ${hipX + 26} ${364 - hemLag * 0.5} ${hipX + 58 + hemLag} 352`}
-          stroke="rgba(255,225,160,0.22)" strokeWidth="5" fill="none" />
-        <path d={`M${hipX - 6} 182 C${hipX} 244 ${hipX - 2} 306 ${hipX - 4} 360`}
-          stroke="rgba(255,214,130,0.14)" strokeWidth="3" fill="none" />
-        <g transform={`translate(${hipX} ${headBob})`}>
-          <HeadRaka4 tilt={headTilt - lean * 0.55} lag={tailLag} look={look} />
+        <path d={`M${hipX + 51} 198 C${hipX + 63} 252 ${hipX + 65} 312 ${hipX + 59 + hemLag} 368`}
+          stroke={RIM} strokeWidth="3.5" fill="none" />
+        {female && <path d={`M${hipX - 14} 186 L${hipX + 2} 216 L${hipX + 18} 186`} stroke={RIM} strokeWidth="3.5" fill="none" />}
+        <g transform={`translate(${hipX} 0)`}>
+          <Head kind={kind} tilt={headTilt} look={look} />
         </g>
       </g>
-      {/* lengan dekat di depan torso */}
       <Limb pts={[shNear, elbNear, handNear]} w={30} />
-      <Hand p={handNear} angle={handAngle(elbNear, handNear)} mode={armUp > 0.45 || hold > 0.45 ? 'grip' : point > 0.45 ? 'open' : 'free'} />
+      <Hand p={handNear} angle={handAngle(elbNear, handNear)} mode={handModeOf(armNear)} />
     </g>
   );
 };
 
-/* tangan lampu Ibu dalam koordinat lokal (untuk menempelkan lampu) */
-export const LAMP_HAND: Pt = {x: 122, y: 296};
-export const FemaleSiluet: React.FC<{frame: number; call: number; holdDoor?: number; stepAmt?: number; stepPhase?: number}> =
-({frame, call, holdDoor = 0, stepAmt = 0, stepPhase = 0}) => {
-  const t = frame / FPS;
-  /* urutan memanggil: mata/kepala dulu, bahu menyusul, lengan terakhir
-   * dengan antisipasi turun sedikit lalu naik overshoot dan settle */
-  const headCall = easeIO(clamp01(call / 0.55));
-  const torsoCall = easeIO(clamp01((call - 0.18) / 0.62));
-  const armCall = easeOutBack(clamp01((call - 0.3) / 0.7));
-  const anticip = Math.sin(clamp01(call / 0.3) * Math.PI) * (call < 0.3 ? 1 : 0);
-  const breath = Math.sin(t * 1.45) * 2.2;
-  const weightX = torsoCall * 13 + Math.sin(t * 0.55) * 2.5; // berat pindah ke kaki depan
-  const lean = torsoCall * 5.5;
-  const hemLag = Math.sin(t * 0.9 - 0.8) * 4 + torsoCall * 7 * Math.sin(t * 1.6) + stepAmt * 13 * Math.sin(stepPhase - 1.1);
-  const shFar: Pt = {x: weightX - 32, y: 198 + breath * 0.5};
-  const handCall0: Pt = {x: lerp(shFar.x - 16, weightX - 104, armCall),
-    y: lerp(342 + anticip * 14, 158, armCall)}; // terulur keluar siluet, terbaca memanggil
-  const handDoor: Pt = {x: weightX - 128, y: 212}; // menahan kusen pintu di belakangnya
-  const handCall: Pt = {x: lerp(handCall0.x, handDoor.x, holdDoor), y: lerp(handCall0.y, handDoor.y, holdDoor)};
-  const elbFar = ikJoint(shFar, handCall, 86, 84, handCall.y < shFar.y - 10 ? 1 : -1);
-  const shNear: Pt = {x: weightX + 36, y: 194 + breath * 0.5};
-  /* tangan lampu STABIL: mengimbangi goyang badan, lampu tidak ikut menari */
-  const handLamp: Pt = {x: LAMP_HAND.x, y: LAMP_HAND.y + Math.sin(t * 1.45 + 0.6) * 1.6};
-  const elbNear = ikJoint(shNear, handLamp, 86, 84, -1);
+/* Duduk di motor: hip/knee/ankle/shoulder/hand dalam px layar (skala dunia),
+   torso+ kepala digambar dari hip ke atas setinggi torsoH. */
+export const Seated: React.FC<{
+  kind: Kind; hip: Pt; knee: Pt; ankle: Pt; hand: Pt; frame: number;
+  torsoH?: number; lean?: number; headTilt?: number; farLeg?: boolean; footRoll?: number;
+}> = ({kind, hip, knee, ankle, hand, frame, torsoH = 250, lean = 8, headTilt = 0, farLeg, footRoll = 0}) => {
+  const t = frame / 30;
+  const bob = Math.sin(t * 9) * 1.6;
+  const sh: Pt = {x: hip.x + lean * 2.2, y: hip.y - torsoH + 62 + bob};
+  const elb = ik(sh, hand, 86 * (torsoH / 250), 84 * (torsoH / 250), -1);
+  const female = (kind === 'minah' || kind === 'yuni');
+  const sc = torsoH / 250;
   return (
     <g>
-      <Limb pts={[shFar, elbFar, handCall]} w={28} far />
-      <Hand p={handCall} angle={handAngle(elbFar, handCall)} mode={holdDoor > 0.5 ? 'grip' : 'open'} far />
-      {/* kaki menapak di bawah sinjang: satu di depan (berat), satu di belakang */}
-      {/* melangkah turun: kaki bergantian terangkat, berat berpindah, sinjang bergoyang */}
-      <Foot ankle={{x: 34 + stepAmt * 26 * Math.sin(stepPhase), y: 534 - stepAmt * Math.max(0, Math.sin(stepPhase)) * 34}}
-        roll={stepAmt * 8 * Math.cos(stepPhase)} />
-      <Foot ankle={{x: -38 + stepAmt * 26 * Math.sin(stepPhase + Math.PI), y: 534 - stepAmt * Math.max(0, Math.sin(stepPhase + Math.PI)) * 34}}
-        roll={stepAmt * 8 * Math.cos(stepPhase + Math.PI)} far />
-      {/* sinjang: massa A-line pinggang ke mata kaki, hem follow-through */}
-      <path d={`M${weightX - 58} 306 C${weightX - 74} 392 ${weightX - 72 + hemLag} 472 ${weightX - 70 + hemLag} 540
-        L${weightX + 84 + hemLag} 540 C${weightX + 80 + hemLag} 466 ${weightX + 68} 388 ${weightX + 56} 306 Z`}
-        fill={INK} />
-      <path d={`M${weightX - 68 + hemLag} 512 L${weightX + 74 + hemLag} 512`}
-        stroke="rgba(255,225,160,0.22)" strokeWidth="6" />
-      {[-34, -8, 20].map((x, i) => (
-        <path key={i} d={`M${weightX + x} 322 C${weightX + x - 4 + hemLag * 0.5} 402 ${weightX + x - 6 + hemLag} 478 ${weightX + x - 6 + hemLag} 534`}
-          stroke="rgba(255,214,130,0.13)" strokeWidth="3" fill="none" />
-      ))}
-      {/* kebaya: massa torso berpinggang, condong dari pinggul saat memanggil */}
-      <g transform={`rotate(${lean} ${weightX} 312)`}>
-        <path d={`M${weightX - 60} 318 C${weightX - 66} 262 ${weightX - 62} 218 ${weightX - 46} 188
-          C${weightX - 26} 164 ${weightX + 36} 162 ${weightX + 54} 186
-          C${weightX + 66} 222 ${weightX + 68} 268 ${weightX + 60} 318 Z`} fill={INK} />
-        <circle cx={shNear.x} cy={shNear.y + 6} r="29" fill={INK} />
-        <circle cx={shFar.x} cy={shFar.y + 6} r="27" fill={INK} />
-        <path d={`M${weightX + 46} 198 C${weightX + 58} 240 ${weightX + 60} 282 ${weightX + 52} 312`}
-          stroke="rgba(255,214,130,0.5)" strokeWidth="3.5" fill="none" />
-        <path d={`M${weightX - 14} 184 L${weightX + 2} 214 L${weightX + 18} 184`}
-          stroke="rgba(255,214,130,0.5)" strokeWidth="3.5" fill="none" />
-        <circle cx={weightX + 2} cy="238" r="5" fill="rgba(255,205,130,0.8)" />
-        <g transform={`translate(${weightX} ${breath * 0.6})`}>
-          <HeadIbu4 tilt={-8 * headCall - lean * 0.5} look={headCall} />
+      {farLeg && (<g>
+        <Limb pts={[{x: hip.x - 14, y: hip.y + 4}, {x: knee.x - 16, y: knee.y + 6}, {x: ankle.x - 14, y: ankle.y + 4}]} w={38 * sc} far />
+        <Foot ankle={{x: ankle.x - 14, y: ankle.y + 4}} roll={footRoll} far />
+      </g>)}
+      <g transform={`translate(${hip.x} ${hip.y + bob}) scale(${sc})`}>
+        {female ? (
+          <path d="M-58 26 C-66 -40 -62 -96 -44 -128 C-24 -152 38 -154 56 -130 C68 -94 68 -40 60 26 Z" fill={INK} />
+        ) : (
+          <path d="M-66 34 C-70 -50 -62 -116 -50 -132 C-30 -156 40 -156 58 -132 C68 -80 68 -10 60 34 Z" fill={INK} />
+        )}
+        <path d="M52 -118 C64 -70 64 -10 58 28" stroke={RIM} strokeWidth="3.5" fill="none" />
+        {female && <path d="M-14 -130 L2 -100 L18 -130" stroke={RIM} strokeWidth="3.5" fill="none" />}
+        <g transform={`translate(${lean * 1.6} -318)`}>
+          <Head kind={kind} tilt={headTilt} look={0} />
         </g>
       </g>
-      <Limb pts={[shNear, elbNear, handLamp]} w={30} />
-      <Hand p={handLamp} angle={handAngle(elbNear, handLamp)} mode="grip" />
+      <path d={`M${hip.x} ${hip.y} L${knee.x} ${knee.y} L${ankle.x} ${ankle.y}`}
+        stroke="#1a1f42" strokeWidth={46 * sc} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${hip.x + 6} ${hip.y - 14} L${knee.x + 10} ${knee.y - 8} L${ankle.x + 8} ${ankle.y - 12}`}
+        stroke="rgba(255,214,130,0.65)" strokeWidth={4 * sc} fill="none" strokeLinecap="round" />
+      <Foot ankle={ankle} roll={footRoll} />
+      <circle cx={sh.x} cy={sh.y + 6} r={29 * sc} fill={INK} />
+      <Limb pts={[sh, elb, hand]} w={30 * sc} />
+      <Hand p={hand} angle={handAngle(elb, hand)} mode="grip" s={sc} />
     </g>
   );
 };
 
+/* Duduk bersila di lantai/tikar: pantat nempel lantai, kaki terlipat jelas,
+   tangan ke pangkuan / terangkat. groundY = lantai. */
+export const SittingFigure: React.FC<{
+  kind: Kind; x: number; groundY: number; h?: number; flip?: boolean; frame: number;
+  armNear?: ArmMode; armFar?: ArmMode; headTilt?: number; look?: number;
+  handNearPt?: Pt; handFarPt?: Pt;
+}> = ({kind, x, groundY, h = 430, flip, frame, armNear = 'lap', armFar = 'lap',
+  headTilt = 0, look = 0, handNearPt, handFarPt}) => {
+  const t = frame / 30;
+  const sc = h / 560;
+  const female = kind === 'minah' || kind === 'yuni';
+  const breath = Math.sin(t * 1.7) * 2;
+  const hip: Pt = {x: 0, y: 452};
+  const shNear: Pt = {x: 34, y: 252 + breath};
+  const shFar: Pt = {x: -30, y: 256 + breath};
+  const lapNear: Pt = {x: 96, y: 448};
+  const lapFar: Pt = {x: 58, y: 462};
+  const handNear = handNearPt ?? (armNear === 'lap' ? lapNear : armTarget(armNear, shNear, frame, 0, 0, true));
+  const handFar = handFarPt ?? (armFar === 'lap' ? lapFar : armTarget(armFar, shFar, frame, 0, 0, false));
+  const elbNear = ik(shNear, handNear, 86, 84, -1);
+  const elbFar = ik(shFar, handFar, 86, 84, -1);
+  return (
+    <g transform={`translate(${x} ${groundY}) scale(${flip ? -sc : sc} ${sc}) translate(0 -560)`}>
+      <ellipse cx="10" cy="556" rx="150" ry="14" fill="rgba(0,0,0,0.5)" />
+      {/* kaki bersila: paha mendatar, betis menyilang, telapak terlihat */}
+      <path d="M-16 452 L-118 512 L38 540" stroke={INK} strokeWidth="44" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85" />
+      <path d="M22 452 L128 508 L-30 542" stroke={INK} strokeWidth="46" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M30 540 L92 544" stroke={INK} strokeWidth="20" strokeLinecap="round" />
+      <path d="M-38 542 L-96 546" stroke={INK} strokeWidth="20" strokeLinecap="round" opacity="0.85" />
+      {female && (
+        <path d="M-84 438 C-118 486 -96 528 -40 540 L96 540 C142 522 132 470 84 438 Z" fill={INK} opacity="0.96" />
+      )}
+      <Limb pts={[shFar, elbFar, handFar]} w={28} far />
+      <Hand p={handFar} angle={handAngle(elbFar, handFar)} mode={handModeOf(armFar)} far />
+      <g>
+        {female ? (
+          <path d={`M-60 452 C-66 380 -62 306 -46 262 C-26 238 36 236 54 260 C66 302 68 382 60 452 Z`} fill={INK} />
+        ) : (
+          <path d={`M-67 452 C-71 372 -63 306 -52 260 C-32 236 38 234 57 258 C67 306 69 386 61 452 Z`} fill={INK} />
+        )}
+        <circle cx={shNear.x} cy={shNear.y + 6} r="30" fill={INK} />
+        <circle cx={shFar.x} cy={shFar.y + 6} r="28" fill={INK} />
+        <path d="M51 272 C63 330 65 396 59 448" stroke={RIM} strokeWidth="3.5" fill="none" />
+        {female && <path d="M-14 260 L2 290 L18 260" stroke={RIM} strokeWidth="3.5" fill="none" />}
+        <g transform={`translate(0 ${58 + breath})`}>
+          <Head kind={kind} tilt={headTilt} look={look} />
+        </g>
+      </g>
+      <Limb pts={[shNear, elbNear, handNear]} w={30} />
+      <Hand p={handNear} angle={handAngle(elbNear, handNear)} mode={handModeOf(armNear)} />
+    </g>
+  );
+};
