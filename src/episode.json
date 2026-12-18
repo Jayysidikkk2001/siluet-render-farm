@@ -27,7 +27,7 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
@@ -99,7 +99,7 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
@@ -129,18 +129,18 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
     },
     {
      "id": "kilat",
-     "x": 585,
-     "y": 1120,
-     "s": 0.75,
+     "x": 570,
+     "y": 1140,
+     "s": 0.32,
      "state": {
-      "level": 0.85
+      "level": 0.7
      }
     }
    ],
@@ -210,12 +210,12 @@
      "s": 0.9
     },
     {
-     "id": "safelight",
-     "x": 880,
-     "y": 900,
-     "s": 0.8,
+     "id": "meja-kursi",
+     "x": 820,
+     "y": 1580,
+     "s": 0.85,
      "state": {
-      "level": 0.8
+      "variant": "nampan"
      }
     }
    ],
@@ -296,7 +296,7 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
@@ -326,7 +326,7 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
@@ -362,18 +362,18 @@
      "x": 0,
      "attach": "dua-tangan",
      "attachTo": 0,
-     "s": 0.85,
+     "s": 0.78,
      "state": {
       "strap": false
      }
     },
     {
      "id": "kilat",
-     "x": 600,
-     "y": 1100,
-     "s": 1.15,
+     "x": 580,
+     "y": 1120,
+     "s": 0.45,
      "state": {
-      "level": 1
+      "level": 0.9
      }
     }
    ],
@@ -413,12 +413,12 @@
      "s": 0.9
     },
     {
-     "id": "safelight",
-     "x": 880,
-     "y": 900,
-     "s": 0.8,
+     "id": "meja-kursi",
+     "x": 820,
+     "y": 1580,
+     "s": 0.85,
      "state": {
-      "level": 0.7
+      "variant": "nampan"
      }
     }
    ],
@@ -475,8 +475,8 @@
     {
      "id": "kamera-analog",
      "x": 430,
-     "y": 1540,
-     "s": 0.8,
+     "y": 1510,
+     "s": 0.9,
      "state": {
       "strap": false
      }
