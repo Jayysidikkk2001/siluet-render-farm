@@ -803,7 +803,7 @@
    "background": "pendapa-kelir",
    "camera": "kamera-masuk",
    "bgOptions": {
-    "lit": 0.42,
+    "lit": 0.28,
     "shadow": "dua",
     "doorOpen": 0
    },
@@ -1340,23 +1340,20 @@
    "durationSec": 5.7333
   },
   {
-   "background": "rumah-jalan-malam",
+   "background": "pendapa-kelir",
    "camera": "kamera-keluar",
    "bgOptions": {
-    "lit": 0.9,
+    "lit": 0.92,
+    "shadow": "kosong",
     "doorOpen": 0
    },
    "characters": [],
    "props": [
     {
-     "id": "kelir",
-     "x": 540,
+     "id": "sesaji",
+     "x": 240,
      "y": 1580,
-     "s": 1.05,
-     "state": {
-      "shadow": "kosong",
-      "lit": 0.65
-     }
+     "s": 1.0
     }
    ],
    "durationSec": 4.0
