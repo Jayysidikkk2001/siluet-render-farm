@@ -1026,12 +1026,12 @@
     },
     {
      "variant": "anak",
-     "x": 770,
+     "x": 725,
      "pose": "berdiri",
      "headStyle": "rambut-panjang",
      "outfit": "sinjang",
-     "y": 1340,
-     "scale": 0.95
+     "y": 1475,
+     "scale": 0.9
     }
    ],
    "props": [],
@@ -1493,9 +1493,9 @@
     },
     {
      "id": "tas",
-     "x": 900,
+     "x": 835,
      "y": 1580,
-     "s": 1.45
+     "s": 1.65
     },
     {
      "id": "foto-bingkai",
