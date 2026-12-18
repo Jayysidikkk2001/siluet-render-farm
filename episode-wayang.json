@@ -1,0 +1,1005 @@
+{
+ "title": "WAYANG YANG MEMAINKAN DALANGNYA",
+ "region": "Solo, Jawa Tengah",
+ "handle": "@siluetmalamstories",
+ "hook": "Jangan memainkan wayang kulit lewat tengah malam",
+ "audio": "wayang-mix.mp3",
+ "scenes": [
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 6.258,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 850,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "grip"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 0.8,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 8.365,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 820,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "grip"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 0.8,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "variant": "semar"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 6.7,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 900,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "grip",
+     "scale": 0.92
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 1.05,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "diam",
+   "durationSec": 4.451,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "free",
+     "headTilt": 16
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 680,
+     "y": 1580,
+     "s": 0.8,
+     "rot": -70,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 5.462,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "free",
+     "headTilt": 30
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 660,
+     "y": 1580,
+     "s": 0.8,
+     "rot": -78,
+     "state": {
+      "variant": "semar"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 4.548,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "open",
+     "headTilt": -6
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 660,
+     "y": 1580,
+     "s": 0.8,
+     "rot": -78,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 8.035,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 840,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "open"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "diam",
+   "durationSec": 4.679,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "point"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 6.114,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "arjuna",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 840,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "free"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 8.447,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "point"
+    }
+   ],
+   "props": [
+    {
+     "id": "sesaji",
+     "x": 620,
+     "y": 1580,
+     "s": 0.95
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 6.802,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 810,
+     "pose": "duduk-bersila",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "handMode": "grip"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 5.605,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 760,
+     "pose": "menunjuk",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 0.9,
+     "attach": "tangan-jauh",
+     "attachTo": 0,
+     "state": {
+      "variant": "semar"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-keluar",
+   "durationSec": 6.902,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 820,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "blencong",
+     "x": 700,
+     "y": 1580,
+     "s": 1.25,
+     "state": {
+      "level": 1
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "diam",
+   "durationSec": 6.094,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 800,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "grip"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 0.95,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 7.424,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 840,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "free"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 6.432,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 860,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 500,
+     "y": 1420,
+     "s": 1.25,
+     "state": {
+      "variant": "dalang"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 5.134,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 740,
+     "pose": "menunjuk",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "shadow": "berbeda"
+    }
+   ],
+   "props": [
+    {
+     "id": "wayang",
+     "x": 0,
+     "s": 0.95,
+     "attach": "tangan-jauh",
+     "attachTo": 0,
+     "state": {
+      "variant": "arjuna"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 7.667,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 760,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "open",
+     "lean": 6,
+     "shadow": "berbeda"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "diam",
+   "durationSec": 2.757,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dalang",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 760,
+     "pose": "berdiri",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": true,
+     "armNear": "free",
+     "headTilt": 22,
+     "shadow": "berbeda"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "tracking",
+   "durationSec": 7.549,
+   "bgOptions": {
+    "lit": 1,
+    "shadow": "dua",
+    "doorOpen": 0
+   },
+   "characters": [
+    {
+     "variant": "mbah",
+     "x": 690,
+     "pose": "jalan",
+     "headStyle": "blangkon",
+     "outfit": "celana",
+     "flip": false,
+     "shadow": "berbeda"
+    }
+   ],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-keluar",
+   "durationSec": 5.741,
+   "bgOptions": {
+    "lit": 0.06,
+    "shadow": "kosong",
+    "doorOpen": 0
+   },
+   "characters": [],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 8.707,
+   "bgOptions": {
+    "lit": 0.85,
+    "shadow": "kosong",
+    "doorOpen": 0
+   },
+   "characters": [],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 5.263,
+   "bgOptions": {
+    "lit": 0.8,
+    "shadow": "kosong",
+    "doorOpen": 1
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "kotak-wayang",
+     "x": 600,
+     "y": 1580,
+     "s": 1.35,
+     "state": {
+      "open": 1,
+      "puppet": true
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-masuk",
+   "durationSec": 6.567,
+   "bgOptions": {
+    "lit": 0.8,
+    "shadow": "kosong",
+    "doorOpen": 1
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "kotak-wayang",
+     "x": 600,
+     "y": 1580,
+     "s": 1.35,
+     "state": {
+      "open": 1,
+      "puppet": true
+     }
+    },
+    {
+     "id": "wayang",
+     "x": 380,
+     "y": 1500,
+     "s": 0.95,
+     "state": {
+      "variant": "arjuna"
+     }
+    },
+    {
+     "id": "wayang",
+     "x": 600,
+     "y": 1490,
+     "s": 1.05,
+     "state": {
+      "variant": "dalang"
+     }
+    },
+    {
+     "id": "wayang",
+     "x": 820,
+     "y": 1500,
+     "s": 0.95,
+     "state": {
+      "variant": "semar"
+     }
+    }
+   ]
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "kamera-keluar",
+   "durationSec": 4.242,
+   "bgOptions": {
+    "lit": 0.8,
+    "shadow": "kosong",
+    "doorOpen": 0.6
+   },
+   "characters": [],
+   "props": []
+  },
+  {
+   "background": "pendapa-kelir",
+   "camera": "push-in",
+   "durationSec": 10.955,
+   "bgOptions": {
+    "lit": 0.75,
+    "shadow": "kosong",
+    "doorOpen": 0.6
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "sesaji",
+     "x": 300,
+     "y": 1580,
+     "s": 1.0
+    }
+   ]
+  }
+ ],
+ "subtitles": [
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan memainkan wayang kulit lewat tengah malam. Wayang itu",
+   "fromSec": 0.6,
+   "durationSec": 3.3667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bisa memainkan dalangnya sendiri.",
+   "fromSec": 3.9667,
+   "durationSec": 1.8333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di pendapa rumah Solo, Sastro memainkan wayang setiap malam,",
+   "fromSec": 6.7,
+   "durationSec": 4.1333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "dan malam ini lakonnya sudah lewat tengah malam.",
+   "fromSec": 10.8333,
+   "durationSec": 3.3333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Lampu blencong di belakang kelir menyala hangat, dan",
+   "fromSec": 15.0667,
+   "durationSec": 3.0667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bayang-bayang Arjuna dan Semar menari di layar.",
+   "fromSec": 18.1333,
+   "durationSec": 2.8
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Lakonnya hampir selesai. Arjuna sebentar lagi pulang.",
+   "fromSec": 21.7667,
+   "durationSec": 3.6
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sastro tertidur di belakang kelir, dan wayang di layar terus",
+   "fromSec": 26.2333,
+   "durationSec": 3.6
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bergerak sendiri.",
+   "fromSec": 29.8333,
+   "durationSec": 1.0
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Gapitku lepas... tapi Arjuna masih menari di layar.",
+   "fromSec": 31.7,
+   "durationSec": 3.7
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di layar kelir, Arjuna dan Semar memainkan lakon yang tidak",
+   "fromSec": 36.2333,
+   "durationSec": 3.7667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "pernah Sastro ajarkan — lakon tentang seorang dalang.",
+   "fromSec": 40.0,
+   "durationSec": 3.3667
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Lakon apa itu? Aku tidak pernah memainkan lakon itu.",
+   "fromSec": 44.2667,
+   "durationSec": 3.8333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Bayang Arjuna menunjuk ke arah dalang, dan bayang Semar",
+   "fromSec": 48.9333,
+   "durationSec": 3.4333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "tertawa pelan di balik kelir.",
+   "fromSec": 52.3667,
+   "durationSec": 1.8333
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Guruku dulu berpesan tiga perkara: gapit jangan lepas,",
+   "fromSec": 55.0667,
+   "durationSec": 4.1
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "blencong jangan padam, kelir jangan ditinggal.",
+   "fromSec": 59.1667,
+   "durationSec": 3.5
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sastro menggenggam gapit erat-erat, tapi gapit di tangannya",
+   "fromSec": 63.5,
+   "durationSec": 3.3333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bergetar sendiri, seperti ditarik dari layar.",
+   "fromSec": 66.8333,
+   "durationSec": 2.5667
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Berhenti. Aku yang memainkan kalian, bukan kalian yang",
+   "fromSec": 70.3,
+   "durationSec": 3.7667
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "memainkan aku.",
+   "fromSec": 74.0667,
+   "durationSec": 0.9667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Lampu blencong meredup, lalu menyala lagi lebih terang, dan",
+   "fromSec": 75.9,
+   "durationSec": 3.8
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bayang-bayang di kelir makin besar.",
+   "fromSec": 79.7,
+   "durationSec": 2.2667
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Aku tetap di sini. Gapit di tangan, lampu menyala, kelir tidak",
+   "fromSec": 82.8333,
+   "durationSec": 4.3333
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "kutinggalkan.",
+   "fromSec": 87.1667,
+   "durationSec": 0.9
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di layar, lakon itu sampai di bagian akhir — Arjuna dan Semar",
+   "fromSec": 88.9,
+   "durationSec": 3.7
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "menunduk memberi hormat kepada seorang dalang kecil.",
+   "fromSec": 92.6,
+   "durationSec": 3.1333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Dalang kecil di layar itu memakai blangkon, berbaju lurik, dan",
+   "fromSec": 96.3333,
+   "durationSec": 4.1
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "wajahnya wajah Sastro.",
+   "fromSec": 100.4333,
+   "durationSec": 1.4333
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Tanganku... tanganku terangkat sendiri. Ada yang menarik gapit",
+   "fromSec": 102.7667,
+   "durationSec": 3.6333
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "dari layar.",
+   "fromSec": 106.4,
+   "durationSec": 0.6333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sastro berdiri, lututnya menekuk seperti wayang, dan tangannya",
+   "fromSec": 107.9,
+   "durationSec": 4.1
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "terangkat oleh tali yang tidak kelihatan.",
+   "fromSec": 112.0,
+   "durationSec": 2.7333
+  },
+  {
+   "speaker": "SASTRO",
+   "text": "Lakonnya... selesai.",
+   "fromSec": 115.5667,
+   "durationSec": 1.9
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sastro menunduk memberi hormat, persis seperti Arjuna dan",
+   "fromSec": 118.3333,
+   "durationSec": 3.4667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Semar di layar, lalu langkahnya kaku menuju kotak wayang.",
+   "fromSec": 121.8,
+   "durationSec": 3.4667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Kelir bergoyang pelan, blencong padam, dan pendapa itu gelap.",
+   "fromSec": 125.8667,
+   "durationSec": 4.2333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Pagi harinya, pendapa itu kosong. Kelir masih terpasang, dan",
+   "fromSec": 131.6,
+   "durationSec": 4.0
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "blencong masih menyala, padahal tidak ada yang menyalakannya.",
+   "fromSec": 135.6,
+   "durationSec": 4.1
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di dalam kotak wayang, di antara Arjuna dan Semar, tergantung",
+   "fromSec": 140.3333,
+   "durationSec": 3.6333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "satu wayang baru.",
+   "fromSec": 143.9667,
+   "durationSec": 1.0333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Wayang itu berblangkon, berbaju lurik, dan gapit di tangannya",
+   "fromSec": 145.6,
+   "durationSec": 3.9667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "dipegang oleh Arjuna dan Semar.",
+   "fromSec": 149.5667,
+   "durationSec": 2.0
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Lakonnya sudah selesai. Dalangnya tinggal di dalam kotak.",
+   "fromSec": 152.1667,
+   "durationSec": 3.6333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Itu tadi WAYANG YANG MEMAINKAN DALANGNYA. Kalau wayangmu",
+   "fromSec": 156.4,
+   "durationSec": 3.3
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bergerak sendiri tengah malam, berani menonton sampai selesai?",
+   "fromSec": 159.7,
+   "durationSec": 3.6667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Follow Siluet Malam Stories.",
+   "fromSec": 163.3667,
+   "durationSec": 1.6667
+  }
+ ]
+}

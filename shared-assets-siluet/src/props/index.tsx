@@ -1,80 +1,9 @@
 import React from 'react';
-import {INK, RIM, Pt, lerp} from './rig';
-
-/* Dunia siluet Mendongak: langit radial cokelat-hitam, lapisan biru-abu,
-   warna hanya aksen cahaya amber. Skala dunia 269 px/m, tanah y=1580. */
-export const GROUND = 1580;
-export const PPM = 269;
-
-export const Sky: React.FC<{frame: number; dawn?: number; magrib?: number}> = ({frame, dawn = 0, magrib = 0}) => {
-  const t = frame / 30;
-  return (
-    <g>
-      <defs>
-        <radialGradient id="sky" cx="50%" cy="42%" r="75%">
-          <stop offset="0%" stopColor={dawn > 0.5 ? '#4a3d2c' : magrib > 0.5 ? '#3d2712' : '#2e2010'} />
-          <stop offset="46%" stopColor={dawn > 0.5 ? '#33304a' : '#1a1426'} />
-          <stop offset="78%" stopColor="#121022" />
-          <stop offset="100%" stopColor="#02030a" />
-        </radialGradient>
-        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(255,190,90,0.55)" />
-          <stop offset="100%" stopColor="rgba(255,190,90,0)" />
-        </radialGradient>
-      </defs>
-      <rect x="-400" y="-400" width="1880" height="2720" fill="url(#sky)" />
-      {Array.from({length: 46}, (_, i) => {
-        const x = (i * 173) % 1080, y = (i * 97) % 620 + 40;
-        return <circle key={i} cx={x} cy={y} r={i % 5 === 0 ? 2.4 : 1.4}
-          fill="rgba(255,240,210,0.7)" opacity={0.35 + 0.4 * Math.abs(Math.sin(t * 0.8 + i))} />;
-      })}
-      <path d="M892 148 A46 46 0 1 0 892 240 A58 58 0 1 1 892 148 Z" fill="#f3e2b8" opacity="0.92" />
-      <ellipse cx="540" cy="760" rx="560" ry="420" fill="url(#glow)" opacity="0.34" />
-    </g>
-  );
-};
-
-export const Fog: React.FC<{frame: number; y?: number; n?: number}> = ({frame, y = 1420, n = 5}) => {
-  const t = frame / 30;
-  return (
-    <g>
-      {Array.from({length: n}, (_, i) => {
-        const x = ((i * 340 + t * (14 + i * 5)) % 1500) - 220;
-        return <ellipse key={i} cx={x} cy={y + (i % 3) * 46} rx={300 + i * 40} ry={34 + (i % 2) * 14}
-          fill="rgba(190,200,225,0.055)" />;
-      })}
-    </g>
-  );
-};
-
-export const Fireflies: React.FC<{frame: number; n?: number}> = ({frame, n = 12}) => {
-  const t = frame / 30;
-  return (
-    <g>
-      {Array.from({length: n}, (_, i) => (
-        <circle key={i} cx={(i * 211 + Math.sin(t * 0.7 + i * 2) * 36 + 1080) % 1080}
-          cy={980 + ((i * 131) % 460) + Math.cos(t * 0.9 + i) * 22} r="3.2"
-          fill="#ffd98a" opacity={0.25 + 0.65 * Math.abs(Math.sin(t * 1.3 + i * 1.7))} />
-      ))}
-    </g>
-  );
-};
-
-export const Ground: React.FC<{road?: boolean; scroll?: number}> = ({road, scroll = 0}) => (
-  <g>
-    <rect x="-400" y={GROUND} width="1880" height="740" fill="#0a0c16" />
-    <rect x="-400" y={GROUND} width="1880" height="10" fill="rgba(255,214,130,0.16)" />
-    {road && Array.from({length: 8}, (_, i) => {
-      const x = ((i * 260 - scroll) % 1500 + 1500) % 1500 - 220;
-      return <rect key={i} x={x} y={GROUND + 92} width="130" height="12" rx="6" fill="rgba(255,230,180,0.20)" />;
-    })}
-    {Array.from({length: 26}, (_, i) => {
-      const x = (i * 167) % 1180 - 50;
-      return <path key={i} d={`M${x} ${GROUND + 6} q4 -22 10 -30 M${x + 8} ${GROUND + 6} q-2 -18 -8 -26`}
-        stroke="#101426" strokeWidth="5" fill="none" strokeLinecap="round" />;
-    })}
-  </g>
-);
+import {INK, RIM, Pt} from '../rig/rig';
+import {GROUND, PPM} from '../fx/index';
+/* SHARED-ASSETS prop resmi skala meter gaya Mendongak (dari aset Ojek/Sumur).
+   Episode wajib import dari sini; dilarang bikin prop baru di episode.
+   Skala dunia 269 px/m, tanah y=1580. */
 
 /* Lampu jalan 4,5 m: tiang + lengan + kepala amber berkedip. */
 export const StreetLamp: React.FC<{x: number; frame: number; flicker?: number; s?: number}> =
@@ -408,4 +337,47 @@ export const Money: React.FC<{x: number; y: number; s?: number; rot?: number}> =
     {[0, 1, 2].map((i) => <rect key={i} x={-104 + i * 4} y={-58 - i * 7} width="208" height="8" rx="4" fill="#93a37e" opacity="0.8" />)}
   </g>
 );
-export {lerp};
+
+/* Lampu minyak tangan 0,25 m gaya Mendongak: origin = titik genggam gagang atas.
+   Api berdenyut + glow krem. Pasangkan dengan armNear='grip'. */
+export const OilLamp: React.FC<{x: number; y: number; frame: number; s?: number}> = ({x, y, frame, s = 1}) => {
+  const t = frame / 30;
+  const sway = Math.sin(t * 1.9) * 4;
+  const flick = 0.88 + 0.12 * Math.sin(t * 11) * Math.sin(t * 4.7);
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${sway}) scale(${s})`}>
+      <ellipse cx="0" cy="86" rx={170 * flick} ry={170 * flick} fill="url(#glow)" />
+      <path d="M0 0 C-26 18 -34 34 -30 52 M0 0 C26 18 34 34 30 52" stroke="#1c2148" strokeWidth="8" fill="none" strokeLinecap="round" />
+      <path d="M-34 52 L34 52 L26 118 L-26 118 Z" fill="#0b0e22" />
+      <path d="M-24 60 L24 60 L19 110 L-19 110 Z" fill="#ffca7a" opacity={0.95 * flick} />
+      <ellipse cx="0" cy="88" rx="9" ry="16" fill="#fff2cf" opacity={flick} />
+      <rect x="-38" y="118" width="76" height="14" rx="5" fill="#0b0e22" />
+      <path d="M-34 52 L34 52" stroke={RIM} strokeWidth="4" />
+    </g>
+  );
+};
+
+/* Keranjang anyaman solid 0,45 m: origin tengah bawah. Pola anyaman gelap-terang halus. */
+export const Basket: React.FC<{x: number; y: number; s?: number; tilt?: number}> = ({x, y, s = 1, tilt = 0}) => (
+  <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
+    <path d="M-58 -104 A64 64 0 0 1 58 -104" stroke="#1c2148" strokeWidth="11" fill="none" strokeLinecap="round" />
+    <path d="M-66 -104 L66 -104 L52 0 L-52 0 Z" fill="#12162f" />
+    {[-80, -54, -28].map((yy) => (
+      <path key={yy} d={`M${-66 + (yy + 104) * 0.13} ${yy} L${66 - (yy + 104) * 0.13} ${yy}`}
+        stroke="rgba(255,214,130,0.28)" strokeWidth="6" />
+    ))}
+    {[-42, -14, 14, 42].map((xx) => (
+      <path key={xx} d={`M${xx} -104 L${xx * 0.8} 0`} stroke="rgba(160,175,220,0.20)" strokeWidth="6" />
+    ))}
+    <ellipse cx="0" cy="-104" rx="66" ry="14" fill="#05060f" />
+    <path d="M-66 -104 L-52 0" stroke={RIM} strokeWidth="4" />
+  </g>
+);
+
+/* Prop remake Fase A (src/props/remake.tsx) — ekspor publik lewat index. */
+export {WayangPuppet, KelirScreen, BlencongLamp, WayangBox, PendapaPillar, FloorMat,
+  DoorFrame, WindowFrame, FramedPhoto, Sesaji, WallClock, Bed, TableChair, Letter, Bag,
+  Curtain, InteriorLamp, AlleyHouse, AlleyWall, AnalogCamera, CameraFlash, FilmRoll,
+  PhotoPrint, Safelight, PhotoLine, WaterBasin, RitualCandle, PigSilhouette, MudTracks,
+  Torch, ClothBundle, Tombstone, GraveMound, FrangipaniTree, BigTree, FlowerBasket,
+  CemeteryFence, GroundFog, ShadowFigure} from './remake';
