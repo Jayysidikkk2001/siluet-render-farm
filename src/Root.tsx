@@ -1,7 +1,9 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {SiluetMendongakV6Video, FINAL_FRAMES_V6} from './SiluetMendongakV6';
+import {BersiulRemake, PasarRemake, BERSIUL_FRAMES, PASAR_FRAMES} from './episodes';
 export const Root: React.FC = () => (
-  <Composition id="TesGayaMendongakV6" component={SiluetMendongakV6Video}
-    durationInFrames={FINAL_FRAMES_V6} fps={30} width={1080} height={1920} />
+  <>
+    <Composition id="BersiulRemake" component={BersiulRemake} durationInFrames={BERSIUL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="PasarRemake" component={PasarRemake} durationInFrames={PASAR_FRAMES} fps={30} width={1080} height={1920} />
+  </>
 );
