@@ -191,6 +191,8 @@ export const Figure: React.FC<{
         <Limb pts={[hips[0], knees[0], ankles[0]]} w={45} />
         <Foot ankle={ankles[0]} roll={feet[0].roll} />
       </g>)}
+      <path d={`M${hips[0].x + 14} ${hips[0].y} L${knees[0].x + 16} ${knees[0].y} L${ankles[0].x + 12} ${ankles[0].y}`}
+        stroke="rgba(255,214,130,0.35)" strokeWidth="4" fill="none" strokeLinecap="round" />
       {female && (<g>
         <Foot ankle={ankles[1]} roll={feet[1].roll} far />
         <Foot ankle={ankles[0]} roll={feet[0].roll} />

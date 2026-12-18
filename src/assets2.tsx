@@ -243,13 +243,13 @@ export const Interior: React.FC<{frame: number; doorOpen?: number; lampOn?: numb
   return (
     <g>
       <rect x="-400" y="-400" width="1880" height="2320" fill="#0a0812" />
-      <rect x="-80" y="430" width="1240" height={GROUND - 430} fill="#141126" />
+      <rect x="-80" y="430" width="1240" height={GROUND - 430} fill="#181233" /><ellipse cx="560" cy="1240" rx="560" ry="480" fill="url(#glow)" opacity="0.55" />
       {/* anyaman bilik halus */}
       {Array.from({length: 7}, (_, i) => (
-        <path key={i} d={`M-80 ${560 + i * 150} L1160 ${560 + i * 150}`} stroke="rgba(160,175,220,0.06)" strokeWidth="7" />
+        <path key={i} d={`M-80 ${560 + i * 150} L1160 ${560 + i * 150}`} stroke="rgba(160,175,220,0.035)" strokeWidth="7" />
       ))}
       {Array.from({length: 8}, (_, i) => (
-        <path key={i} d={`M${40 + i * 150} 430 L${40 + i * 150} ${GROUND}`} stroke="rgba(160,175,220,0.045)" strokeWidth="7" />
+        <path key={i} d={`M${40 + i * 150} 430 L${40 + i * 150} ${GROUND}`} stroke="rgba(160,175,220,0.028)" strokeWidth="7" />
       ))}
       {/* balok plafon 2,7m */}
       <rect x="-80" y={GROUND - 2.7 * PPM - 46} width="1240" height="46" fill="#08061a" />
@@ -335,13 +335,13 @@ export const BasinCandle: React.FC<{x: number; y: number; frame: number; s?: num
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       {flame > 0 && <ellipse cx={sway * 0.5} cy={-150} rx={230 * Math.min(1, flame)} ry={220 * Math.min(1, flame)} fill="url(#glow)" />}
       {/* baskom solid */}
-      <path d="M-122 -58 L122 -58 L88 16 L-88 16 Z" fill="#12162f" />
+      <path d="M-126 -66 L126 -66 L90 30 L-90 30 Z" fill="#161b3a" />
       {[-38, -14].map((yy) => (
         <path key={yy} d={`M${-122 + (yy + 58) * 0.46} ${yy} L${122 - (yy + 58) * 0.46} ${yy}`}
           stroke="rgba(255,214,130,0.28)" strokeWidth="6" />
       ))}
-      <ellipse cx="0" cy="-58" rx="122" ry="24" fill="#05060f" />
-      <ellipse cx="0" cy="-58" rx="112" ry="20" fill="#16283e" />
+      <ellipse cx="0" cy="-66" rx="126" ry="26" fill="#05060f" />
+      <ellipse cx="0" cy="-66" rx="116" ry="22" fill="#1d3550" />
       {/* riak air */}
       {[0, 1, 2].map((i) => (
         <ellipse key={i} cx="0" cy="-58" rx={34 + i * 30 + Math.sin(t * 2.6 + i * 2) * 5} ry={7 + i * 5}

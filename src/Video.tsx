@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {Figure, SittingFigure, INK, lerp, clamp01, easeIO} from './rig';
+import {Figure, SittingFigure, Hand, INK, lerp, clamp01, easeIO} from './rig';
 import {Sky, Fog, Fireflies, Ground, StreetLamp, House, Tree, Fence, GROUND} from './assets';
 import {GangHouse, GangWall, AnalogCamera, FilmRoll, PhotoPrint, Darkroom,
   Interior, BasinCandle, Pig, KainBundle, MudPrints, Torch} from './assets2';
@@ -91,6 +91,11 @@ const RakaCam: React.FC<{x: number; frame: number; mode?: 'chest' | 'eye' | 'sid
         handNearPt={pts.near} handFarPt={mode === 'side' ? undefined : pts.far}
         headTilt={headTilt} lean={mode === 'eye' ? 0.4 : 0.15} />
       <AnalogCamera x={x + dir * (pts.cam.x - x)} y={pts.cam.y} s={0.78} flash={flash} rot={dir * pts.rot} />
+      {mode !== 'side' && (<g>
+        <Hand p={{x: x + dir * pts.far.x * 0.768, y: GROUND + (pts.far.y - 560) * 0.768}} angle={dir > 0 ? 0 : 180} mode="grip" s={0.82} />
+        <Hand p={{x: x + dir * pts.near.x * 0.768, y: GROUND + (pts.near.y - 560) * 0.768}} angle={dir > 0 ? 0 : 180} mode="grip" s={0.88} />
+      </g>)}
+      {mode === 'side' && <Hand p={{x: x + dir * 128, y: 1408}} angle={dir > 0 ? 12 : 168} mode="grip" s={0.85} />}
     </g>
   );
 };
@@ -199,7 +204,7 @@ export const MemotretRemake: React.FC = () => {
 const YuniSit: React.FC<{x?: number; frame: number; armNear?: 'lap' | 'open' | 'free' | 'point';
   headTilt?: number; handNearPt?: {x: number; y: number}}> =
 ({x = 400, frame, armNear = 'lap', headTilt = 6, handNearPt}) => (
-  <SittingFigure kind="yuni" x={x} groundY={GROUND} h={430} frame={frame}
+  <SittingFigure kind="yuni" x={x} groundY={GROUND} h={468} frame={frame}
     armNear={armNear} armFar="lap" headTilt={headTilt} handNearPt={handNearPt} />
 );
 const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, line, p}) => {
@@ -214,9 +219,9 @@ const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, 
   );
   switch (line) {
     case 0: return (<g><Interior frame={frame} /><YuniSit frame={frame} />
-      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.18} flame={1} /></g>);
+      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.44} flame={1} /></g>);
     case 1: return (<g><Interior frame={frame} /><YuniSit x={360} frame={frame} headTilt={8} />
-      <BasinCandle x={620} y={GROUND - 6} frame={frame} s={1.25} flame={1} /></g>);
+      <BasinCandle x={620} y={GROUND - 6} frame={frame} s={1.52} flame={1} /></g>);
     case 2: return (<g>{village()}<MudPrints x={300} y={GROUND + 40} n={6} s={1.1} />
       <Figure kind="pakrt" x={880} groundY={GROUND} h={430} frame={frame} flip armNear="free" armFar="free" /></g>);
     case 3: return (<g><House x={620} w={640} roof="tile" dark s={1.12} /><Ground />
@@ -225,16 +230,16 @@ const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, 
     case 4: return (<g><Interior frame={frame} />
       <Figure kind="darno" x={700} groundY={GROUND} h={436} frame={frame} flip armNear="point" armFar="free" />
       <YuniSit x={350} frame={frame} headTilt={-6} />
-      <BasinCandle x={570} y={GROUND - 6} frame={frame} s={1.05} flame={1} /></g>);
+      <BasinCandle x={570} y={GROUND - 6} frame={frame} s={1.28} flame={1} /></g>);
     case 5: return (<g><Interior frame={frame} /><YuniSit x={420} frame={frame} headTilt={2} />
-      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.15} flame={1} />
+      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.4} flame={1} />
       <Figure kind="darno" x={920} groundY={GROUND} h={430} frame={frame} flip armNear="free" armFar="free" /></g>);
     case 6: return (<g><Interior frame={frame} doorOpen={easeIO(p)} />
       <Figure kind="darno" x={lerp(560, 880, easeIO(p))} groundY={GROUND} h={436} frame={frame}
         walkAmt={0.9} walkPhase={walkPh} armNear="carry" armFar="swing" />
       <KainBundle x={lerp(660, 980, easeIO(p))} y={GROUND - 210} s={0.95} frame={frame} />
       <YuniSit x={320} frame={frame} headTilt={-4} />
-      <BasinCandle x={540} y={GROUND - 6} frame={frame} s={1.0} flame={1} /></g>);
+      <BasinCandle x={540} y={GROUND - 6} frame={frame} s={1.22} flame={1} /></g>);
     case 7: return (<g>
       <path d="M-60 1580 L300 760 L520 1040 L760 640 L1140 1580 Z" fill="#0d1126" />
       <path d="M300 760 L520 1040 L760 640" stroke="rgba(255,214,130,0.35)" strokeWidth="4" fill="none" />
@@ -252,14 +257,14 @@ const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, 
       <Torch x={390} y={GROUND - 250} frame={frame} s={1.05} />
       <Pig x={lerp(700, 900, easeIO(p))} frame={frame} s={0.95} run={p > 0.3 ? 1 : 0} /></g>);
     case 10: return (<g><Interior frame={frame} /><YuniSit x={380} frame={frame} headTilt={4} />
-      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.35} flame={1.7} /></g>);
+      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.65} flame={1.7} /></g>);
     case 11: return (<g><Interior frame={frame} />
       <YuniSit x={420} frame={frame} armNear="open" headTilt={-3} handNearPt={{x: 128, y: 300}} />
-      <BasinCandle x={680} y={GROUND - 6} frame={frame} s={1.2} flame={1.6} /></g>);
+      <BasinCandle x={680} y={GROUND - 6} frame={frame} s={1.46} flame={1.6} /></g>);
     case 12: return (<g><Interior frame={frame} />
       <YuniSit x={400} frame={frame} armNear="open" headTilt={10}
         handNearPt={{x: lerp(110, 172, easeIO(p)), y: lerp(380, 336, easeIO(p))}} />
-      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.28} flame={1.45} /></g>);
+      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.56} flame={1.45} /></g>);
     case 13: return (<g>{village(1)}
       <Pig x={lerp(820, 300, easeIO(p))} frame={frame} s={1.0} flip run={1} />
       {[0, 1, 2].map((i) => (
@@ -272,25 +277,25 @@ const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, 
       ))}</g>);
     case 14: return (<g><Interior frame={frame} />
       <YuniSit x={420} frame={frame} armNear="open" headTilt={12} handNearPt={{x: 118, y: 392}} />
-      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.22} flame={1.3} /></g>);
+      <BasinCandle x={660} y={GROUND - 6} frame={frame} s={1.49} flame={1.3} /></g>);
     case 15: return (<g><Interior frame={frame} />
       <YuniSit x={400} frame={frame} armNear="open" headTilt={9}
         handNearPt={{x: lerp(96, 176, Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.62)), y: 344}} />
-      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.3} flame={lerp(0.85, 0.32, easeIO(p))} /></g>);
+      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.59} flame={lerp(0.85, 0.32, easeIO(p))} /></g>);
     case 16: return (<g><Interior frame={frame} />
-      <BasinCandle x={540} y={GROUND - 30} frame={frame} s={2.0} flame={0.55} />
+      <BasinCandle x={540} y={GROUND - 30} frame={frame} s={2.44} flame={0.55} />
       <YuniSit x={190} frame={frame} headTilt={12} /></g>);
     case 17: return (<g><Interior frame={frame} /><YuniSit x={400} frame={frame} headTilt={6} />
-      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.28} flame={p < 0.35 ? 0.3 : 0} /></g>);
+      <BasinCandle x={650} y={GROUND - 6} frame={frame} s={1.56} flame={p < 0.35 ? 0.3 : 0} /></g>);
     case 18: return (<g><Interior frame={frame} />
       <YuniSit x={430} frame={frame} armNear="open" headTilt={-8} handNearPt={{x: 150, y: 250}} />
-      <BasinCandle x={680} y={GROUND - 6} frame={frame} s={1.15} flame={0} /></g>);
+      <BasinCandle x={680} y={GROUND - 6} frame={frame} s={1.4} flame={0} /></g>);
     case 19: return (<g><Interior frame={frame} doorOpen={easeIO(p)} />
       <Figure kind="darno" x={900} groundY={GROUND} h={436} frame={frame} flip
         armNear="carry" armFar="free" lean={0.3} />
       <KainBundle x={790} y={GROUND - 215} s={1.0} frame={frame} />
       <YuniSit x={340} frame={frame} headTilt={-6} />
-      <BasinCandle x={570} y={GROUND - 6} frame={frame} s={1.05} flame={0} /></g>);
+      <BasinCandle x={570} y={GROUND - 6} frame={frame} s={1.28} flame={0} /></g>);
     case 20: return (<g><Interior frame={frame} doorOpen={1} />
       <Figure kind="darno" x={820} groundY={GROUND} h={446} frame={frame} flip armNear="offer" armFar="carry" />
       <KainBundle x={660} y={GROUND - 230} s={1.12} frame={frame} />
@@ -302,16 +307,16 @@ const LilinScene: React.FC<{frame: number; line: number; p: number}> = ({frame, 
     case 22: return (<g><Interior frame={frame} lampOn={easeIO(p)} shadow="pig" shadowAmt={easeIO(p)} />
       <Figure kind="darno" x={560} groundY={GROUND} h={436} frame={frame} armNear="free" armFar="free" />
       <YuniSit x={300} frame={frame} headTilt={-4} />
-      <BasinCandle x={500} y={GROUND - 6} frame={frame} s={0.95} flame={0} /></g>);
+      <BasinCandle x={500} y={GROUND - 6} frame={frame} s={1.16} flame={0} /></g>);
     case 23: return (<g><Interior frame={frame} lampOn={1} shadow="pig" />
       <YuniSit x={360} frame={frame} armNear="open" headTilt={-6} handNearPt={{x: 140, y: 280}} />
       <Figure kind="darno" x={640} groundY={GROUND} h={436} frame={frame} flip armNear="free" armFar="free" /></g>);
     case 24: return (<g><Interior frame={frame} shadow="pig" shadowAmt={0.45} />
       <YuniSit x={380} frame={frame} headTilt={8} />
-      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.22} flame={1} /></g>);
+      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.49} flame={1} /></g>);
     default: return (<g><Interior frame={frame} shadow="pig" shadowAmt={0.6} />
       <YuniSit x={380} frame={frame} headTilt={8} />
-      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.22} flame={1} /></g>);
+      <BasinCandle x={640} y={GROUND - 6} frame={frame} s={1.49} flame={1} /></g>);
   }
 };
 export const LilinRemake: React.FC = () => {
