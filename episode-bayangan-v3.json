@@ -1,0 +1,3353 @@
+{
+ "title": "RUMAH TANPA BAYANGAN",
+ "region": "Rumah Santi dan Edo",
+ "handle": "@siluetmalamstories",
+ "hook": "Jangan buka pintu kamar pukul tiga",
+ "audio": "bayangan-mix.mp3",
+ "scenes": [
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 540,
+     "y": 1580,
+     "s": 1.15,
+     "state": {
+      "open": 0,
+      "light": 0.15
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 855,
+     "y": 930,
+     "s": 1.3,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "durationSec": 0.6,
+   "cameraOptions": {
+    "fromScale": 0.78,
+    "toScale": 1.08,
+    "focusX": 62,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 500,
+     "y": 1580,
+     "s": 1.18,
+     "state": {
+      "open": 0,
+      "light": 0.18
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 860,
+     "y": 920,
+     "s": 1.45,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 500,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.16,
+     "longHair": true
+    }
+   ],
+   "durationSec": 6.5667,
+   "cameraOptions": {
+    "fromScale": 1.08,
+    "toScale": 0.76,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.5,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 540,
+     "y": 1580,
+     "s": 1.25,
+     "state": {
+      "open": 0.08,
+      "light": 0.35
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 870,
+     "y": 910,
+     "s": 1.2,
+     "state": {
+      "hour": 3,
+      "minute": 1
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 490,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.28,
+     "longHair": true
+    }
+   ],
+   "durationSec": 2.1,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.24,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.8,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 360,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    },
+    {
+     "variant": "pakde",
+     "x": 820,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "handMode": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 580,
+     "y": 1030,
+     "s": 1.55,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 3.9333,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 54.6,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0.65,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 420,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 600,
+     "y": 1040,
+     "s": 1.3,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 905,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.18,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.1,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 38.9,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.75,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 380,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "headTilt": 16
+    },
+    {
+     "variant": "pakde",
+     "x": 820,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "handMode": "free",
+     "headTilt": 18
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 590,
+     "y": 1020,
+     "s": 1.7,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 4.0667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 55.6,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 0.7,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 340,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "free",
+     "headTilt": 12
+    },
+    {
+     "variant": "pakde",
+     "x": 780,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 560,
+     "y": 1030,
+     "s": 1.45,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 2.4333,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 51.9,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.8,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 350,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.05
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 620,
+     "y": 1010,
+     "s": 2.0,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 4.8667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 38,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.8,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 300,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "headTilt": 14,
+     "scale": 0.95
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 620,
+     "y": 1000,
+     "s": 2.25,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 1.7333,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.08,
+    "focusX": 38,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.85,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 360,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    },
+    {
+     "variant": "pakde",
+     "x": 800,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 580,
+     "y": 1020,
+     "s": 1.35,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 4.6667,
+   "cameraOptions": {
+    "fromScale": 1.08,
+    "toScale": 0.8,
+    "focusX": 53.7,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.85,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 340,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "free"
+    },
+    {
+     "variant": "pakde",
+     "x": 760,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 560,
+     "y": 1030,
+     "s": 1.25,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 4.2,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 50.9,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "tracking",
+   "bgOptions": {
+    "lit": 0.75,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "sempit",
+     "jemuran": true,
+     "etalaseFoto": false
+    },
+    "vegetasi": "bambu",
+    "layout": {
+     "geserX": -50,
+     "skala": 1.05
+    },
+    "papanNama": "RUMAH EDO",
+    "papanNamaPosisi": "kanan"
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 300,
+     "pose": "jalan",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "flip": true
+    },
+    {
+     "variant": "pakde",
+     "x": 720,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    },
+    {
+     "variant": "anak",
+     "x": 900,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [],
+   "durationSec": 4.5666,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 59.3,
+    "focusY": 66,
+    "trackX": -170
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.8,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 470,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": false,
+     "armNear": "open"
+    },
+    {
+     "variant": "anak",
+     "x": 680,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [],
+   "durationSec": 1.7334,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.08,
+    "focusX": 53.2,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.5,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 820,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 430,
+     "y": 1580,
+     "s": 1.15,
+     "state": {
+      "open": 0,
+      "light": 0.15
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 880,
+     "y": 920,
+     "s": 1.15,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 430,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.2,
+     "longHair": true
+    }
+   ],
+   "durationSec": 4.7333,
+   "cameraOptions": {
+    "fromScale": 1.08,
+    "toScale": 0.8,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.5,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 500,
+     "y": 1580,
+     "s": 1.3,
+     "state": {
+      "open": 0,
+      "light": 0.2
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 865,
+     "y": 910,
+     "s": 1.4,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 500,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.22,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.5667,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.32,
+    "focusX": 62,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "anak",
+     "x": 480,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "point",
+     "y": 1450
+    },
+    {
+     "variant": "pakde",
+     "x": 810,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 210,
+     "y": 1580,
+     "s": 0.95,
+     "state": {
+      "open": 0.12,
+      "light": 0.25
+     }
+    }
+   ],
+   "durationSec": 3.7,
+   "cameraOptions": {
+    "fromScale": 1.32,
+    "toScale": 0.8,
+    "focusX": 59.7,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kiri",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "anak",
+     "x": 420,
+     "pose": "berbaring",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "y": 1432,
+     "blanket": true
+    },
+    {
+     "variant": "pakde",
+     "x": 740,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "handMode": "open"
+    }
+   ],
+   "props": [],
+   "durationSec": 3.5,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 53.7,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.5,
+    "doorOpen": 0.5,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 820,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "armNear": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 430,
+     "y": 1580,
+     "s": 1.18,
+     "state": {
+      "open": 0.55,
+      "light": 0.2
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 400,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.38,
+     "longHair": true
+    }
+   ],
+   "durationSec": 4.0666,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.76,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 0.5,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 830,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 300,
+     "y": 1580,
+     "s": 1.05,
+     "state": {
+      "open": 0.4,
+      "light": 0.15
+     }
+    },
+    {
+     "id": "jejak-lumpur",
+     "x": 560,
+     "y": 1580,
+     "s": 1.15,
+     "state": {
+      "n": 6,
+      "dir": 1
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 430,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.48,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.2,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.24,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "anak",
+     "x": 780,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 300,
+     "y": 1580,
+     "s": 1.05,
+     "state": {
+      "open": 0.3,
+      "light": 0.15
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 390,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.32,
+     "longHair": true
+    }
+   ],
+   "durationSec": 2.6667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kiri",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 520,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": false
+    },
+    {
+     "variant": "anak",
+     "x": 800,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "flip": true
+    }
+   ],
+   "props": [],
+   "durationSec": 3.9667,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 61.1,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "tracking",
+   "bgOptions": {
+    "lit": 0.45,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kiri",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 660,
+     "pose": "bawa",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": false,
+     "action": "jalan"
+    },
+    {
+     "variant": "anak",
+     "x": 400,
+     "pose": "berbaring",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "y": 1432,
+     "blanket": true,
+     "scale": 0.9
+    }
+   ],
+   "props": [
+    {
+     "id": "oil-lamp",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    }
+   ],
+   "durationSec": 3.8666,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 49.1,
+    "focusY": 66,
+    "trackX": -170
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.45,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kiri",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 340,
+     "pose": "jalan",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": false
+    },
+    {
+     "variant": "anak",
+     "x": 890,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [],
+   "threats": [
+    {
+     "x": 660,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.52,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.1,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 56.9,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.7,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 350,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    },
+    {
+     "variant": "pakde",
+     "x": 720,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    },
+    {
+     "variant": "anak",
+     "x": 920,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "scale": 0.92
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 560,
+     "y": 1030,
+     "s": 1.2,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 3.6334,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 61.4,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.7,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 380,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "open"
+    },
+    {
+     "variant": "pakde",
+     "x": 700,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true
+    },
+    {
+     "variant": "anak",
+     "x": 900,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [],
+   "durationSec": 1.9666,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.08,
+    "focusX": 61.1,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.7,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 300,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "free"
+    },
+    {
+     "variant": "pakde",
+     "x": 640,
+     "pose": "gendong",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": false
+    },
+    {
+     "variant": "anak",
+     "x": 725,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "y": 1475,
+     "scale": 0.9
+    }
+   ],
+   "props": [],
+   "durationSec": 3.9,
+   "cameraOptions": {
+    "fromScale": 1.08,
+    "toScale": 0.8,
+    "focusX": 51.4,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 300,
+     "pose": "jalan",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    },
+    {
+     "variant": "pakde",
+     "x": 600,
+     "pose": "berbaring",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "y": 1580,
+     "blanket": false,
+     "shadow": "hilang"
+    }
+   ],
+   "props": [],
+   "durationSec": 3.8667,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 41.7,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 320,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "headTilt": 18
+    },
+    {
+     "variant": "pakde",
+     "x": 610,
+     "pose": "berbaring",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 1.02,
+     "flip": true,
+     "y": 1580,
+     "blanket": false,
+     "shadow": "hilang"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 580,
+     "y": 1010,
+     "s": 1.4,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 2.3667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.76,
+    "focusX": 43.1,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 0.65,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "pakde",
+     "x": 320,
+     "pose": "berbaring",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 0.95,
+     "flip": true,
+     "y": 1580,
+     "blanket": false,
+     "shadow": "hilang"
+    },
+    {
+     "variant": "laki",
+     "x": 880,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "open",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 530,
+     "y": 1370,
+     "s": 1.25,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    },
+    {
+     "id": "sesaji",
+     "x": 700,
+     "y": 1580,
+     "s": 1.35
+    },
+    {
+     "id": "surat",
+     "x": 820,
+     "y": 1470,
+     "s": 1.3
+    }
+   ],
+   "durationSec": 4.6333,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.24,
+    "focusX": 55.6,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.65,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 330,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "open"
+    }
+   ],
+   "props": [
+    {
+     "id": "sesaji",
+     "x": 580,
+     "y": 1580,
+     "s": 1.7
+    },
+    {
+     "id": "surat",
+     "x": 800,
+     "y": 1440,
+     "s": 1.55
+    },
+    {
+     "id": "foto-bingkai",
+     "x": 420,
+     "y": 1400,
+     "s": 1.0,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 3.5667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 38,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.65,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 520,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "open"
+    },
+    {
+     "variant": "pakde",
+     "x": 300,
+     "pose": "berbaring",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "scale": 0.92,
+     "flip": true,
+     "y": 1580,
+     "blanket": false,
+     "shadow": "hilang"
+    },
+    {
+     "variant": "anak",
+     "x": 900,
+     "pose": "jalan",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "flip": true
+    }
+   ],
+   "props": [],
+   "durationSec": 5.5666,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 53.1,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.65,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 520,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip"
+    },
+    {
+     "variant": "anak",
+     "x": 830,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.5,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    }
+   ],
+   "durationSec": 4.0667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 62,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 500,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip"
+    },
+    {
+     "variant": "anak",
+     "x": 820,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.7,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    }
+   ],
+   "threats": [
+    {
+     "x": 960,
+     "y": 1580,
+     "scale": 1.0,
+     "opacity": 0.22,
+     "longHair": false
+    }
+   ],
+   "durationSec": 2.0,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 61.1,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 430,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip"
+    },
+    {
+     "variant": "anak",
+     "x": 850,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.3,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    },
+    {
+     "id": "sesaji",
+     "x": 680,
+     "y": 1580,
+     "s": 1.6
+    },
+    {
+     "id": "foto-bingkai",
+     "x": 760,
+     "y": 1180,
+     "s": 1.3,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 960,
+     "y": 1580,
+     "scale": 1.0,
+     "opacity": 0.3,
+     "longHair": false
+    }
+   ],
+   "durationSec": 4.0333,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 59.3,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 450,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip",
+     "headTilt": 16
+    },
+    {
+     "variant": "anak",
+     "x": 840,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.25,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    },
+    {
+     "id": "sesaji",
+     "x": 700,
+     "y": 1580,
+     "s": 1.45
+    },
+    {
+     "id": "foto-bingkai",
+     "x": 780,
+     "y": 1160,
+     "s": 1.35,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 7
+     }
+    }
+   ],
+   "durationSec": 3.1667,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 59.7,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.62,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 430,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip"
+    },
+    {
+     "variant": "anak",
+     "x": 760,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.25,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    },
+    {
+     "id": "tas",
+     "x": 835,
+     "y": 1580,
+     "s": 1.65
+    },
+    {
+     "id": "foto-bingkai",
+     "x": 640,
+     "y": 1120,
+     "s": 1.3,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 4.0,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 55.1,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.62,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 480,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "point"
+    },
+    {
+     "variant": "anak",
+     "x": 820,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.2,
+     "attach": "tangan-jauh",
+     "attachTo": 0
+    },
+    {
+     "id": "sesaji",
+     "x": 700,
+     "y": 1580,
+     "s": 1.4
+    },
+    {
+     "id": "foto-bingkai",
+     "x": 790,
+     "y": 1140,
+     "s": 1.3,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    }
+   ],
+   "durationSec": 2.2,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 60.2,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 420,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "grip"
+    },
+    {
+     "variant": "anak",
+     "x": 700,
+     "pose": "berdiri",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang"
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 0,
+     "s": 1.3,
+     "attach": "tangan-dekat",
+     "attachTo": 0
+    },
+    {
+     "id": "sesaji",
+     "x": 560,
+     "y": 1580,
+     "s": 1.35
+    }
+   ],
+   "threats": [
+    {
+     "x": 940,
+     "y": 1580,
+     "scale": 1.0,
+     "opacity": 0.48,
+     "longHair": false
+    }
+   ],
+   "durationSec": 4.0667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 51.9,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.6,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 500,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "handMode": "open"
+    },
+    {
+     "variant": "anak",
+     "x": 730,
+     "pose": "duduk-bersila",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "handMode": "free",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "surat",
+     "x": 640,
+     "y": 1500,
+     "s": 1.15
+    }
+   ],
+   "threats": [
+    {
+     "x": 940,
+     "y": 1580,
+     "scale": 1.0,
+     "opacity": 0.26,
+     "longHair": false
+    }
+   ],
+   "durationSec": 4.4333,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 56.9,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "pan",
+   "bgOptions": {
+    "lit": 0.65,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "tanpa",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 360,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-bingkai",
+     "x": 600,
+     "y": 1020,
+     "s": 1.7,
+     "state": {
+      "variant": "perempuan",
+      "tilt": 0
+     }
+    },
+    {
+     "id": "sesaji",
+     "x": 820,
+     "y": 1580,
+     "s": 1.55
+    }
+   ],
+   "durationSec": 3.8667,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 38,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "meja",
+     "foto": "keluarga",
+     "fotoBesar": true,
+     "fotoX": 540,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kiri",
+     "tirai": true,
+     "lampu": "duduk"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 300,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 580,
+     "y": 1580,
+     "s": 1.2,
+     "state": {
+      "open": 0.1,
+      "light": 0.3
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 880,
+     "y": 920,
+     "s": 1.25,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 580,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.68,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.4,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.32,
+    "focusX": 38,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "rumah-jalan-malam",
+   "camera": "tracking",
+   "bgOptions": {
+    "lit": 0.9,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "fajar",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "pohonUtama": "kamboja",
+    "vegetasi": "semak",
+    "pagar": "kayu",
+    "layout": {
+     "flip": true,
+     "geserX": 40,
+     "skala": 1.06
+    },
+    "papanNama": "RUMAH EDO",
+    "papanNamaPosisi": "tengah"
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 420,
+     "pose": "jalan",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    },
+    {
+     "variant": "anak",
+     "x": 660,
+     "pose": "jalan",
+     "headStyle": "rambut-panjang",
+     "outfit": "sinjang",
+     "scale": 1.18
+    }
+   ],
+   "props": [],
+   "durationSec": 3.8333,
+   "cameraOptions": {
+    "fromScale": 1.32,
+    "toScale": 0.8,
+    "focusX": 50.0,
+    "focusY": 66,
+    "trackX": -170
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 330,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "open"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 600,
+     "y": 1580,
+     "s": 1.18,
+     "state": {
+      "open": 0,
+      "light": 0.18
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 880,
+     "y": 920,
+     "s": 1.4,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 600,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.3,
+     "longHair": true
+    }
+   ],
+   "durationSec": 4.1,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 38,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.52,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 320,
+     "pose": "menunjuk",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 590,
+     "y": 1580,
+     "s": 1.25,
+     "state": {
+      "open": 0,
+      "light": 0.15
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 875,
+     "y": 910,
+     "s": 1.5,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "durationSec": 3.8,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.8,
+    "focusX": 38,
+    "focusY": 66
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "bgOptions": {
+    "lit": 0.52,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [
+    {
+     "variant": "laki",
+     "x": 320,
+     "pose": "berdiri",
+     "headStyle": "rambut-pendek",
+     "outfit": "celana",
+     "armNear": "open"
+    }
+   ],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 560,
+     "y": 1580,
+     "s": 1.2,
+     "state": {
+      "open": 0,
+      "light": 0.2
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 870,
+     "y": 920,
+     "s": 1.3,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 800,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.58,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.6667,
+   "cameraOptions": {
+    "fromScale": 0.8,
+    "toScale": 1.24,
+    "focusX": 38,
+    "focusY": 66,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "bgOptions": {
+    "lit": 0.55,
+    "doorOpen": 0,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "dinding": "anyaman",
+     "lantai": "tikar"
+    },
+    "interior": {
+     "ranjang": "besi",
+     "meja": false,
+     "foto": "keluarga",
+     "fotoBesar": false,
+     "fotoX": 680,
+     "jam": false,
+     "sesaji": false,
+     "pintu": "tanpa",
+     "jendela": "kanan",
+     "tirai": true,
+     "lampu": "gantung"
+    }
+   },
+   "characters": [],
+   "props": [
+    {
+     "id": "pintu",
+     "x": 540,
+     "y": 1580,
+     "s": 1.15,
+     "state": {
+      "open": 0,
+      "light": 0.18
+     }
+    },
+    {
+     "id": "jam-dinding",
+     "x": 860,
+     "y": 920,
+     "s": 1.35,
+     "state": {
+      "hour": 3,
+      "minute": 0
+     }
+    }
+   ],
+   "threats": [
+    {
+     "x": 790,
+     "y": 1580,
+     "scale": 0.95,
+     "opacity": 0.38,
+     "longHair": true
+    }
+   ],
+   "durationSec": 3.3333,
+   "cameraOptions": {
+    "fromScale": 1.24,
+    "toScale": 0.76,
+    "focusX": 62,
+    "focusY": 66
+   }
+  }
+ ],
+ "subtitles": [
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan buka pintu kamar pukul tiga, meski ada tangan mengetuk",
+   "fromSec": 0.6,
+   "durationSec": 6.5667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "dari dalam.",
+   "fromSec": 7.1667,
+   "durationSec": 1.2
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sejak kematian Santi, rumah itu selalu menyisakan satu",
+   "fromSec": 9.2667,
+   "durationSec": 3.9333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "kejadian yang tak bisa dijelaskan.",
+   "fromSec": 13.2,
+   "durationSec": 2.5
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Santi ditemukan meninggal di rumahnya. Semua orang mengira ia",
+   "fromSec": 16.3,
+   "durationSec": 4.0667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "mengakhiri hidupnya sendiri.",
+   "fromSec": 20.3667,
+   "durationSec": 1.8667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Namun, Fajar, adik Santi, melihat lebam gelap di sekitar mata",
+   "fromSec": 22.8,
+   "durationSec": 4.8667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "kakaknya.",
+   "fromSec": 27.6667,
+   "durationSec": 0.8
+  },
+  {
+   "speaker": "FAJAR",
+   "text": "Mas Edo, ini lebam dari mana? Mbak Santi dipukul, ya?",
+   "fromSec": 29.4,
+   "durationSec": 3.8
+  },
+  {
+   "speaker": "EDO",
+   "text": "Jangan asal nuduh! Dia memang lagi banyak pikiran.",
+   "fromSec": 34.0667,
+   "durationSec": 3.3667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Fajar pulang dengan kecurigaan. Sementara Edo tinggal bersama",
+   "fromSec": 38.2667,
+   "durationSec": 4.5667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "putrinya, Tata.",
+   "fromSec": 42.8333,
+   "durationSec": 1.1333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam pertama, suara ketukan terdengar dari kamar kosong. Tiga",
+   "fromSec": 44.5667,
+   "durationSec": 4.7333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "kali, selalu dengan jeda yang sama.",
+   "fromSec": 49.3,
+   "durationSec": 2.6667
+  },
+  {
+   "speaker": "TATA",
+   "text": "Ayah, tadi Ibu manggil Tata dari kamar.",
+   "fromSec": 52.8667,
+   "durationSec": 2.8333
+  },
+  {
+   "speaker": "EDO",
+   "text": "Nggak ada siapa-siapa, Sayang. Tidur lagi.",
+   "fromSec": 56.5667,
+   "durationSec": 2.6667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam berikutnya, pintu kamar terbuka sendiri. Dari lorong",
+   "fromSec": 60.0667,
+   "durationSec": 4.0667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "terdengar suara langkah menyeret.",
+   "fromSec": 64.1333,
+   "durationSec": 2.3333
+  },
+  {
+   "speaker": "TATA",
+   "text": "Ayah... Ibu pulang, ya?",
+   "fromSec": 67.3333,
+   "durationSec": 1.8
+  },
+  {
+   "speaker": "EDO",
+   "text": "Tata, ojo keluar kamar! Dengar Ayah!",
+   "fromSec": 70.0,
+   "durationSec": 3.1333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Edo mulai kehilangan kendali. Setiap malam, gangguan itu",
+   "fromSec": 73.9667,
+   "durationSec": 3.8667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "semakin dekat dengan kamar Tata.",
+   "fromSec": 77.8333,
+   "durationSec": 2.2
+  },
+  {
+   "speaker": "FAJAR",
+   "text": "Mas, aku nggak mau tahu masalahmu apa. Tapi jangan sampai Tata",
+   "fromSec": 80.9333,
+   "durationSec": 3.6333
+  },
+  {
+   "speaker": "FAJAR",
+   "text": "ikut kenapa-kenapa.",
+   "fromSec": 84.5667,
+   "durationSec": 1.1333
+  },
+  {
+   "speaker": "EDO",
+   "text": "Aku nggak akan biarin siapa pun ambil anakku!",
+   "fromSec": 86.5333,
+   "durationSec": 3.0667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam itu, Fajar datang dan mendapati Edo tergeletak tak",
+   "fromSec": 90.4333,
+   "durationSec": 3.8667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "bernyawa di ruang tengah.",
+   "fromSec": 94.3,
+   "durationSec": 1.7333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di dekat tubuhnya tergeletak tiga benda: foto Santi, sesaji",
+   "fromSec": 96.6667,
+   "durationSec": 4.6333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "berisi kembang, dan sepucuk surat.",
+   "fromSec": 101.3,
+   "durationSec": 2.6667
+  },
+  {
+   "speaker": "FAJAR",
+   "text": "Mas Edo...? Astaga... Tata, sini sama Om!",
+   "fromSec": 104.8667,
+   "durationSec": 4.7333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Fajar membuka surat itu. Tangannya gemetar membaca pengakuan",
+   "fromSec": 110.4333,
+   "durationSec": 4.0667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "yang ditulis Edo.",
+   "fromSec": 114.5,
+   "durationSec": 1.1667
+  },
+  {
+   "speaker": "EDO",
+   "text": "Aku melakukan pesugihan. Santi kujadikan tumbal, tapi dia",
+   "fromSec": 116.5,
+   "durationSec": 4.0333
+  },
+  {
+   "speaker": "EDO",
+   "text": "meninggal sebelum ritual selesai.",
+   "fromSec": 120.5333,
+   "durationSec": 2.3333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Surat itu berlanjut. Santi hendak pergi membawa Tata setelah",
+   "fromSec": 123.7,
+   "durationSec": 4.0
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "mengetahui semuanya.",
+   "fromSec": 127.7,
+   "durationSec": 1.3333
+  },
+  {
+   "speaker": "EDO",
+   "text": "Aku membunuh Santi. Mereka meminta Tata sebagai pengganti.",
+   "fromSec": 129.9,
+   "durationSec": 4.0667
+  },
+  {
+   "speaker": "EDO",
+   "text": "Tapi aku nggak sanggup menyerahkan anakku.",
+   "fromSec": 133.9667,
+   "durationSec": 2.9667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Fajar menatap foto Santi, lalu sesaji yang masih utuh. Yang",
+   "fromSec": 138.4,
+   "durationSec": 3.8667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "mengetuk pintu itu selama ini adalah Santi.",
+   "fromSec": 142.2667,
+   "durationSec": 2.8
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Bertahun-tahun kemudian, Fajar membesarkan Tata. Namun setiap",
+   "fromSec": 145.6667,
+   "durationSec": 3.8333
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "pukul tiga, ia masih mendengar ketukan dari kamar Tata.",
+   "fromSec": 149.5,
+   "durationSec": 3.4667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan buka pintu kamar pukul tiga... sebab kali ini, yang",
+   "fromSec": 153.6,
+   "durationSec": 3.8
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "mengetuk ada di luar. Follow Siluet Malam Stories — satu",
+   "fromSec": 157.4,
+   "durationSec": 3.6667
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "video, satu larangan.",
+   "fromSec": 161.0667,
+   "durationSec": 1.3667
+  }
+ ]
+}

@@ -24,16 +24,78 @@ export const StreetLamp: React.FC<{x: number; frame: number; flicker?: number; s
   );
 };
 
-/* Rumah/ruko siluet berlapis: pintu 2,05 m, jendela 1,2x0,95 m ambang 0,9 m. */
-export const House: React.FC<{x: number; w?: number; lit?: boolean; dark?: boolean; roof?: 'tile' | 'flat' | 'joglo'; s?: number; doorOpen?: number}> =
-({x, w = 430, lit, dark, roof = 'tile', s = 1, doorOpen = 0}) => {
+/* Varian arsitektur library (parameterisasi 2026-12-19): atap + bahan
+   dinding dipilih dari JSON bgOptions.arsitektur, bukan komponen episode. */
+export type RoofKind = 'joglo' | 'limasan' | 'genteng' | 'ijuk' | 'datar' | 'tile' | 'flat';
+export type WallKind = 'papan' | 'anyaman' | 'bata' | 'batu';
+/* Pola bahan dinding siluet di dalam kotak (x,y,w,h): papan vertikal,
+   anyaman silang, bata berbaris, batu tak beraturan. Warna tetap siluet. */
+export const WallPattern: React.FC<{x: number; y: number; w: number; h: number; kind: WallKind}> =
+({x, y, w, h, kind}) => {
+  const stroke = 'rgba(160,175,220,0.13)';
+  if (kind === 'papan') return (<g stroke={stroke} strokeWidth="6">
+    {Array.from({length: Math.floor(w / 64)}, (_, i) => (
+      <path key={i} d={`M${x + 32 + i * 64} ${y} V${y + h}`} />))}
+    <path d={`M${x} ${y + h * 0.34} H${x + w} M${x} ${y + h * 0.7} H${x + w}`} strokeWidth="9" />
+  </g>);
+  if (kind === 'anyaman') return (<g stroke="rgba(160,175,220,0.07)" strokeWidth="5">
+    {Array.from({length: Math.floor(w / 72) + Math.floor(h / 72)}, (_, i) => (
+      <path key={`a${i}`} d={`M${x - h + i * 72} ${y + h} L${x - h + i * 72 + h} ${y}`} />))}
+    {Array.from({length: Math.floor(w / 72) + Math.floor(h / 72)}, (_, i) => (
+      <path key={`b${i}`} d={`M${x - h + i * 72} ${y} L${x - h + i * 72 + h} ${y + h}`} />))}
+  </g>);
+  if (kind === 'bata') return (<g stroke={stroke} strokeWidth="5">
+    {Array.from({length: Math.floor(h / 56)}, (_, r) => (
+      <path key={r} d={`M${x} ${y + 56 * (r + 1)} H${x + w}`} />))}
+    {Array.from({length: Math.floor(h / 56) * Math.ceil(w / 128)}, (_, i) => {
+      const r = Math.floor(i / Math.ceil(w / 128)), c = i % Math.ceil(w / 128);
+      const px = x + c * 128 + (r % 2 ? 64 : 0);
+      return px < x + w ? <path key={`v${i}`} d={`M${px} ${y + r * 56} V${y + (r + 1) * 56}`} /> : null;
+    })}
+  </g>);
+  return (<g stroke={stroke} strokeWidth="6" fill="none">
+    {Array.from({length: Math.floor(h / 92)}, (_, r) => (
+      <path key={r} d={`M${x} ${y + 92 * (r + 1)} q${w * 0.25} ${r % 2 ? 14 : -12} ${w * 0.5} 0 q${w * 0.25} ${r % 2 ? -12 : 14} ${w * 0.5} 0`} />))}
+    {Array.from({length: Math.floor(w / 150)}, (_, i) => (
+      <path key={`s${i}`} d={`M${x + 70 + i * 150} ${y + (i % 3) * 92} v92`} />))}
+  </g>);
+};
+
+/* Rumah/ruko siluet berlapis: pintu 2,05 m, jendela 1,2x0,95 m ambang 0,9 m.
+   roof: joglo/limasan/genteng(=tile lama)/ijuk/datar(=flat lama);
+   dinding: pola bahan; flip membalik sisi jendela menyala. */
+export const House: React.FC<{x: number; w?: number; lit?: boolean; dark?: boolean; roof?: RoofKind; dinding?: WallKind; flip?: boolean; s?: number; doorOpen?: number}> =
+({x, w = 430, lit, dark, roof = 'tile', dinding, flip, s = 1, doorOpen = 0}) => {
   const wallH = 3.1 * PPM;
+  const rk = roof === 'tile' ? 'genteng' : roof === 'flat' ? 'datar' : roof;
   return (
-    <g transform={`translate(${x} ${GROUND}) scale(${s})`}>
+    <g transform={`translate(${x} ${GROUND}) scale(${(flip ? -1 : 1) * s} ${s})`}>
       <rect x={-w / 2} y={-wallH} width={w} height={wallH} fill={dark ? '#070912' : '#11142a'} />
-      {roof === 'tile' && <path d={`M${-w / 2 - 56} ${-wallH} L0 ${-wallH - 0.85 * PPM} L${w / 2 + 56} ${-wallH} L${w / 2 + 26} ${-wallH + 34} L${-w / 2 - 26} ${-wallH + 34} Z`} fill="#0a0d1e" />}
-      {roof === 'joglo' && <path d={`M${-w / 2 - 60} ${-wallH} L${-w / 4} ${-wallH - 0.8 * PPM} L0 ${-wallH - 1.05 * PPM} L${w / 4} ${-wallH - 0.8 * PPM} L${w / 2 + 60} ${-wallH} Z`} fill="#0a0d1e" />}
-      {roof === 'flat' && <rect x={-w / 2 - 22} y={-wallH - 44} width={w + 44} height="48" fill="#0a0d1e" />}
+      {dinding && <WallPattern x={-w / 2} y={-wallH} w={w} h={wallH} kind={dinding} />}
+      {rk === 'genteng' && (<g>
+        <path d={`M${-w / 2 - 56} ${-wallH} L0 ${-wallH - 0.85 * PPM} L${w / 2 + 56} ${-wallH} L${w / 2 + 26} ${-wallH + 34} L${-w / 2 - 26} ${-wallH + 34} Z`} fill="#0a0d1e" />
+        {[-0.36, -0.18, 0, 0.18, 0.36].map((f, i) => (
+          <path key={i} d={`M${f * w} ${-wallH - 0.85 * PPM * (1 - Math.abs(f) * 1.6)} L${f * w * 1.24} ${-wallH + 26}`}
+            stroke="rgba(160,175,220,0.18)" strokeWidth="6" />))}
+      </g>)}
+      {rk === 'joglo' && <path d={`M${-w / 2 - 60} ${-wallH} L${-w / 4} ${-wallH - 0.8 * PPM} L0 ${-wallH - 1.05 * PPM} L${w / 4} ${-wallH - 0.8 * PPM} L${w / 2 + 60} ${-wallH} Z`} fill="#0a0d1e" />}
+      {rk === 'limasan' && (<g>
+        <path d={`M${-w / 2 - 64} ${-wallH} L${-w * 0.22} ${-wallH - 0.72 * PPM} L${w * 0.22} ${-wallH - 0.72 * PPM} L${w / 2 + 64} ${-wallH} L${w / 2 + 30} ${-wallH + 36} L${-w / 2 - 30} ${-wallH + 36} Z`} fill="#0a0d1e" />
+        <path d={`M${-w * 0.22} ${-wallH - 0.72 * PPM} H${w * 0.22}`} stroke={RIM} strokeWidth="4" opacity="0.6" />
+        <path d={`M${-w * 0.22} ${-wallH - 0.72 * PPM} L${-w * 0.3} ${-wallH + 30} M${w * 0.22} ${-wallH - 0.72 * PPM} L${w * 0.3} ${-wallH + 30}`}
+          stroke="rgba(160,175,220,0.20)" strokeWidth="6" />
+      </g>)}
+      {rk === 'ijuk' && (<g>
+        <path d={`M${-w / 2 - 72} ${-wallH + 18} L0 ${-wallH - 1.18 * PPM} L${w / 2 + 72} ${-wallH + 18} L${w / 2 + 34} ${-wallH + 62} L${-w / 2 - 34} ${-wallH + 62} Z`} fill="#090c1c" />
+        {Array.from({length: 13}, (_, i) => {
+          const fx = -w / 2 - 40 + i * (w + 80) / 12;
+          return <path key={i} d={`M${fx} ${-wallH + 52} l${(i % 3 - 1) * 7} ${38 + (i % 3) * 14}`}
+            stroke="#090c1c" strokeWidth="10" strokeLinecap="round" />;
+        })}
+        <path d={`M${-w / 2 - 60} ${-wallH + 6} L0 ${-wallH - 1.14 * PPM} L${w / 2 + 60} ${-wallH + 6}`}
+          stroke="rgba(255,214,130,0.30)" strokeWidth="4" fill="none" />
+      </g>)}
+      {rk === 'datar' && <rect x={-w / 2 - 22} y={-wallH - 44} width={w + 44} height="48" fill="#0a0d1e" />}
       <path d={`M${-w / 2} ${-wallH} L${w / 2} ${-wallH}`} stroke={RIM} strokeWidth="3" opacity="0.6" />
       {/* jendela */}
       {[-w / 4 - 40, w / 4 - 40].map((wx, i) => (
@@ -77,13 +139,44 @@ export const Tree: React.FC<{x: number; frame: number; s?: number; banana?: bool
   );
 };
 
-export const Fence: React.FC<{x: number; w: number; s?: number}> = ({x, w, s = 1}) => (
+/* Pagar 1,1 m. variant: kayu (piket, default lama) / bambu (batang mendatar
+   + tiang) / bata (tembok rendah berpola) / besi (jeruji tipis). */
+export type FenceKind = 'kayu' | 'bambu' | 'bata' | 'besi';
+export const Fence: React.FC<{x: number; w: number; s?: number; variant?: FenceKind}> =
+({x, w, s = 1, variant = 'kayu'}) => (
   <g transform={`translate(${x} ${GROUND}) scale(${s})`}>
-    {Array.from({length: Math.floor(w / 64)}, (_, i) => (
-      <path key={i} d={`M${i * 64} 0 L${i * 64} ${-1.1 * PPM} L${i * 64 + 15} ${-1.22 * PPM} L${i * 64 + 30} ${-1.1 * PPM} L${i * 64 + 30} 0 Z`} fill="#0d1024" />
-    ))}
-    <rect x="-10" y={-0.82 * PPM} width={w} height="20" fill="#0d1024" />
-    <rect x="-10" y={-0.34 * PPM} width={w} height="20" fill="#0d1024" />
+    {variant === 'kayu' && (<>
+      {Array.from({length: Math.floor(w / 64)}, (_, i) => (
+        <path key={i} d={`M${i * 64} 0 L${i * 64} ${-1.1 * PPM} L${i * 64 + 15} ${-1.22 * PPM} L${i * 64 + 30} ${-1.1 * PPM} L${i * 64 + 30} 0 Z`} fill="#0d1024" />
+      ))}
+      <rect x="-10" y={-0.82 * PPM} width={w} height="20" fill="#0d1024" />
+      <rect x="-10" y={-0.34 * PPM} width={w} height="20" fill="#0d1024" />
+    </>)}
+    {variant === 'bambu' && (<g>
+      {[0.18, 0.46, 0.74, 1.02].map((hm, i) => (
+        <g key={i}>
+          <rect x="-8" y={-hm * PPM - 13} width={w + 16} height="26" rx="13" fill="#0d1024" />
+          {Array.from({length: Math.floor(w / 118)}, (_, j) => (
+            <path key={j} d={`M${40 + j * 118 + (i % 2) * 52} ${-hm * PPM - 13} V${-hm * PPM + 13}`}
+              stroke="rgba(255,214,130,0.28)" strokeWidth="6" />))}
+        </g>))}
+      {Array.from({length: Math.floor(w / 210) + 1}, (_, i) => (
+        <rect key={`p${i}`} x={i * 210 - 13} y={-1.24 * PPM} width="26" height={1.24 * PPM} fill="#0a0d1e" />))}
+    </g>)}
+    {variant === 'bata' && (<g>
+      <rect x="-6" y={-0.92 * PPM} width={w + 12} height={0.92 * PPM} fill="#0d1024" />
+      <WallPattern x={0} y={-0.92 * PPM} w={w} h={0.92 * PPM} kind="bata" />
+      <rect x="-14" y={-1.0 * PPM} width={w + 28} height="24" fill="#11142a" />
+      {Array.from({length: Math.floor(w / 260) + 1}, (_, i) => (
+        <g key={i}><rect x={i * 260 - 24} y={-1.18 * PPM} width="48" height={1.18 * PPM} fill="#10142c" />
+          <path d={`M${i * 260 - 32} ${-1.18 * PPM} L${i * 260} ${-1.32 * PPM} L${i * 260 + 32} ${-1.18 * PPM} Z`} fill="#141836" /></g>))}
+    </g>)}
+    {variant === 'besi' && (<g>
+      {Array.from({length: Math.floor(w / 52)}, (_, i) => (
+        <path key={i} d={`M${i * 52 + 8} 0 L${i * 52 + 8} ${-1.08 * PPM} L${i * 52 + 17} ${-1.2 * PPM} L${i * 52 + 26} ${-1.08 * PPM} L${i * 52 + 26} 0 Z`} fill="#0c0f24" />))}
+      <rect x="-8" y={-0.86 * PPM} width={w + 16} height="15" fill="#0c0f24" />
+      <rect x="-8" y={-0.3 * PPM} width={w + 16} height="15" fill="#0c0f24" />
+    </g>)}
   </g>
 );
 
@@ -276,36 +369,113 @@ export const Lantern: React.FC<{x: number; y: number; frame: number; s?: number}
   );
 };
 
-export const Warung: React.FC<{x: number; frame: number; s?: number}> = ({x, frame, s = 1}) => {
+/* Warung berparameter: signText = papan nama episode (default lama
+   "WARUNG KOPI"), roof/dinding varian arsitektur, flip membalik bangunan
+   (teks papan nama tetap terbaca, tidak ikut terbalik). */
+export const Warung: React.FC<{x: number; frame: number; s?: number; lit?: number;
+  signText?: string; roof?: RoofKind; dinding?: WallKind; flip?: boolean}> =
+({x, frame, s = 1, lit = 1, signText = 'WARUNG KOPI', roof, dinding, flip}) => {
   const t = frame / 30;
+  const flick = lit * (0.92 + Math.sin(t * 7.3) * 0.04 + Math.sin(t * 17.1) * 0.03);
+  const sway = Math.sin(t * 1.4) * 3;
+  const amber = lit > 0.05 ? '#ffca7a' : '#10142c';
+  const signW = Math.max(256, signText.length * 25 + 44);
   return (
-    <g transform={`translate(${x} ${GROUND}) scale(${s})`}>
-      <ellipse cx="0" cy="-330" rx="430" ry="330" fill="url(#glow)" opacity="0.85" />
-      <rect x="-330" y={-2.7 * PPM} width="660" height={2.7 * PPM} fill="#14102a" />
-      <path d={`M-386 ${-2.7 * PPM} L0 ${-2.7 * PPM - 150} L386 ${-2.7 * PPM} L340 ${-2.7 * PPM + 42} L-340 ${-2.7 * PPM + 42} Z`} fill="#0a0d1e" />
-      <rect x="-292" y={-2.15 * PPM} width="584" height={1.25 * PPM} fill="#ffca7a" opacity="0.94" />
-      {/* rak botol + gelas siluet di cahaya */}
-      {[0, 1].map((r) => (
-        <g key={r}>
-          <rect x="-292" y={-2.15 * PPM + 96 + r * 118} width="584" height="13" fill="#3a2410" />
-          {Array.from({length: 9}, (_, i) => (
-            <path key={i} d={`M${-262 + i * 62} ${-2.15 * PPM + 96 + r * 118} l5 -52 l14 0 l5 52 Z`} fill="#241608" opacity="0.9" />
-          ))}
-        </g>
+    <g transform={`translate(${x} ${GROUND}) scale(${(flip ? -1 : 1) * s} ${s})`}>
+      <ellipse cx="0" cy={-1.5 * PPM} rx="400" ry="300" fill="url(#glow)" opacity={0.55 * lit} />
+      {/* dinding samping (kedalaman) + dinding utama papan berlapis */}
+      <path d={`M300 ${-2.55 * PPM} L392 ${-2.3 * PPM} L392 0 L300 0 Z`} fill="#0b0e20" />
+      <rect x="-320" y={-2.55 * PPM} width="620" height={2.55 * PPM} fill="#14102a" />
+      {dinding ? <WallPattern x={-320} y={-2.55 * PPM} w={620} h={2.55 * PPM} kind={dinding} />
+        : Array.from({length: 10}, (_, i) => (
+          <path key={i} d={`M${-320 + i * 68} ${-2.55 * PPM} V0`} stroke="rgba(160,175,220,0.08)" strokeWidth="5" />
+        ))}
+      <rect x="-320" y={-0.5 * PPM} width="620" height="14" fill="rgba(255,214,130,0.14)" />
+      {/* atap berlapis + lisplang; varian limasan/ijuk/joglo/datar */}
+      {(roof === 'limasan') ? (<g>
+        <path d={`M-392 ${-2.55 * PPM} L-150 ${-3.18 * PPM} L140 ${-3.18 * PPM} L372 ${-2.55 * PPM} L322 ${-2.42 * PPM} L-342 ${-2.42 * PPM} Z`} fill="#080b18" />
+        <path d={`M-150 ${-3.18 * PPM} H140`} stroke="rgba(255,214,130,0.4)" strokeWidth="5" />
+      </g>) : (roof === 'ijuk') ? (<g>
+        <path d={`M-404 ${-2.42 * PPM} L-10 ${-3.62 * PPM} L384 ${-2.42 * PPM} L330 ${-2.3 * PPM} L-350 ${-2.3 * PPM} Z`} fill="#070a16" />
+        {Array.from({length: 13}, (_, i) => (
+          <path key={i} d={`M${-360 + i * 60} ${-2.38 * PPM} l${(i % 3 - 1) * 7} ${40 + (i % 3) * 13}`}
+            stroke="#070a16" strokeWidth="11" strokeLinecap="round" />))}
+        <path d={`M-392 ${-2.5 * PPM} L-10 ${-3.58 * PPM} L372 ${-2.5 * PPM}`}
+          stroke="rgba(255,214,130,0.32)" strokeWidth="4" fill="none" />
+      </g>) : (roof === 'joglo') ? (<g>
+        <path d={`M-392 ${-2.55 * PPM} L-170 ${-3.05 * PPM} L-10 ${-3.42 * PPM} L150 ${-3.05 * PPM} L372 ${-2.55 * PPM} L322 ${-2.42 * PPM} L-342 ${-2.42 * PPM} Z`} fill="#080b18" />
+        <path d={`M-392 ${-2.55 * PPM} L-170 ${-3.05 * PPM} L-10 ${-3.42 * PPM} L150 ${-3.05 * PPM} L372 ${-2.55 * PPM}`}
+          stroke="rgba(255,214,130,0.4)" strokeWidth="5" fill="none" />
+      </g>) : (roof === 'datar' || roof === 'flat') ? (
+        <rect x="-372" y={-2.72 * PPM} width="724" height="52" fill="#080b18" />
+      ) : (<>
+        <path d={`M-392 ${-2.55 * PPM} L-10 ${-3.25 * PPM} L372 ${-2.55 * PPM} L322 ${-2.42 * PPM} L-342 ${-2.42 * PPM} Z`} fill="#080b18" />
+        {[-300, -190, -80, 30, 140, 250].map((xx, i) => (
+          <path key={i} d={`M${xx} ${-2.52 * PPM} L${xx + 62} ${-2.94 * PPM}`} stroke="rgba(160,175,220,0.16)" strokeWidth="6" />
+        ))}
+        <path d={`M-392 ${-2.55 * PPM} L-10 ${-3.25 * PPM} L372 ${-2.55 * PPM}`}
+          stroke="rgba(255,214,130,0.4)" strokeWidth="5" fill="none" />
+      </>)}
+      {/* tiang depan */}
+      {[-300, 282].map((xx, i) => (
+        <rect key={i} x={xx} y={-2.42 * PPM} width="30" height={2.42 * PPM} fill="#05070f" />
       ))}
-      {/* meja 0,9 m + bangku + ketel uap */}
-      <rect x="-330" y={-0.92 * PPM} width="660" height="30" fill="#0b0e22" />
-      <rect x="-300" y={-0.92 * PPM + 30} width="600" height={0.92 * PPM - 30} fill="#0e1128" />
-      <path d={`M170 ${-0.92 * PPM} q-6 -58 34 -66 q44 4 40 66 Z`} fill="#000" />
-      <path d={`M206 ${-0.92 * PPM - 74} q${Math.sin(t * 2.4) * 12} -44 0 -84`} stroke="rgba(230,235,245,0.55)" strokeWidth="9" fill="none" strokeLinecap="round" />
-      {[-190, -40, 110].map((xx, i) => (
+      {/* papan nama gantung berayun (hidup) */}
+      <g transform={`rotate(${sway} 0 ${-2.42 * PPM})`}>
+        <path d={`M${-signW / 2 + 58} ${-2.42 * PPM} V${-2.28 * PPM} M${signW / 2 - 58} ${-2.42 * PPM} V${-2.28 * PPM}`} stroke="#05070f" strokeWidth="7" />
+        <rect x={-signW / 2} y={-2.28 * PPM} width={signW} height="62" rx="8" fill="#0d1024" stroke="rgba(255,214,130,0.35)" strokeWidth="3" />
+        <g transform={flip ? 'scale(-1 1)' : undefined}>
+          <text x="0" y={-2.28 * PPM + 42} textAnchor="middle" fontFamily="Arial" fontWeight="900"
+            fontSize={signText.length > 14 ? 27 : 34} letterSpacing="3"
+            fill={lit > 0.05 ? '#ffd98a' : '#2a3050'}>{signText}</text>
+        </g>
+      </g>
+      {/* jendela cahaya amber proporsional 0,95x1,05 m + kusen + tirai */}
+      <g opacity={flick}>
+        <rect x="-272" y={-2.02 * PPM} width={0.95 * PPM} height={1.05 * PPM} fill={amber} />
+        <path d={`M-272 ${-2.02 * PPM} h${0.95 * PPM} l-52 120 h-${0.95 * PPM - 104} Z`} fill="rgba(60,32,8,0.55)" />
+      </g>
+      <rect x="-272" y={-2.02 * PPM} width={0.95 * PPM} height={1.05 * PPM} fill="none" stroke="#05070f" strokeWidth="16" />
+      <path d={`M${-272 + 0.475 * PPM} ${-2.02 * PPM} V${-0.97 * PPM} M-272 ${-1.5 * PPM} h${0.95 * PPM}`}
+        stroke="#05070f" strokeWidth="11" />
+      {/* pintu 0,85x2,0 m gelap, celah cahaya di bawah */}
+      <rect x="150" y={-2.0 * PPM} width={0.85 * PPM} height={2.0 * PPM} fill="#0a0d1e" stroke="#05070f" strokeWidth="12" />
+      <path d={`M150 ${-1.35 * PPM} h${0.85 * PPM}`} stroke="rgba(160,175,220,0.14)" strokeWidth="7" />
+      <circle cx="182" cy={-1.02 * PPM} r="9" fill="rgba(255,214,130,0.7)" />
+      {lit > 0.05 && <rect x="156" y="-16" width={0.85 * PPM - 12} height="10" fill="#ffca7a" opacity={0.75 * flick} />}
+      {/* lampu gantung berayun + flicker (hidup) */}
+      <g transform={`rotate(${Math.sin(t * 1.9) * 5} 40 ${-2.42 * PPM})`}>
+        <path d={`M40 ${-2.42 * PPM} V${-2.12 * PPM}`} stroke="#05070f" strokeWidth="6" />
+        <path d={`M8 ${-2.12 * PPM} h64 l-12 34 h-40 Z`} fill="#05070f" />
+        <circle cx="40" cy={-2.12 * PPM + 42} r="17" fill="#ffd98a" opacity={flick} />
+        <ellipse cx="40" cy={-2.12 * PPM + 60} rx="86" ry="70" fill="url(#glow)" opacity={0.8 * flick} />
+      </g>
+      {/* etalase kaca kecil di meja 0,9 m: toples, bukan rak raksasa */}
+      <rect x="-300" y={-0.92 * PPM} width="470" height="26" fill="#0b0e22" />
+      <rect x="-282" y={-0.92 * PPM + 26} width="434" height={0.92 * PPM - 26} fill="#0e1128" />
+      {[-240, -120, 0].map((xx, i) => (
+        <path key={i} d={`M${xx} ${-0.92 * PPM + 26} V0`} stroke="rgba(160,175,220,0.10)" strokeWidth="6" />
+      ))}
+      <g opacity={0.9}>
+        <rect x="-258" y={-1.42 * PPM} width={1.15 * PPM} height={0.5 * PPM} fill={amber} opacity={0.5 * flick + 0.12} />
+        {[-218, -148, -78, -8].map((xx, i) => (
+          <path key={i} d={`M${xx} ${-0.94 * PPM} v-52 q0 -14 16 -14 h22 q16 0 16 14 v52 Z`} fill="#1c1206" opacity="0.9" />
+        ))}
+        <rect x="-258" y={-1.42 * PPM} width={1.15 * PPM} height={0.5 * PPM} fill="none" stroke="#05070f" strokeWidth="10" />
+      </g>
+      {/* ketel + uap hidup, bangku, karung/peti samping */}
+      <path d={`M96 ${-0.92 * PPM} q-6 -54 32 -62 q42 4 38 62 Z`} fill="#000" />
+      <path d={`M130 ${-0.92 * PPM - 70} q${Math.sin(t * 2.4) * 12} -42 0 -80`}
+        stroke="rgba(230,235,245,0.55)" strokeWidth="9" fill="none" strokeLinecap="round" />
+      {[-220, -70, 60].map((xx, i) => (
         <g key={i}>
-          <rect x={xx} y={-0.46 * PPM} width="104" height="18" rx="6" fill="#0b0e22" />
-          <path d={`M${xx + 14} ${-0.46 * PPM + 18} L${xx + 14} 0 M${xx + 90} ${-0.46 * PPM + 18} L${xx + 90} 0`} stroke="#0b0e22" strokeWidth="13" />
+          <rect x={xx} y={-0.46 * PPM} width="104" height="18" rx="6" fill="#05070f" />
+          <path d={`M${xx + 14} ${-0.46 * PPM + 18} V0 M${xx + 90} ${-0.46 * PPM + 18} V0`} stroke="#05070f" strokeWidth="13" />
         </g>
       ))}
-      <text x="0" y={-2.7 * PPM - 58} textAnchor="middle" fontFamily="Arial" fontWeight="900"
-        fontSize="46" letterSpacing="4" fill="#ffd98a">WARUNG KOPI</text>
+      <path d="M312 0 q-8 -86 44 -96 q54 8 48 96 Z" fill="#0d1024" />
+      <rect x="-386" y="-86" width="86" height="86" fill="#0d1024" />
+      <path d="M-386 -86 L-300 0 M-300 -86 L-386 0" stroke="rgba(160,175,220,0.14)" strokeWidth="6" />
     </g>
   );
 };
@@ -380,4 +550,5 @@ export {WayangPuppet, KelirScreen, BlencongLamp, WayangBox, PendapaPillar, Floor
   Curtain, InteriorLamp, AlleyHouse, AlleyWall, AnalogCamera, CameraFlash, FilmRoll,
   PhotoPrint, Safelight, PhotoLine, WaterBasin, RitualCandle, PigSilhouette, MudTracks,
   Torch, ClothBundle, Tombstone, GraveMound, FrangipaniTree, BigTree, FlowerBasket,
-  CemeteryFence, GroundFog, ShadowFigure} from './remake';
+  CemeteryFence, GroundFog, ShadowFigure, PapanNama, BambuRumpun, ArenTree,
+  GamelanSet, EtalaseFoto} from './remake';

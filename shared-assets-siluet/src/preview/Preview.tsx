@@ -8,7 +8,10 @@ import {Background, BackgroundId, Character, CharacterVariant, TitleBar, Subtitl
   FlowerBasket, ClothBundle, Letter, Bag, Curtain, InteriorLamp, AlleyHouse, Safelight,
   PhotoLine, MudTracks, CemeteryFence} from '../index';
 import contoh from '../episode/contoh-episode.json';
+import contohSpec from '../episode/contoh-spec.json';
+import contohVarian from '../episode/contoh-varian.json';
 import {EpisodeJson} from '../episode/schema';
+import {BgOptions, BackgroundId as BgId} from '../backgrounds/index';
 
 /* Komposisi bukti library untuk Paduka — bukan episode. */
 const Label: React.FC<{x: number; y: number; text: string}> = ({x, y, text}) => (
@@ -129,6 +132,13 @@ export const ContohEpisode: React.FC = () => (
   <EpisodeFromJson episode={contoh as EpisodeJson} />
 );
 export const CONTOH_DURASI_FRAME = 18 * THEME.fps;
+
+/* Smoke integrasi rig berspek (verdict 0 Paduka 2026-12-19): Laras jalan
+   x->xEnd + Pak Darma menunjuk, murni JSON spec/cameraScale. */
+export const ContohSpec: React.FC = () => (
+  <EpisodeFromJson episode={contohSpec as EpisodeJson} />
+);
+export const CONTOH_SPEC_DURASI_FRAME = 6 * THEME.fps;
 
 /* Sheet komponen remake Fase A: pose baru + prop baru + crop tangan/kaki. */
 export const SheetRemake: React.FC = () => {
@@ -289,3 +299,120 @@ export const BgRemakeStill: React.FC<{id: BackgroundId}> = ({id}) => {
     </AbsoluteFill>
   );
 };
+
+/* Sheet varian parameterisasi tempat (2026-12-19): background yang SAMA
+   dirakit beda nyata dari JSON — interior-kamar 4 rupa, kebun-pohon 2 rupa
+   berlawanan (Kuburan beringin vs Kamboja dominan), pendapa eksterior,
+   gang studio foto. Bukti anti-template untuk Paduka/tim episode. */
+const VarianCell: React.FC<{id: BgId; label: string; sub: string; options?: BgOptions;
+  children?: React.ReactNode}> = ({id, label, sub, options, children}) => (
+  <div style={{position: 'relative', width: 540, height: 1046, overflow: 'hidden', background: '#05060f'}}>
+    <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920,
+      transform: 'scale(0.5)', transformOrigin: '0 0'}}>
+      <Background id={id} frame={60} camera="push-in" progress={0.3} options={options}>
+        {children}
+      </Background>
+    </div>
+    <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 86,
+      background: '#0a0c1a', padding: '8px 14px', boxSizing: 'border-box'}}>
+      <div style={{fontFamily: 'Arial', fontWeight: 900, fontSize: 25, color: '#ffd98a'}}>{label}</div>
+      <div style={{fontFamily: 'Arial', fontWeight: 700, fontSize: 19, color: 'rgba(255,255,255,0.65)'}}>{sub}</div>
+    </div>
+  </div>
+);
+
+export const SheetVarianBg: React.FC = () => {
+  const frame = 60;
+  const sc = (contohVarian as EpisodeJson).scenes;
+  return (
+    <AbsoluteFill style={{background: '#0a0c1a'}}>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 540px)',
+        gridTemplateRows: 'repeat(2, 1046px)'}}>
+        <VarianCell id="interior-kamar" label="INTERIOR — DEFAULT LAMA"
+          sub="tanpa bgOptions baru = kamar generik lama" options={{lit: 0.9, windowFigure: 0.6}}>
+          <Character variant="laki" x={640} frame={frame} pose="menunjuk" headStyle="kopiah" />
+        </VarianCell>
+        <VarianCell id="interior-kamar" label="INTERIOR — BAYANGAN (EDO)"
+          sub="foto keluarga besar, tanpa ranjang, pintu kanan"
+          options={sc[2].bgOptions}>
+          <CharacterShadow x={620} groundY={1580} h={440} mode="berbeda" frame={frame} />
+          <Character variant="laki" x={620} frame={frame} pose="menunjuk" headStyle="kopiah" />
+        </VarianCell>
+        <VarianCell id="interior-kamar" label="INTERIOR — LILIN (DAPUR)"
+          sub="lantai tanah, tungku dapur, tikar lantai"
+          options={sc[5].bgOptions}>
+          <Character variant="perempuan" x={500} frame={frame} pose="duduk-bersila"
+            headStyle="sanggul" outfit="sinjang" handMode="protect" />
+          <WaterBasin x={660} y={1580} frame={frame} s={0.9} ripple={0.8} />
+          <RitualCandle x={660} y={1532} frame={frame} s={0.9} level={0.6} />
+        </VarianCell>
+        <VarianCell id="interior-kamar" label="INTERIOR — MEMOTRET (DARKROOM)"
+          sub="safelight, tali foto, denah beda, plakat"
+          options={sc[4].bgOptions}>
+          <Character variant="pemuda" x={470} frame={frame} pose="pegang-dua" headStyle="spiky" />
+          <AnalogCamera x={565} y={1338} frame={frame} s={0.85} strap />
+        </VarianCell>
+        <VarianCell id="kebun-pohon" label="KEBUN — KUBURAN (BERINGIN)"
+          sub="beringin + bambu, gerbang makam, nisan patah, flip"
+          options={sc[6].bgOptions}>
+          <Character variant="laki" x={470} frame={frame} pose="jalan" walkPhase={2.2} headStyle="kopiah" />
+          <Lantern x={572} y={1431} frame={frame} s={0.9} />
+        </VarianCell>
+        <VarianCell id="kebun-pohon" label="KEBUN — KAMBOJA DOMINAN"
+          sub="pohonUtama kamboja berbunga, makam keluarga kecil, fajar"
+          options={{bloom: 1, waktu: 'fajar', pohonUtama: 'kamboja', vegetasi: 'semak',
+            pagar: 'besi', layout: {skala: 1.15},
+            makam: {nisan: 'bulat', gerbang: false, pagar: true, gundukan: 2},
+            papanNama: 'MAKAM KELUARGA', papanNamaPosisi: 'kanan'}}>
+          <Character variant="perempuan" x={420} frame={frame} pose="bawa"
+            headStyle="rambut-panjang" outfit="sinjang" />
+          <FlowerBasket x={512} y={1580} s={0.92} />
+        </VarianCell>
+        <VarianCell id="pendapa-kelir" label="PENDAPA — EKSTERIOR WAYANG"
+          sub="tampak luar malam, gamelan, papan nama"
+          options={sc[0].bgOptions}>
+          <Character variant="mbah" x={850} frame={frame} pose="duduk-bersila"
+            headStyle="blangkon" outfit="sarung" handMode="grip" look={-1} />
+          <WayangPuppet x={938} y={1492} frame={frame} s={0.9} variant="arjuna" />
+        </VarianCell>
+        <VarianCell id="gang-kampung" label="GANG — STUDIO FOTO MEMOTRET"
+          sub="gang lebar, etalase foto, papan nama, magrib"
+          options={sc[3].bgOptions}>
+          <Character variant="pemuda" x={430} frame={frame} pose="pegang-dua" headStyle="spiky" />
+          <AnalogCamera x={524} y={1338} frame={frame} s={0.85} strap />
+        </VarianCell>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Tes kamera jauh->dekat->jauh kontinu (90 frame): masuk 0,72->1,25
+   (foreground daun + rack focus), lalu keluar 1,25->0,72 tanpa reset.
+   Bukti = frame render awal/puncak/akhir, bukan klaim kode. */
+export const TesKameraJauhDekatJauh: React.FC = () => {
+  const frame = useCurrentFrame();
+  const masuk = frame < 45;
+  return (
+    <AbsoluteFill>
+      <Background id="rumah-jalan-malam" frame={frame}
+        camera={masuk ? 'kamera-masuk' : 'kamera-keluar'}
+        progress={masuk ? frame / 45 : (frame - 45) / 45}
+        cameraOptions={{foreground: 'daun', rackFocus: masuk,
+          fromScale: masuk ? 0.72 : 1.25, toScale: masuk ? 1.25 : 0.72,
+          focusX: 50, focusY: 66}}
+        options={{lit: 1, windowFigure: 0.7, waktu: 'malam',
+          arsitektur: {atap: 'limasan', dinding: 'anyaman'},
+          layout: {flip: true}, vegetasi: 'bambu', pagar: 'bambu',
+          pohonUtama: 'aren', papanNama: 'RUMAH PAK DARMA', papanNamaPosisi: 'kanan'}}>
+        <Character variant="laki" x={540} frame={frame} pose="menunjuk" headStyle="kopiah" />
+      </Background>
+      <TitleBar title="TES KAMERA JAUH-DEKAT-JAUH" />
+    </AbsoluteFill>
+  );
+};
+
+/* Smoke integrasi contoh-varian.json lewat EpisodeFromJson (JSON murni). */
+export const ContohVarian: React.FC = () => (
+  <EpisodeFromJson episode={contohVarian as EpisodeJson} />
+);
+export const CONTOH_VARIAN_DURASI_FRAME = 32 * THEME.fps;

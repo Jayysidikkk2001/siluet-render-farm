@@ -101,20 +101,22 @@ export const Vignette: React.FC<{strength?: number}> = ({strength = 1}) => (
 /* Foreground daun/ranting buram parallax untuk kamera masuk/keluar.
    amount 0..1: makin besar makin dekat kamera (makin besar + buram + geser). */
 export const ForegroundLeaves: React.FC<{frame: number; amount?: number}> = ({frame, amount = 0.4}) => {
-  const sway = Math.sin(frame * 0.05) * 10;
-  const sc = 1 + amount * 1.6;
+  const sway = Math.sin(frame * 0.05) * 8;
+  const sc = 0.9 + amount * 0.9;
+  const leaf = (x: number, y: number, rot: number, len: number, key: number) => (
+    <path key={key} transform={`translate(${x} ${y}) rotate(${rot})`}
+      d={`M0 0 C${len * 0.35} ${-len * 0.16} ${len * 0.8} ${-len * 0.1} ${len} 30 C${len * 0.72} ${len * 0.2} ${len * 0.3} ${len * 0.18} 0 0 Z`} />
+  );
   return (
     <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%',
-      filter: `blur(${2 + amount * 7}px)`, opacity: 0.55 + amount * 0.4, pointerEvents: 'none'}}>
-      <g transform={`translate(${sway - amount * 120} ${-amount * 60}) scale(${sc})`} fill="#05070f">
-        <path d="M-40 -20 C180 60 320 40 470 -30 L470 -90 L-40 -90 Z" />
-        {[-20, 90, 210, 330].map((x, i) => (
-          <path key={i} d={`M${x} 0 C${x + 30} 130 ${x + 90} 210 ${x + 170} 250 C${x + 80} 150 ${x + 40} 70 ${x + 44} -10 Z`} />
-        ))}
-        <path d="M1120 1980 C900 1880 760 1900 620 1960 L620 2020 L1120 2020 Z" />
-        {[1060, 950, 830].map((x, i) => (
-          <path key={i} d={`M${x} 1920 C${x - 30} 1800 ${x - 90} 1720 ${x - 170} 1680 C${x - 80} 1780 ${x - 40} 1860 ${x - 44} 1930 Z`} />
-        ))}
+      filter: `blur(${2 + amount * 6}px)`, opacity: 0.32 + amount * 0.3, pointerEvents: 'none'}}>
+      <g transform={`translate(${sway - amount * 60} ${-amount * 40}) scale(${sc})`} fill="#05070f">
+        {leaf(-60, 60, 24, 560, 0)}
+        {leaf(-80, 190, 42, 470, 1)}
+        {leaf(1140, 30, 158, 540, 2)}
+        {leaf(1160, 170, 140, 440, 3)}
+        {leaf(-70, 1880, -28, 500, 4)}
+        {leaf(1150, 1900, 205, 480, 5)}
       </g>
     </svg>
   );

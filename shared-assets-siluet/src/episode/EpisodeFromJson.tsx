@@ -11,6 +11,8 @@ import {KelirScreen, WayangPuppet, BlencongLamp, WayangBox, PendapaPillar, Floor
   Torch, ClothBundle, Tombstone, GraveMound, FrangipaniTree, BigTree, FlowerBasket,
   CemeteryFence, GroundFog, ShadowFigure} from '../props/remake';
 import {CharacterShadow, poseHandWorld, Pose} from '../rig/poses';
+import {CHARACTER_SPECS, specHeightPx, PX_PER_M} from '../characters/spec';
+import {SpecFigure, SpecPose, specHandWorld, walkPhaseFromDistance} from '../rig/rig2';
 import {TitleBar, Subtitle} from '../ui/index';
 import {EpisodeJson, EpisodeProp, EpisodeCharacter, episodeDurationSec} from './schema';
 import {THEME} from '../theme';
@@ -32,7 +34,7 @@ const str = <T extends string>(v: unknown, d: T): T => (typeof v === 'string' ? 
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 
 export const poseOf = (c: EpisodeCharacter): Pose => {
-  if (c.pose) return c.pose;
+  if (c.pose) return c.pose as Pose;
   switch (c.action) {
     case 'jalan': return 'jalan';
     case 'menunjuk': return 'menunjuk';
@@ -45,19 +47,43 @@ export const poseOf = (c: EpisodeCharacter): Pose => {
   }
 };
 export const charHeight = (c: EpisodeCharacter) =>
-  VARIANT_HEIGHT[c.variant] * (c.scale ?? 1);
+  c.spec && CHARACTER_SPECS[c.spec]
+    ? specHeightPx(CHARACTER_SPECS[c.spec], c.cameraScale ?? 1)
+    : VARIANT_HEIGHT[c.variant ?? 'laki'] * (c.scale ?? 1);
 
-const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[]}> =
-({p, frame, chars}) => {
+/** Pose preset rig berspek dari JSON (pose langsung, atau action). */
+export const specPoseOf = (c: EpisodeCharacter): SpecPose => {
+  if (c.pose) return c.pose as SpecPose;
+  switch (c.action) {
+    case 'jalan': return 'jalan';
+    case 'menunjuk': return 'menunjuk';
+    case 'memanggil': return 'memanggil';
+    case 'membawa': return 'bawa';
+    case 'memegang': return 'pegang-dua';
+    default: return c.walk ? 'jalan' : 'berdiri';
+  }
+};
+export const isSpecWalking = (c: EpisodeCharacter) =>
+  specPoseOf(c) === 'jalan' || (specPoseOf(c) === 'bawa' && c.action === 'jalan');
+
+const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
+  charXs?: number[]; travels?: {x: number; walkPhase: number; walking: boolean}[]}> =
+({p, frame, chars, charXs, travels}) => {
   const st = p.state ?? {};
   let x = p.x, y = p.y ?? THEME.groundY;
   const s = p.s ?? 1;
   if (p.attach) {
     const c = chars[p.attachTo ?? 0];
     if (c) {
-      const anchor = poseHandWorld(poseOf(c),
-        p.attach === 'dua-tangan' ? 'both' : p.attach === 'tangan-jauh' ? 'far' : 'near',
-        {x: c.x, groundY: c.y ?? THEME.groundY, h: charHeight(c), flip: c.flip});
+      const which = p.attach === 'dua-tangan' ? 'both' : p.attach === 'tangan-jauh' ? 'far' : 'near';
+      const cx = charXs?.[p.attachTo ?? 0] ?? c.x;
+      const anchor = c.spec && CHARACTER_SPECS[c.spec]
+        ? specHandWorld(CHARACTER_SPECS[c.spec], specPoseOf(c), which,
+            {x: cx, groundY: c.y ?? THEME.groundY, cameraScale: c.cameraScale ?? 1,
+             flip: c.flip ?? (c.xEnd !== undefined && c.xEnd < c.x),
+             walkPhase: travels?.[p.attachTo ?? 0]?.walkPhase ?? 0, frame})
+        : poseHandWorld(poseOf(c), which,
+            {x: cx, groundY: c.y ?? THEME.groundY, h: charHeight(c), flip: c.flip});
       const off = ATTACH_OFFSET[p.id] ?? {x: 0, y: 0};
       x = anchor.x + off.x * s * (c.flip ? -1 : 1);
       y = anchor.y + off.y * s;
@@ -145,6 +171,32 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[]}>
   }
 };
 
+/* Jalan BENAR-BENAR berpindah: x -> xEnd selama scene, profil kecepatan
+   halus (akselerasi/deselerasi ringan), walkPhase dari JARAK TEMPUH.
+   Rig: stride lokal 150, stance 0,58 siklus -> jarak per radian fase
+   = 150*skala/(0,58*2pi) px, sehingga telapak menapak diam di dunia. */
+export const charTravel = (c: EpisodeCharacter, progress: number) => {
+  const p = Math.max(0, Math.min(1, progress));
+  const eased = p * p * (3 - 2 * p) * 0.35 + p * 0.65; // mostly constant, soft ends
+  if (c.spec && CHARACTER_SPECS[c.spec]) {
+    // rig berspek: fase langkah dari jarak tempuh meter (telapak menapak)
+    const walking = isSpecWalking(c);
+    if (!walking || c.xEnd === undefined || c.xEnd === c.x)
+      return {x: c.x, walkPhase: walking ? progress * 20 : 0, walking};
+    const dist = (c.xEnd - c.x) * eased;
+    const distM = Math.abs(dist) / (PX_PER_M * (c.cameraScale ?? 1));
+    return {x: c.x + dist, walkPhase: walkPhaseFromDistance(distM), walking};
+  }
+  const pose = poseOf(c);
+  const walking = pose === 'jalan' || (pose === 'bawa' && c.action === 'jalan');
+  if (!walking || c.xEnd === undefined || c.xEnd === c.x)
+    return {x: c.x, walkPhase: walking ? progress * 20 : 0, walking};
+  const dist = (c.xEnd - c.x) * eased;
+  const sc = charHeight(c) / 560;
+  const pxPerRad = 150 * sc / (0.58 * 2 * Math.PI);
+  return {x: c.x + dist, walkPhase: Math.abs(dist) / pxPerRad, walking};
+};
+
 export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => {
   const frame = useCurrentFrame();
   const fps = THEME.fps;
@@ -160,29 +212,43 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
         const local = frame - from;
         if (local < 0 || local >= dur) return null;
         const chars = scene.characters ?? [];
+        const travels = chars.map((c) => charTravel(c, dur ? local / dur : 0));
+        const charXs = travels.map((t) => t.x);
         return (
           <Background key={i} id={scene.background} frame={frame}
             camera={scene.camera ?? 'push-in'} progress={dur ? local / dur : 0}
-            options={scene.bgOptions}>
+            options={scene.bgOptions} cameraOptions={scene.cameraOptions}>
             {(scene.props ?? []).filter((p) => !p.attach)
-              .map((p, j) => <Prop key={`p${j}`} p={p} frame={frame} chars={chars} />)}
+              .map((p, j) => <Prop key={`p${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} />)}
             {(scene.threats ?? []).map((th, j) => (
               <ShadowFigure key={`t${j}`} x={th.x} y={th.y ?? THEME.groundY} frame={frame}
                 s={th.scale ?? 1} flip={th.flip} opacity={th.opacity ?? 0.72}
                 hover={th.hover ?? 26} eyes={th.eyes} longHair={th.longHair ?? true} />
             ))}
             {chars.map((c, j) => c.shadow && c.shadow !== 'normal' ? (
-              <CharacterShadow key={`s${j}`} x={c.x} groundY={c.y ?? THEME.groundY}
+              <CharacterShadow key={`s${j}`} x={charXs[j]} groundY={c.y ?? THEME.groundY}
                 h={charHeight(c)} flip={c.flip} mode={c.shadow} frame={frame} />
             ) : null)}
             {chars.map((c, j) => {
+              if (c.spec && CHARACTER_SPECS[c.spec]) {
+                // tokoh berspek verdict 0 Paduka 2026-12-19: tinggi dari spek,
+                // hanya cameraScale seragam; flip eksplisit menang, selain itu
+                // arah jalan x->xEnd menentukan hadap.
+                return (
+                  <SpecFigure key={`c${j}`} spec={CHARACTER_SPECS[c.spec]}
+                    x={charXs[j]} groundY={c.y ?? THEME.groundY}
+                    cameraScale={c.cameraScale ?? 1}
+                    flip={c.flip ?? (c.xEnd !== undefined && c.xEnd < c.x)}
+                    pose={isSpecWalking(c) && specPoseOf(c) === 'bawa' ? 'jalan' : specPoseOf(c)}
+                    walkPhase={travels[j].walkPhase} frame={frame} />
+                );
+              }
               const pose = poseOf(c);
-              const walking = pose === 'jalan' || (pose === 'bawa' && c.action === 'jalan');
               return (
-                <Character key={`c${j}`} variant={c.variant} x={c.x}
+                <Character key={`c${j}`} variant={c.variant ?? 'laki'} x={charXs[j]}
                   groundY={c.y ?? THEME.groundY} h={charHeight(c)} frame={frame}
                   flip={c.flip} pose={pose}
-                  walkPhase={walking ? local * 0.14 : 0}
+                  walkPhase={travels[j].walkPhase}
                   armNear={c.armNear ?? (c.action === 'memanggil' ? 'open' : undefined)}
                   armFar={c.armFar} headTilt={c.headTilt} look={c.look} lean={c.lean}
                   headStyle={c.headStyle} outfit={c.outfit}
@@ -191,7 +257,7 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
               );
             })}
             {(scene.props ?? []).filter((p) => p.attach)
-              .map((p, j) => <Prop key={`a${j}`} p={p} frame={frame} chars={chars} />)}
+              .map((p, j) => <Prop key={`a${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} />)}
           </Background>
         );
       })}

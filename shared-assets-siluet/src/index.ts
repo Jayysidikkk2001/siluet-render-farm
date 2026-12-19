@@ -6,24 +6,32 @@ export type {Pt, Kind, ArmMode, HeadStyle, Outfit} from './rig/rig';
 export {PoseFigure, DudukBersila, Berbaring, CharacterShadow, POSES, POSE_HAND_LOCAL, poseHandWorld} from './rig/poses';
 export type {Pose, PoseProps} from './rig/poses';
 export {Character, VARIANT_KIND, VARIANT_HEIGHT} from './characters/index';
+export {PX_PER_M, LARAS_SPEC, PAK_DARMA_SPEC, CHARACTER_SPECS, CHARACTER_SPEC_IDS, specHeightPx} from './characters/spec';
+export type {CharacterSpec} from './characters/spec';
+export {SpecFigure, SpecWalk, SPEC_POSES, computeSkeleton, walkPhaseFromDistance, specHandWorld} from './rig/rig2';
+export type {SpecPose, Skeleton} from './rig/rig2';
 export type {CharacterVariant} from './characters/index';
 export {Sky, Fog, Fireflies, Ground, GROUND, PPM, KelirGlow, AmberRays, Vignette, ForegroundLeaves} from './fx/index';
 export {House, Tree, Fence, Gate, Warung, Well, Bucket, Basket, Lantern, OilLamp,
-  Motor, MOTOR_PTS, Helmet, Phone, Money, StreetLamp} from './props/index';
+  Motor, MOTOR_PTS, Helmet, Phone, Money, StreetLamp, WallPattern} from './props/index';
+export type {RoofKind, WallKind, FenceKind} from './props/index';
 export {WayangPuppet, KelirScreen, BlencongLamp, WayangBox, PendapaPillar, FloorMat,
   DoorFrame, WindowFrame, FramedPhoto, Sesaji, WallClock, Bed, TableChair, Letter, Bag,
   Curtain, InteriorLamp, AlleyHouse, AlleyWall, AnalogCamera, CameraFlash, FilmRoll,
   PhotoPrint, Safelight, PhotoLine, WaterBasin, RitualCandle, PigSilhouette, MudTracks,
   Torch, ClothBundle, Tombstone, GraveMound, FrangipaniTree, BigTree, FlowerBasket,
-  CemeteryFence, GroundFog, ShadowFigure} from './props/remake';
+  CemeteryFence, GroundFog, ShadowFigure, PapanNama, BambuRumpun, ArenTree,
+  GamelanSet, EtalaseFoto} from './props/remake';
 export {Background, BgRumahJalanMalam, BgKampungWarung, BgSumurKebun,
   BgPendapaKelir, BgInteriorKamar, BgGangKampung, BgKuburanKamboja, BgKebunPohon,
-  BACKGROUND_IDS} from './backgrounds/index';
-export type {BackgroundId, BgOptions} from './backgrounds/index';
-export {CameraRig, cameraTransform} from './camera/index';
-export type {CameraMode} from './camera/index';
+  BACKGROUND_IDS, BG_OPTION_KEYS, BG_WAKTU, BG_ATAP, BG_DINDING, BG_LANTAI,
+  BG_VEGETASI, BG_POHON_UTAMA, BG_PAGAR, BG_SISI} from './backgrounds/index';
+export type {BackgroundId, BgOptions, BgWaktu, BgAtap, BgDinding, BgLantai,
+  BgVegetasi, BgPohonUtama, BgPagar, BgSisi} from './backgrounds/index';
+export {CameraRig, CameraLayer, ForegroundFrame, cameraTransform, layerTransforms, foregroundAmount} from './camera/index';
+export type {CameraMode, CameraOptions, LayerTransform} from './camera/index';
 export {TitleBar, TitleCard, Subtitle} from './ui/index';
 export {validateEpisode, episodeDurationSec, PROP_IDS} from './episode/schema';
 export type {EpisodeJson, EpisodeScene, EpisodeCharacter, EpisodeProp, EpisodeSubtitle,
   EpisodeThreat, CharacterAction, PropId} from './episode/schema';
-export {EpisodeFromJson, poseOf, charHeight} from './episode/EpisodeFromJson';
+export {EpisodeFromJson, poseOf, specPoseOf, charHeight, charTravel} from './episode/EpisodeFromJson';
