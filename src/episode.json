@@ -48,8 +48,8 @@
    },
    "durationSec": 4.309,
    "cameraOptions": {
-    "fromScale": 0.7,
-    "toScale": 1.22,
+    "fromScale": 1.0,
+    "toScale": 1.38,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -110,8 +110,8 @@
    },
    "durationSec": 5.404,
    "cameraOptions": {
-    "fromScale": 1.22,
-    "toScale": 0.76,
+    "fromScale": 1.38,
+    "toScale": 1.0,
     "trackX": -160,
     "foreground": "daun"
    }
@@ -160,8 +160,8 @@
    },
    "durationSec": 4.496,
    "cameraOptions": {
-    "fromScale": 0.76,
-    "toScale": 1.18,
+    "fromScale": 1.0,
+    "toScale": 1.34,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -214,8 +214,8 @@
    },
    "durationSec": 6.774,
    "cameraOptions": {
-    "fromScale": 1.18,
-    "toScale": 0.72,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -268,8 +268,8 @@
    },
    "durationSec": 4.421,
    "cameraOptions": {
-    "fromScale": 0.72,
-    "toScale": 1.26,
+    "fromScale": 1.0,
+    "toScale": 1.38,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -326,8 +326,8 @@
    },
    "durationSec": 5.708,
    "cameraOptions": {
-    "fromScale": 1.26,
-    "toScale": 0.78,
+    "fromScale": 1.38,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -385,8 +385,8 @@
    },
    "durationSec": 4.738,
    "cameraOptions": {
-    "fromScale": 0.78,
-    "toScale": 1.2,
+    "fromScale": 1.0,
+    "toScale": 1.34,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -435,8 +435,8 @@
    },
    "durationSec": 5.044,
    "cameraOptions": {
-    "fromScale": 1.2,
-    "toScale": 0.7,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -484,8 +484,8 @@
    },
    "durationSec": 4.313,
    "cameraOptions": {
-    "fromScale": 0.7,
-    "toScale": 1.22,
+    "fromScale": 1.0,
+    "toScale": 1.38,
     "trackX": -160,
     "foreground": "bingkai-pintu"
    }
@@ -555,8 +555,8 @@
    },
    "durationSec": 5.662,
    "cameraOptions": {
-    "fromScale": 1.22,
-    "toScale": 0.76
+    "fromScale": 1.38,
+    "toScale": 1.0
    }
   },
   {
@@ -622,8 +622,8 @@
    },
    "durationSec": 4.312,
    "cameraOptions": {
-    "fromScale": 0.76,
-    "toScale": 1.18
+    "fromScale": 1.0,
+    "toScale": 1.34
    }
   },
   {
@@ -673,8 +673,8 @@
    },
    "durationSec": 5.354,
    "cameraOptions": {
-    "fromScale": 1.18,
-    "toScale": 0.72,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "rackFocus": true
    }
   },
@@ -726,8 +726,8 @@
    },
    "durationSec": 4.178,
    "cameraOptions": {
-    "fromScale": 0.72,
-    "toScale": 1.26
+    "fromScale": 1.0,
+    "toScale": 1.38
    }
   },
   {
@@ -780,8 +780,8 @@
    },
    "durationSec": 5.492,
    "cameraOptions": {
-    "fromScale": 1.26,
-    "toScale": 0.78,
+    "fromScale": 1.38,
+    "toScale": 1.0,
     "trackX": -160,
     "foreground": "daun"
    }
@@ -839,8 +839,8 @@
    },
    "durationSec": 5.354,
    "cameraOptions": {
-    "fromScale": 0.78,
-    "toScale": 1.2,
+    "fromScale": 1.0,
+    "toScale": 1.34,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -898,8 +898,8 @@
    },
    "durationSec": 5.406,
    "cameraOptions": {
-    "fromScale": 1.2,
-    "toScale": 0.7,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -953,8 +953,8 @@
    },
    "durationSec": 4.814,
    "cameraOptions": {
-    "fromScale": 0.7,
-    "toScale": 1.22,
+    "fromScale": 1.0,
+    "toScale": 1.38,
     "trackX": -160,
     "foreground": "daun"
    }
@@ -1011,8 +1011,8 @@
    },
    "durationSec": 5.01,
    "cameraOptions": {
-    "fromScale": 1.22,
-    "toScale": 0.76,
+    "fromScale": 1.38,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -1068,8 +1068,8 @@
    },
    "durationSec": 5.28,
    "cameraOptions": {
-    "fromScale": 0.76,
-    "toScale": 1.18,
+    "fromScale": 1.0,
+    "toScale": 1.34,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -1118,8 +1118,8 @@
    },
    "durationSec": 3.742,
    "cameraOptions": {
-    "fromScale": 1.18,
-    "toScale": 0.72,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   },
@@ -1176,8 +1176,8 @@
    },
    "durationSec": 4.507,
    "cameraOptions": {
-    "fromScale": 0.72,
-    "toScale": 1.26
+    "fromScale": 1.0,
+    "toScale": 1.38
    }
   },
   {
@@ -1226,8 +1226,8 @@
    },
    "durationSec": 5.628,
    "cameraOptions": {
-    "fromScale": 1.26,
-    "toScale": 0.78
+    "fromScale": 1.38,
+    "toScale": 1.0
    }
   },
   {
@@ -1277,8 +1277,8 @@
    },
    "durationSec": 4.287,
    "cameraOptions": {
-    "fromScale": 0.78,
-    "toScale": 1.2
+    "fromScale": 1.0,
+    "toScale": 1.34
    }
   },
   {
@@ -1328,8 +1328,8 @@
    },
    "durationSec": 6.022,
    "cameraOptions": {
-    "fromScale": 1.2,
-    "toScale": 0.7,
+    "fromScale": 1.34,
+    "toScale": 1.0,
     "rackFocus": true
    }
   },
@@ -1375,8 +1375,8 @@
    },
    "durationSec": 5.782,
    "cameraOptions": {
-    "fromScale": 0.7,
-    "toScale": 1.22,
+    "fromScale": 1.0,
+    "toScale": 1.38,
     "rackFocus": true,
     "foreground": "daun"
    }
@@ -1427,8 +1427,8 @@
    },
    "durationSec": 11.8963,
    "cameraOptions": {
-    "fromScale": 1.22,
-    "toScale": 0.76,
+    "fromScale": 1.38,
+    "toScale": 1.0,
     "foreground": "daun"
    }
   }
