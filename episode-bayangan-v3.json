@@ -60,7 +60,8 @@
     "toScale": 1.08,
     "focusX": 62,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -322,7 +323,8 @@
     "toScale": 1.24,
     "focusX": 38.9,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -569,7 +571,8 @@
     "toScale": 1.08,
     "focusX": 38,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -814,7 +817,8 @@
     "toScale": 1.08,
     "focusX": 53.2,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -1080,7 +1084,8 @@
     "toScale": 1.24,
     "focusX": 53.7,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -1342,7 +1347,8 @@
     "toScale": 1.24,
     "focusX": 61.1,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -1604,7 +1610,8 @@
     "toScale": 1.08,
     "focusX": 61.1,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -2139,7 +2146,8 @@
     "toScale": 1.24,
     "focusX": 61.1,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -2460,7 +2468,8 @@
     "toScale": 1.24,
     "focusX": 60.2,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -2742,7 +2751,8 @@
     "toScale": 1.32,
     "focusX": 38,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
@@ -2766,7 +2776,7 @@
      "skala": 1.06
     },
     "papanNama": "RUMAH EDO",
-    "papanNamaPosisi": "tengah"
+    "papanNamaPosisi": "kanan"
    },
    "characters": [
     {
@@ -3008,7 +3018,8 @@
     "toScale": 1.24,
     "focusX": 38,
     "focusY": 66,
-    "rackFocus": true
+    "rackFocus": true,
+    "foreground": "bingkai-pintu"
    }
   },
   {
