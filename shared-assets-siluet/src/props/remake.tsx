@@ -1,6 +1,7 @@
 import React from 'react';
 import {INK, RIM} from '../rig/rig';
 import {GROUND, PPM} from '../fx/index';
+import {WallPattern, WallKind, RoofKind} from './index';
 
 /* PROP REMAKE Fase A 23–28 Des — komponen library umum berparameter gaya
    Mendongak (siluet biru-abu, warna hanya aksen cahaya, skala 269 px/m,
@@ -273,12 +274,39 @@ export const WallClock: React.FC<XY & {hour?: number; minute?: number}> =
 };
 
 /* Ranjang 2,0 m, kasur 0,55 m, sandaran 1,05 m. Origin tengah tanah.
-   blanket selimut terlipat; pillow bantal. Berbaring di y = groundY-148*s. */
-export const Bed: React.FC<XY & {blanket?: boolean}> = ({x, y = GROUND, s = 1, blanket = true}) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
+   blanket selimut terlipat. Berbaring di y = groundY-148*s.
+   variant: kayu (default lama) / besi (tiang+jeruji tipis) /
+   tikar-lantai (tanpa ranjang: tikar + bantal + selimut di lantai).
+   flip membalik sisi sandaran. */
+export const Bed: React.FC<XY & {blanket?: boolean; variant?: 'kayu' | 'besi' | 'tikar-lantai'; flip?: boolean}> =
+({x, y = GROUND, s = 1, blanket = true, variant = 'kayu', flip}) => variant === 'tikar-lantai' ? (
+  <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s})`}>
     <ellipse cx="0" cy="8" rx="300" ry="17" fill="rgba(0,0,0,0.5)" />
-    <rect x="-272" y={-1.05 * PPM} width="34" height={1.05 * PPM} fill="#0c0f24" />
-    <rect x="238" y={-0.72 * PPM} width="30" height={0.72 * PPM} fill="#0c0f24" />
+    <path d="M-290 0 L290 0 L248 36 L-248 36 Z" fill="#141836" />
+    {[-0.36, -0.18, 0, 0.18, 0.36].map((f, i) => (
+      <path key={i} d={`M${f * 580} 2 L${f * 500} 34`} stroke="rgba(255,214,130,0.22)" strokeWidth="5" />))}
+    <rect x="-272" y="-52" width="140" height="52" rx="22" fill="#232a52" />
+    {blanket && (<g>
+      <path d="M-110 -6 C-40 -58 160 -62 268 -18 L268 2 L-110 2 Z" fill="#1a1e38" />
+      <path d="M-100 -22 C20 -52 170 -50 258 -24" stroke="rgba(255,214,130,0.30)" strokeWidth="5" fill="none" />
+    </g>)}
+    <path d="M-290 0 L290 0" stroke={RIM} strokeWidth="3.5" opacity="0.55" />
+  </g>
+) : (
+  <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s})`}>
+    {variant === 'besi' && (<g stroke="#1c2148" strokeWidth="13" strokeLinecap="round">
+      <path d={`M-262 0 V${-1.08 * PPM} M262 0 V${-0.78 * PPM}`} />
+      <path d={`M-262 ${-1.08 * PPM} H-180 M-262 ${-0.82 * PPM} H-180`} strokeWidth="10" />
+      {[-238, -214, -190].map((px) => (
+        <path key={px} d={`M${px} ${-1.08 * PPM} V-150`} strokeWidth="8" />))}
+      <circle cx="-262" cy={-1.08 * PPM - 14} r="15" fill="#232a52" stroke="none" />
+      <circle cx="262" cy={-0.78 * PPM - 13} r="14" fill="#232a52" stroke="none" />
+    </g>)}
+    <ellipse cx="0" cy="8" rx="300" ry="17" fill="rgba(0,0,0,0.5)" />
+    {variant === 'kayu' && (<>
+      <rect x="-272" y={-1.05 * PPM} width="34" height={1.05 * PPM} fill="#0c0f24" />
+      <rect x="238" y={-0.72 * PPM} width="30" height={0.72 * PPM} fill="#0c0f24" />
+    </>)}
     <rect x="-272" y="-158" width="540" height="58" rx="14" fill="#1a1e38" />
     <rect x="-272" y="-100" width="540" height="86" fill="#10142c" />
     <rect x="-252" y="-196" width="128" height="48" rx="20" fill="#232a52" />
@@ -291,14 +319,16 @@ export const Bed: React.FC<XY & {blanket?: boolean}> = ({x, y = GROUND, s = 1, b
 );
 
 /* Meja 1,1 x 0,75 m + kursi sandaran. Origin tengah tanah meja.
-   variant meja / meja-kursi / nampan (kamar gelap: nampan cairan di meja). */
-export const TableChair: React.FC<XY & {variant?: 'meja' | 'meja-kursi' | 'nampan'}> =
-({x, y = GROUND, s = 1, frame = 0, variant = 'meja-kursi'}) => {
+   variant meja / meja-kursi / nampan (kamar gelap: nampan cairan di meja) /
+   dapur (tungku api berdenyut + panci beruap + rak piring, tanpa kursi).
+   flip membalik sisi kursi/tungku. */
+export const TableChair: React.FC<XY & {variant?: 'meja' | 'meja-kursi' | 'nampan' | 'dapur'; flip?: boolean}> =
+({x, y = GROUND, s = 1, frame = 0, variant = 'meja-kursi', flip}) => {
   const t = frame / 30;
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s})`}>
       <ellipse cx="0" cy="8" rx="220" ry="15" fill="rgba(0,0,0,0.5)" />
-      {variant !== 'meja' && (<g fill="#0c0f24">
+      {variant !== 'meja' && variant !== 'dapur' && (<g fill="#0c0f24">
         <rect x="196" y="-238" width="20" height="238" />
         <rect x="140" y="-238" width="76" height="18" />
         <rect x="140" y="-196" width="76" height="14" />
@@ -314,6 +344,30 @@ export const TableChair: React.FC<XY & {variant?: 'meja' | 'meja-kursi' | 'nampa
         <path d="M-112 -202 L112 -202 L96 -168 L-96 -168 Z" fill="#1a1e38" />
         <ellipse cx="0" cy="-202" rx="112" ry="14" fill="#2a1418" />
         <ellipse cx={Math.sin(t * 1.6) * 12} cy="-202" rx="58" ry="8" fill="rgba(255,120,110,0.35)" />
+      </g>)}
+      {variant === 'dapur' && (<g>
+        <ellipse cx="-72" cy="-238" rx="190" ry="170" fill="url(#glow)" opacity="0.85" />
+        <rect x="-148" y="-206" width="296" height="10" fill="rgba(255,214,130,0.35)" />
+        {/* tungku tanah liat + api berdenyut + panci beruap di atas meja */}
+        <path d="M-128 -202 L-16 -202 L-30 -128 L-114 -128 Z" fill="#10142c" />
+        <ellipse cx="-72" cy="-202" rx="56" ry="12" fill="#05060f" />
+        <path d={`M-72 ${-202 - 44 - Math.sin(t * 11) * 7} C-52 -232 -54 -210 -72 -200 C-90 -210 -92 -232 -72 ${-202 - 44 - Math.sin(t * 11) * 7} Z`}
+          fill="#ff9a5a" opacity="0.95" />
+        <ellipse cx="-72" cy="-216" rx="9" ry="15" fill="#fff2cf" />
+        <path d="M-124 -252 L-20 -252 L-30 -206 L-114 -206 Z" fill="#0b0e22" />
+        <ellipse cx="-72" cy="-252" rx="52" ry="11" fill="#1a1e38" />
+        <path d={`M-72 -262 q${Math.sin(t * 2.3) * 13} -38 0 -72 q${Math.cos(t * 1.9) * 11} -30 2 -56`}
+          stroke="rgba(225,232,245,0.55)" strokeWidth="7" fill="none" strokeLinecap="round" />
+        {/* rak piring + kendi di sisi meja */}
+        <rect x="52" y="-330" width="14" height="330" fill="#0c0f24" />
+        <rect x="128" y="-330" width="14" height="330" fill="#0c0f24" />
+        {[-318, -238, -158].map((yy, r) => (<g key={r}>
+          <rect x="44" y={yy} width="106" height="13" fill="#141836" />
+          {[-26, 2, 30].map((dx, i) => (
+            <ellipse key={i} cx={97 + dx} cy={yy - 16} rx="17" ry="21" fill="#232a52" />))}
+        </g>))}
+        <path d="M96 -202 q-26 4 -24 34 q2 26 24 30 q22 -4 24 -30 q2 -30 -24 -34 Z" fill="#10142c" />
+        <ellipse cx="96" cy="-204" rx="15" ry="6" fill="#05060f" />
       </g>)}
     </g>
   );
@@ -395,14 +449,30 @@ export const InteriorLamp: React.FC<XY & {variant?: 'gantung' | 'duduk'; level?:
 /* Rumah gang dua lantai ±5 x 6,4 m (pakai s 0,62–0,8 di gang sempit).
    Origin tengah tanah. lit = jendela atas amber; windowFigure 0..1 sosok
    samar di jendela atas; doorOpen pintu bawah. */
-export const AlleyHouse: React.FC<XY & {lit?: number; windowFigure?: number; doorOpen?: number}> =
-({x, y = GROUND, s = 0.72, frame = 0, lit = 1, windowFigure = 0, doorOpen = 0}) => {
+export const AlleyHouse: React.FC<XY & {lit?: number; windowFigure?: number; doorOpen?: number;
+  roof?: RoofKind; dinding?: WallKind; flip?: boolean}> =
+({x, y = GROUND, s = 0.72, frame = 0, lit = 1, windowFigure = 0, doorOpen = 0, roof, dinding, flip}) => {
   const w = 5 * PPM, h = 5.6 * PPM;
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${(flip ? -1 : 1) * s} ${s})`}>
       <ellipse cx="0" cy="10" rx={w * 0.56} ry="24" fill="rgba(0,0,0,0.5)" />
       <rect x={-w / 2} y={-h} width={w} height={h} fill="#10142c" />
-      <path d={`M${-w / 2 - 70} ${-h} L0 ${-h - 0.95 * PPM} L${w / 2 + 70} ${-h} L${w / 2 + 30} ${-h + 44} L${-w / 2 - 30} ${-h + 44} Z`} fill="#0a0d1e" />
+      {dinding && <WallPattern x={-w / 2} y={-h} w={w} h={h} kind={dinding} />}
+      {roof === 'limasan' ? (<g>
+        <path d={`M${-w / 2 - 74} ${-h} L${-w * 0.2} ${-h - 0.8 * PPM} L${w * 0.2} ${-h - 0.8 * PPM} L${w / 2 + 74} ${-h} L${w / 2 + 32} ${-h + 46} L${-w / 2 - 32} ${-h + 46} Z`} fill="#0a0d1e" />
+        <path d={`M${-w * 0.2} ${-h - 0.8 * PPM} H${w * 0.2}`} stroke={RIM} strokeWidth="4" opacity="0.6" />
+      </g>) : roof === 'joglo' ? (
+        <path d={`M${-w / 2 - 74} ${-h} L${-w / 4} ${-h - 0.78 * PPM} L0 ${-h - 1.08 * PPM} L${w / 4} ${-h - 0.78 * PPM} L${w / 2 + 74} ${-h} Z`} fill="#0a0d1e" />
+      ) : roof === 'ijuk' ? (<g>
+        <path d={`M${-w / 2 - 84} ${-h + 22} L0 ${-h - 1.3 * PPM} L${w / 2 + 84} ${-h + 22} L${w / 2 + 38} ${-h + 70} L${-w / 2 - 38} ${-h + 70} Z`} fill="#090c1c" />
+        {Array.from({length: 15}, (_, i) => (
+          <path key={i} d={`M${-w / 2 - 46 + i * (w + 92) / 14} ${-h + 58} l${(i % 3 - 1) * 8} ${42 + (i % 3) * 15}`}
+            stroke="#090c1c" strokeWidth="11" strokeLinecap="round" />))}
+      </g>) : (roof === 'datar' || roof === 'flat') ? (
+        <rect x={-w / 2 - 30} y={-h - 52} width={w + 60} height="56" fill="#0a0d1e" />
+      ) : (
+        <path d={`M${-w / 2 - 70} ${-h} L0 ${-h - 0.95 * PPM} L${w / 2 + 70} ${-h} L${w / 2 + 30} ${-h + 44} L${-w / 2 - 30} ${-h + 44} Z`} fill="#0a0d1e" />
+      )}
       <path d={`M${-w / 2} ${-h} L${w / 2} ${-h}`} stroke={RIM} strokeWidth="4" opacity="0.6" />
       <path d={`M${-w / 2} ${-2.8 * PPM} L${w / 2} ${-2.8 * PPM}`} stroke="rgba(160,175,220,0.14)" strokeWidth="8" />
       {/* jendela atas menyala + sosok samar */}
@@ -420,21 +490,23 @@ export const AlleyHouse: React.FC<XY & {lit?: number; windowFigure?: number; doo
 
 /* Dinding gang bata siluet + kabel + jemuran berkibar. Origin tengah tanah,
    w lebar px. side = arah bayang tepi. */
-export const AlleyWall: React.FC<XY & {w?: number; hM?: number; laundry?: boolean}> =
-({x, y = GROUND, s = 1, frame = 0, w = 420, hM = 3.4, laundry = true}) => {
+export const AlleyWall: React.FC<XY & {w?: number; hM?: number; laundry?: boolean; dinding?: WallKind}> =
+({x, y = GROUND, s = 1, frame = 0, w = 420, hM = 3.4, laundry = true, dinding}) => {
   const t = frame / 30;
   const h = hM * PPM;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <rect x={-w / 2} y={-h} width={w} height={h} fill="#0c0f24" />
-      {Array.from({length: Math.floor(h / 74)}, (_, r) => (
-        <path key={r} d={`M${-w / 2} ${-h + 74 * (r + 1)} L${w / 2} ${-h + 74 * (r + 1)}`}
-          stroke="rgba(160,175,220,0.09)" strokeWidth="5" />
-      ))}
-      {Array.from({length: 14}, (_, i) => (
-        <path key={i} d={`M${-w / 2 + ((i * 97) % w)} ${-h + (i % 5) * 150} l0 74`}
-          stroke="rgba(160,175,220,0.08)" strokeWidth="5" />
-      ))}
+      {dinding ? <WallPattern x={-w / 2} y={-h} w={w} h={h} kind={dinding} /> : (<>
+        {Array.from({length: Math.floor(h / 74)}, (_, r) => (
+          <path key={r} d={`M${-w / 2} ${-h + 74 * (r + 1)} L${w / 2} ${-h + 74 * (r + 1)}`}
+            stroke="rgba(160,175,220,0.09)" strokeWidth="5" />
+        ))}
+        {Array.from({length: 14}, (_, i) => (
+          <path key={i} d={`M${-w / 2 + ((i * 97) % w)} ${-h + (i % 5) * 150} l0 74`}
+            stroke="rgba(160,175,220,0.08)" strokeWidth="5" />
+        ))}
+      </>)}
       <path d={`M${-w / 2} ${-h} L${w / 2} ${-h}`} stroke={RIM} strokeWidth="3.5" opacity="0.5" />
       <path d={`M${-w / 2 - 60} ${-h - 120} Q0 ${-h - 10} ${w / 2 + 60} ${-h - 90}`}
         stroke="#05060f" strokeWidth="7" fill="none" />
@@ -911,6 +983,161 @@ export const ShadowFigure: React.FC<XY & {opacity?: number; hover?: number; eyes
         <ellipse cx="22" cy="-432" rx="5" ry="3.4" />
         <ellipse cx="40" cy="-432" rx="5" ry="3.4" />
       </g>)}
+    </g>
+  );
+};
+
+/* ---------- PARAMETERISASI TEMPAT (2026-12-19) ---------- */
+/* Papan nama tempat: tiang 1,7 m + papan berayun berisi teks episode
+   (identitas tempat: studio foto, makam keluarga, pendapa, warung...).
+   Origin tengah tanah. text maks ±28 huruf (divalidasi schema).
+   variant tiang (berdiri di tanah) / dinding (plakat tanpa tiang,
+   origin tengah papan). */
+export const PapanNama: React.FC<XY & {text: string; variant?: 'tiang' | 'dinding'; lit?: number}> =
+({x, y = GROUND, s = 1, frame = 0, text, variant = 'tiang', lit = 1}) => {
+  const sway = Math.sin(frame / 30 * 1.4 + x) * 2.2;
+  const w = Math.max(230, text.length * 24 + 52), h = 66;
+  const board = (
+    <g transform={`rotate(${variant === 'tiang' ? sway : 0} 0 ${variant === 'tiang' ? -1.7 * PPM : 0})`}>
+      {variant === 'tiang' && (<>
+        <path d={`M${-w / 2 + 52} ${-1.7 * PPM} V${-1.7 * PPM + 44} M${w / 2 - 52} ${-1.7 * PPM} V${-1.7 * PPM + 44}`}
+          stroke="#05070f" strokeWidth="7" />
+      </>)}
+      <rect x={-w / 2} y={variant === 'tiang' ? -1.7 * PPM + 44 : -h / 2} width={w} height={h} rx="9"
+        fill="#0d1024" stroke="rgba(255,214,130,0.45)" strokeWidth="3.5" />
+      <text x="0" y={(variant === 'tiang' ? -1.7 * PPM + 44 : -h / 2) + 45} textAnchor="middle"
+        fontFamily="Arial" fontWeight="900" fontSize={text.length > 15 ? 26 : 32} letterSpacing="2"
+        fill={lit > 0.05 ? '#ffd98a' : '#2a3050'}>{text}</text>
+    </g>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      {variant === 'tiang' && (<>
+        <ellipse cx="0" cy="8" rx="90" ry="13" fill="rgba(0,0,0,0.5)" />
+        <rect x="-13" y={-1.78 * PPM} width="26" height={1.78 * PPM} fill="#0c0f24" />
+        <rect x={-w / 2 - 18} y={-1.78 * PPM} width={w + 36} height="20" rx="8" fill="#0c0f24" />
+        <path d={`M-13 ${-1.78 * PPM} V0`} stroke={RIM} strokeWidth="3" opacity="0.5" />
+      </>)}
+      {board}
+    </g>
+  );
+};
+
+/* Rumpun bambu ±4,5 m: batang beruas melengkung + daun sempit berayun.
+   Origin tengah tanah. Vegetasi khas tepi sungai/makam tua. */
+export const BambuRumpun: React.FC<XY> = ({x, y = GROUND, s = 1, frame = 0}) => {
+  const t = frame / 30;
+  const stalks = [-120, -72, -26, 22, 70, 118];
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="10" rx="190" ry="16" fill="rgba(0,0,0,0.5)" />
+      {stalks.map((sx, i) => {
+        const hgt = (3.6 + (i % 3) * 0.55) * PPM;
+        const bend = sx * 0.55 + Math.sin(t * 0.9 + i * 1.6) * 13;
+        return (<g key={i}>
+          <path d={`M${sx} 0 C${sx + bend * 0.2} ${-hgt * 0.45} ${sx + bend * 0.7} ${-hgt * 0.8} ${sx + bend} ${-hgt}`}
+            stroke="#0a0d1e" strokeWidth={i % 2 ? 19 : 24} fill="none" strokeLinecap="round" />
+          {[0.24, 0.46, 0.68, 0.88].map((f, j) => (
+            <path key={j} d={`M${sx + bend * f * f - 13} ${-hgt * f} H${sx + bend * f * f + 13}`}
+              stroke="rgba(255,214,130,0.30)" strokeWidth="5" />))}
+          {[0.62, 0.8, 0.97].map((f, j) => {
+            const px = sx + bend * f * f, py = -hgt * f;
+            const dir = (i + j) % 2 ? 1 : -1;
+            return <path key={`d${j}`} fill={NEAR}
+              d={`M${px} ${py} C${px + dir * 74} ${py - 34} ${px + dir * 138} ${py - 26} ${px + dir * 172} ${py + 12}
+                  C${px + dir * 116} ${py + 20} ${px + dir * 52} ${py + 14} ${px} ${py} Z`} />;
+          })}
+        </g>);
+      })}
+    </g>
+  );
+};
+
+/* Pohon aren/enau ±7 m: batang berijuk, pelepah melengkung, tandan buah.
+   Origin tengah tanah. Vegetasi khas kebun gula aren. */
+export const ArenTree: React.FC<XY> = ({x, y = GROUND, s = 1, frame = 0}) => {
+  const t = frame / 30;
+  const sway = Math.sin(t * 0.8 + x) * 1.5;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="10" rx="150" ry="16" fill="rgba(0,0,0,0.5)" />
+      <path d="M-30 0 C-20 -420 -8 -820 8 -1120 L40 -1120 C30 -800 34 -400 44 0 Z" fill="#0a0d1e" />
+      {Array.from({length: 9}, (_, i) => (
+        <path key={i} d={`M${-24 + (i % 3) * 8} ${-140 - i * 108} q34 20 66 4`}
+          stroke="rgba(160,175,220,0.16)" strokeWidth="7" fill="none" />))}
+      <g transform={`rotate(${sway} 24 -1120)`}>
+        {[-168, -128, -88, -44, 0, 44, 88, 128, 168].map((a, i) => (
+          <path key={i} transform={`rotate(${a} 24 -1120)`} fill={NEAR}
+            d="M24 -1120 C190 -1190 360 -1180 500 -1080 C360 -1044 180 -1052 24 -1088 Z" />))}
+        {/* tandan buah aren menggantung */}
+        <path d="M6 -1108 q-16 84 4 150" stroke="#0a0d1e" strokeWidth="12" fill="none" />
+        {Array.from({length: 12}, (_, i) => (
+          <circle key={i} cx={-6 + (i % 3) * 20} cy={-1036 + Math.floor(i / 3) * 30} r="14" fill="#141836" />))}
+      </g>
+    </g>
+  );
+};
+
+/* Set gamelan pendapa: gong ageng berbingkai + bonang + kendang.
+   Origin tengah tanah. Penanda ruang dalang/pendapa (Wayang). */
+export const GamelanSet: React.FC<XY> = ({x, y = GROUND, s = 1, frame = 0}) => {
+  const t = frame / 30;
+  const gongSway = Math.sin(t * 0.9) * 1.6;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="8" rx="270" ry="16" fill="rgba(0,0,0,0.5)" />
+      {/* bingkai gong */}
+      <rect x="-238" y={-1.9 * PPM} width="30" height={1.9 * PPM} fill="#0c0f24" />
+      <rect x="-58" y={-1.9 * PPM} width="30" height={1.9 * PPM} fill="#0c0f24" />
+      <rect x="-252" y={-1.98 * PPM} width="238" height="30" rx="8" fill="#10142c" />
+      <path d={`M-252 ${-1.98 * PPM} H-14`} stroke={RIM} strokeWidth="3.5" opacity="0.55" />
+      <g transform={`rotate(${gongSway} -133 ${-1.9 * PPM})`}>
+        <path d={`M-133 ${-1.9 * PPM} V${-1.62 * PPM}`} stroke="#232a52" strokeWidth="8" />
+        <circle cx="-133" cy={-1.18 * PPM} r={0.44 * PPM} fill="#141836" />
+        <circle cx="-133" cy={-1.18 * PPM} r={0.44 * PPM} fill="none" stroke="rgba(255,214,130,0.45)" strokeWidth="5" />
+        <circle cx="-133" cy={-1.18 * PPM} r={0.3 * PPM} fill="none" stroke="rgba(160,175,220,0.25)" strokeWidth="5" />
+        <circle cx="-133" cy={-1.18 * PPM} r="30" fill="#232a52" />
+        <circle cx="-133" cy={-1.18 * PPM} r="13" fill={AMBER} opacity="0.75" />
+      </g>
+      {/* bonang: dua baris kenong di rancakan */}
+      <path d="M16 -96 L252 -96 L236 -34 L32 -34 Z" fill="#10142c" />
+      <rect x="28" y="-34" width="22" height="34" fill="#0c0f24" />
+      <rect x="218" y="-34" width="22" height="34" fill="#0c0f24" />
+      {[0, 1].map((r) => [0, 1, 2, 3, 4].map((c) => (
+        <g key={`${r}-${c}`}>
+          <ellipse cx={58 + c * 42 + r * 12} cy={-104 - r * 30} rx="24" ry="13" fill="#1a1e38" />
+          <circle cx={58 + c * 42 + r * 12} cy={-112 - r * 30} r="8" fill={AMBER} opacity="0.55" />
+        </g>)))}
+      {/* kendang rebah */}
+      <path d="M60 -8 C40 -52 84 -84 138 -78 C196 -72 226 -40 214 -8 Z" fill="#0d1126" />
+      <ellipse cx="72" cy="-44" rx="15" ry="32" fill="#232a52" />
+      <path d="M86 -72 L200 -64 M84 -20 L202 -26" stroke="rgba(255,214,130,0.28)" strokeWidth="5" />
+    </g>
+  );
+};
+
+/* Etalase foto studio: papan pajang foto cetak + lampu kecil.
+   Origin tengah tanah. Identitas gang studio foto (Memotret). */
+export const EtalaseFoto: React.FC<XY & {lit?: number}> =
+({x, y = GROUND, s = 1, frame = 0, lit = 1}) => {
+  const flick = lit * (0.92 + 0.08 * Math.sin(frame / 30 * 8));
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="8" rx="190" ry="15" fill="rgba(0,0,0,0.5)" />
+      {lit > 0 && <ellipse cx="0" cy={-1.35 * PPM} rx="300" ry="270" fill="url(#glow)" opacity={0.6 * flick} />}
+      <rect x="-168" y={-2.15 * PPM} width="336" height={2.15 * PPM} fill="#10142c" />
+      <rect x="-168" y={-2.15 * PPM} width="336" height={2.15 * PPM} fill="none"
+        stroke="rgba(255,214,130,0.40)" strokeWidth="5" />
+      <rect x="-186" y={-2.3 * PPM} width="372" height="34" rx="8" fill="#0c0f24" />
+      {/* lampu etalase */}
+      <circle cx="0" cy={-2.02 * PPM} r="15" fill={AMBER} opacity={0.4 + 0.6 * flick} />
+      {/* deret foto pajang */}
+      {[0, 1, 2].map((r) => [0, 1, 2].map((c) => (
+        <PhotoPrint key={`${r}-${c}`} x={-104 + c * 104} y={-1.68 * PPM + r * 148} s={0.58}
+          variant={(r * 3 + c) % 3 === 1 ? 'keluarga' : (r + c) % 2 ? 'jendela-kosong' : 'jendela-menyala'}
+          rot={(r + c) % 2 ? 2 : -2} />)))}
+      <path d={`M-168 ${-0.42 * PPM} H168`} stroke="rgba(160,175,220,0.18)" strokeWidth="6" />
+      <rect x="-150" y={-0.36 * PPM} width="300" height={0.36 * PPM} fill="#0c0f24" />
     </g>
   );
 };

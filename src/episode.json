@@ -8,210 +8,524 @@
   {
    "background": "gang-kampung",
    "camera": "kamera-masuk",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 0.55
-   },
    "characters": [
     {
      "variant": "pemuda",
-     "headStyle": "spiky",
-     "outfit": "celana",
      "x": 400,
-     "pose": "pegang-dua"
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana"
     }
    ],
    "props": [
     {
      "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
+     "x": 495,
+     "y": 1337,
      "s": 0.78,
      "state": {
+      "flash": 0,
       "strap": false
      }
     }
    ],
-   "durationSec": 4.109
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 4.309,
+   "cameraOptions": {
+    "fromScale": 0.7,
+    "toScale": 1.22,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
   },
   {
    "background": "rumah-jalan-malam",
    "camera": "tracking",
-   "bgOptions": {
-    "lit": 0.9
-   },
    "characters": [
     {
      "variant": "pemuda",
+     "x": 470,
+     "pose": "bawa",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 430,
-     "pose": "bawa",
      "action": "jalan"
     }
    ],
    "props": [
     {
      "id": "kamera-analog",
-     "x": 0,
-     "attach": "tangan-dekat",
-     "attachTo": 0,
-     "s": 0.8,
+     "x": 576,
+     "y": 1453,
+     "s": 0.72,
      "state": {
-      "strap": false
+      "flash": 0,
+      "strap": true
+     }
+    },
+    {
+     "id": "house",
+     "x": 170,
+     "y": 1580,
+     "s": 0.5,
+     "state": {
+      "lit": false
      }
     },
     {
      "id": "street-lamp",
-     "x": 880,
+     "x": 910,
+     "y": 1580,
      "s": 0.9
     }
    ],
-   "durationSec": 9.9
-  },
-  {
-   "background": "kampung-warung",
-   "camera": "push-in",
    "bgOptions": {
-    "lit": 0.9
-   },
-   "characters": [
-    {
-     "variant": "pemuda",
-     "headStyle": "spiky",
-     "outfit": "celana",
-     "x": 380,
-     "pose": "pegang-dua"
+    "lit": 0.9,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "genteng",
+     "dinding": "bata"
     },
-    {
-     "variant": "perempuan",
-     "headStyle": "kerudung",
-     "outfit": "sinjang",
-     "x": 760,
-     "pose": "menunjuk",
+    "pohonUtama": "aren",
+    "vegetasi": "semak",
+    "pagar": "besi",
+    "layout": {
      "flip": true
     }
-   ],
-   "props": [
-    {
-     "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 0.78,
-     "state": {
-      "strap": false
-     }
-    }
-   ],
-   "durationSec": 11.195
+   },
+   "durationSec": 5.404,
+   "cameraOptions": {
+    "fromScale": 1.22,
+    "toScale": 0.76,
+    "trackX": -160,
+    "foreground": "daun"
+   }
   },
   {
    "background": "gang-kampung",
    "camera": "kamera-masuk",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 0.85
-   },
    "characters": [
     {
      "variant": "pemuda",
+     "x": 380,
+     "pose": "menunjuk",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 400,
-     "pose": "pegang-dua"
+     "look": 1
     }
    ],
    "props": [
     {
      "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
+     "x": 376,
+     "y": 1425,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 0.25,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 4.496,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.18,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "kampung-warung",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 340,
+     "pose": "berdiri",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "armNear": "free"
+    },
+    {
+     "variant": "perempuan",
+     "x": 760,
+     "pose": "menunjuk",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "flip": true,
+     "scale": 1.05
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 309,
+     "y": 1423,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 0.9,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "genteng",
+     "dinding": "papan"
+    },
+    "vegetasi": "pisang",
+    "pagar": "bambu",
+    "papanNama": "WARUNG BU MINAH",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 6.774,
+   "cameraOptions": {
+    "fromScale": 1.18,
+    "toScale": 0.72,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "kampung-warung",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 420,
+     "pose": "berdiri",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "armNear": "open",
+     "scale": 1.05
+    },
+    {
+     "variant": "perempuan",
+     "x": 800,
+     "pose": "berdiri",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "flip": true,
+     "armNear": "free"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 389,
+     "y": 1423,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 0.9,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "genteng",
+     "dinding": "papan"
+    },
+    "vegetasi": "pisang",
+    "pagar": "bambu",
+    "papanNama": "WARUNG BU MINAH",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 4.421,
+   "cameraOptions": {
+    "fromScale": 0.72,
+    "toScale": 1.26,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 495,
+     "y": 1337,
      "s": 0.78,
      "state": {
+      "flash": 0.35,
       "strap": false
      }
     },
     {
      "id": "kilat",
-     "x": 570,
-     "y": 1140,
-     "s": 0.32,
+     "x": 575,
+     "y": 1300,
+     "s": 0.18,
      "state": {
-      "level": 0.7
+      "level": 0.85
      }
     }
    ],
-   "durationSec": 10.646
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.708,
+   "cameraOptions": {
+    "fromScale": 1.26,
+    "toScale": 0.78,
+    "foreground": "daun"
+   }
   },
   {
    "background": "gang-kampung",
-   "camera": "push-in",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 0.95
-   },
+   "camera": "kamera-masuk",
    "characters": [
     {
      "variant": "pemuda",
+     "x": 360,
+     "pose": "pegang-dua",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 420,
-     "pose": "menunjuk"
-    }
-   ],
-   "props": [
-    {
-     "id": "kamera-analog",
-     "x": 0,
-     "attach": "tangan-jauh",
-     "attachTo": 0,
-     "s": 0.78,
-     "state": {
-      "strap": false
-     }
-    }
-   ],
-   "durationSec": 4.844
-  },
-  {
-   "background": "interior-kamar",
-   "camera": "push-in",
-   "bgOptions": {
-    "darkroom": true,
-    "lit": 1
-   },
-   "characters": [
-    {
-     "variant": "pemuda",
-     "headStyle": "spiky",
-     "outfit": "celana",
-     "x": 400,
-     "pose": "pegang-dua"
+     "headTilt": 0.5
     }
    ],
    "props": [
     {
      "id": "foto-cetak",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 1.0,
+     "x": 600,
+     "y": 1310,
+     "s": 1.35,
      "state": {
+      "variant": "jendela-menyala"
+     },
+     "rot": 0
+    },
+    {
+     "id": "kamera-analog",
+     "x": 285,
+     "y": 1430,
+     "s": 0.6,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 4.738,
+   "cameraOptions": {
+    "fromScale": 0.78,
+    "toScale": 1.2,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "menunjuk",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 396,
+     "y": 1425,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "magrib",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.044,
+   "cameraOptions": {
+    "fromScale": 1.2,
+    "toScale": 0.7,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "tracking",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 430,
+     "pose": "bawa",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "action": "jalan"
+    }
+   ],
+   "props": [
+    {
+     "id": "rol-film",
+     "x": 520,
+     "y": 1427,
+     "s": 0.95
+    }
+   ],
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 1,
+    "doorOpen": 0.7,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 4.313,
+   "cameraOptions": {
+    "fromScale": 0.7,
+    "toScale": 1.22,
+    "trackX": -160,
+    "foreground": "bingkai-pintu"
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 350,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 610,
+     "y": 1300,
+     "s": 1.5,
+     "state": {
+      "variant": "jendela-menyala"
+     },
+     "rot": 0
+    },
+    {
+     "id": "tali-foto",
+     "x": 540,
+     "y": 1010,
+     "s": 1,
+     "state": {
+      "w": 780,
       "variant": "jendela-menyala"
      }
     },
     {
-     "id": "rol-film",
-     "x": 780,
-     "y": 1330,
-     "s": 0.9
-    },
-    {
      "id": "meja-kursi",
-     "x": 820,
+     "x": 850,
      "y": 1580,
      "s": 0.85,
      "state": {
@@ -219,257 +533,809 @@
      }
     }
    ],
-   "durationSec": 14.287
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 1,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 5.662,
+   "cameraOptions": {
+    "fromScale": 1.22,
+    "toScale": 0.76
+   }
   },
   {
    "background": "interior-kamar",
    "camera": "kamera-masuk",
-   "bgOptions": {
-    "darkroom": true,
-    "lit": 0.9
-   },
    "characters": [
     {
      "variant": "pemuda",
+     "x": 360,
+     "pose": "menunjuk",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 380,
-     "pose": "pegang-dua"
+     "look": 1
     }
    ],
    "props": [
     {
      "id": "foto-cetak",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 1.1,
+     "x": 720,
+     "y": 1240,
+     "s": 1.35,
      "state": {
-      "variant": "dari-dalam"
-     }
+      "variant": "jendela-menyala"
+     },
+     "rot": 0
     },
     {
      "id": "rol-film",
-     "x": 820,
-     "y": 1330,
+     "x": 640,
+     "y": 1460,
      "s": 0.85
-    }
-   ],
-   "threats": [
+    },
     {
-     "x": 900,
-     "opacity": 0.32,
-     "scale": 0.9,
-     "eyes": false,
-     "longHair": false
+     "id": "tali-foto",
+     "x": 540,
+     "y": 1010,
+     "s": 1,
+     "state": {
+      "w": 780,
+      "variant": "jendela-menyala"
+     }
     }
    ],
-   "durationSec": 9.532
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.95,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 4.312,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.18
+   }
   },
   {
-   "background": "gang-kampung",
-   "camera": "pan",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 1
-   },
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
    "characters": [
     {
      "variant": "pemuda",
+     "x": 380,
+     "pose": "pegang-dua",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 360,
-     "pose": "pegang-dua"
-    },
-    {
-     "variant": "perempuan",
-     "headStyle": "kerudung",
-     "outfit": "sinjang",
-     "x": 770,
-     "pose": "menunjuk",
-     "flip": true
+     "scale": 0.95
     }
    ],
    "props": [
     {
-     "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 0.78,
+     "id": "foto-cetak",
+     "x": 630,
+     "y": 1210,
+     "s": 2.1,
      "state": {
-      "strap": false
-     }
+      "variant": "dari-dalam"
+     },
+     "rot": 0
     }
    ],
-   "durationSec": 16.252
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.9,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 5.354,
+   "cameraOptions": {
+    "fromScale": 1.18,
+    "toScale": 0.72,
+    "rackFocus": true
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 350,
+     "pose": "menunjuk",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "look": 1,
+     "headTilt": 0.4
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 730,
+     "y": 1220,
+     "s": 1.6,
+     "state": {
+      "variant": "dari-dalam"
+     },
+     "rot": 0
+    }
+   ],
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.9,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 4.178,
+   "cameraOptions": {
+    "fromScale": 0.72,
+    "toScale": 1.26
+   }
   },
   {
    "background": "gang-kampung",
    "camera": "tracking",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 0.9
-   },
    "characters": [
     {
      "variant": "pemuda",
+     "x": 400,
+     "pose": "bawa",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 420,
-     "pose": "pegang-dua"
+     "action": "jalan"
     }
    ],
    "props": [
     {
      "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 0.78,
+     "x": 506,
+     "y": 1453,
+     "s": 0.72,
      "state": {
-      "strap": false
+      "flash": 0,
+      "strap": true
      }
     },
     {
-     "id": "rol-film",
-     "x": 760,
-     "y": 1500,
-     "s": 0.8
+     "id": "street-lamp",
+     "x": 220,
+     "y": 1580,
+     "s": 0.85
     }
    ],
-   "durationSec": 10.024
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.492,
+   "cameraOptions": {
+    "fromScale": 1.26,
+    "toScale": 0.78,
+    "trackX": -160,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 340,
+     "pose": "berdiri",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "armNear": "free"
+    },
+    {
+     "variant": "perempuan",
+     "x": 780,
+     "pose": "menunjuk",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "flip": true,
+     "scale": 1.05
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 309,
+     "y": 1423,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.354,
+   "cameraOptions": {
+    "fromScale": 0.78,
+    "toScale": 1.2,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
   },
   {
    "background": "gang-kampung",
    "camera": "kamera-keluar",
-   "bgOptions": {
-    "lit": 0.12,
-    "windowFigure": 0
-   },
    "characters": [
     {
      "variant": "pemuda",
+     "x": 400,
+     "pose": "menunjuk",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 420,
-     "pose": "pegang-dua"
+     "look": 1
+    },
+    {
+     "variant": "perempuan",
+     "x": 820,
+     "pose": "berdiri",
+     "headStyle": "kerudung",
+     "outfit": "sinjang",
+     "flip": true,
+     "armNear": "free"
     }
    ],
    "props": [
     {
      "id": "kamera-analog",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 0.78,
+     "x": 396,
+     "y": 1425,
+     "s": 0.66,
      "state": {
-      "strap": false
-     }
-    },
-    {
-     "id": "kilat",
-     "x": 580,
-     "y": 1120,
-     "s": 0.45,
-     "state": {
-      "level": 0.9
+      "flash": 0,
+      "strap": true
      }
     }
    ],
-   "durationSec": 8.822
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.406,
+   "cameraOptions": {
+    "fromScale": 1.2,
+    "toScale": 0.7,
+    "foreground": "daun"
+   }
   },
   {
-   "background": "interior-kamar",
-   "camera": "push-in",
-   "bgOptions": {
-    "darkroom": true,
-    "lit": 0.95
-   },
+   "background": "gang-kampung",
+   "camera": "tracking",
    "characters": [
     {
      "variant": "pemuda",
+     "x": 420,
+     "pose": "bawa",
      "headStyle": "spiky",
      "outfit": "celana",
-     "x": 400,
-     "pose": "pegang-dua"
+     "action": "jalan"
     }
    ],
    "props": [
     {
-     "id": "foto-cetak",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 1.0,
+     "id": "kamera-analog",
+     "x": 526,
+     "y": 1453,
+     "s": 0.72,
      "state": {
-      "variant": "jendela-kosong"
+      "flash": 0,
+      "strap": true
      }
     },
     {
      "id": "rol-film",
      "x": 790,
-     "y": 1330,
-     "s": 0.9
+     "y": 1390,
+     "s": 1.15
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 4.814,
+   "cameraOptions": {
+    "fromScale": 0.7,
+    "toScale": 1.22,
+    "trackX": -160,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 495,
+     "y": 1337,
+     "s": 0.78,
+     "state": {
+      "flash": 0.35,
+      "strap": false
+     }
+    },
+    {
+     "id": "kilat",
+     "x": 575,
+     "y": 1300,
+     "s": 0.18,
+     "state": {
+      "level": 0.85
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.01,
+   "cameraOptions": {
+    "fromScale": 1.22,
+    "toScale": 0.76,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana"
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 495,
+     "y": 1337,
+     "s": 0.78,
+     "state": {
+      "flash": 0.45,
+      "strap": false
+     }
+    },
+    {
+     "id": "kilat",
+     "x": 585,
+     "y": 1290,
+     "s": 0.25,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 0.05,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.28,
+   "cameraOptions": {
+    "fromScale": 0.76,
+    "toScale": 1.18,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "menunjuk",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 396,
+     "y": 1425,
+     "s": 0.66,
+     "state": {
+      "flash": 0,
+      "strap": true
+     }
+    }
+   ],
+   "bgOptions": {
+    "lit": 0.05,
+    "windowFigure": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 3.742,
+   "cameraOptions": {
+    "fromScale": 1.18,
+    "toScale": 0.72,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 400,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "headTilt": 0.5
+    }
+   ],
+   "props": [
+    {
+     "id": "rol-film",
+     "x": 495,
+     "y": 1337,
+     "s": 1.05
     },
     {
      "id": "meja-kursi",
      "x": 820,
      "y": 1580,
-     "s": 0.85,
+     "s": 0.9,
      "state": {
       "variant": "nampan"
      }
     }
    ],
-   "durationSec": 14.622
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.95,
+    "doorOpen": 0,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 4.507,
+   "cameraOptions": {
+    "fromScale": 0.72,
+    "toScale": 1.26
+   }
   },
   {
    "background": "interior-kamar",
-   "camera": "kamera-masuk",
-   "bgOptions": {
-    "darkroom": true,
-    "lit": 1
-   },
+   "camera": "kamera-keluar",
    "characters": [
     {
      "variant": "pemuda",
+     "x": 370,
+     "pose": "pegang-dua",
      "headStyle": "spiky",
-     "outfit": "celana",
-     "x": 380,
-     "pose": "pegang-dua"
+     "outfit": "celana"
     }
    ],
    "props": [
     {
      "id": "foto-cetak",
-     "x": 0,
-     "attach": "dua-tangan",
-     "attachTo": 0,
-     "s": 1.15,
+     "x": 630,
+     "y": 1210,
+     "s": 1.95,
+     "state": {
+      "variant": "jendela-kosong"
+     },
+     "rot": 0
+    }
+   ],
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.95,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 5.628,
+   "cameraOptions": {
+    "fromScale": 1.26,
+    "toScale": 0.78
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-masuk",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 350,
+     "pose": "menunjuk",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "look": 1
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 730,
+     "y": 1230,
+     "s": 1.5,
+     "state": {
+      "variant": "jendela-kosong"
+     },
+     "rot": 0
+    }
+   ],
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 0.95,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 4.287,
+   "cameraOptions": {
+    "fromScale": 0.78,
+    "toScale": 1.2
+   }
+  },
+  {
+   "background": "interior-kamar",
+   "camera": "kamera-keluar",
+   "characters": [
+    {
+     "variant": "pemuda",
+     "x": 380,
+     "pose": "pegang-dua",
+     "headStyle": "spiky",
+     "outfit": "celana",
+     "scale": 0.95
+    }
+   ],
+   "props": [
+    {
+     "id": "foto-cetak",
+     "x": 630,
+     "y": 1210,
+     "s": 2.1,
      "state": {
       "variant": "sosok-di-jendela"
-     }
+     },
+     "rot": 0
     }
    ],
-   "threats": [
-    {
-     "x": 905,
-     "opacity": 0.5,
-     "scale": 0.95,
-     "eyes": false,
-     "longHair": false
-    }
-   ],
-   "durationSec": 6.022
+   "bgOptions": {
+    "darkroom": true,
+    "lit": 1,
+    "arsitektur": {
+     "dinding": "bata",
+     "lantai": "semen"
+    },
+    "interior": {
+     "ranjang": false,
+     "meja": "nampan",
+     "foto": "tanpa",
+     "jam": false,
+     "sesaji": false,
+     "pintu": "kanan",
+     "jendela": "tanpa",
+     "taliFoto": true
+    },
+    "papanNama": "KAMAR GELAP",
+    "papanNamaPosisi": "kiri"
+   },
+   "durationSec": 6.022,
+   "cameraOptions": {
+    "fromScale": 1.2,
+    "toScale": 0.7,
+    "rackFocus": true
+   }
   },
   {
    "background": "gang-kampung",
-   "camera": "kamera-keluar",
-   "bgOptions": {
-    "lit": 1,
-    "windowFigure": 1
-   },
+   "camera": "kamera-masuk",
    "characters": [],
    "props": [
     {
@@ -478,20 +1344,93 @@
      "y": 1510,
      "s": 0.9,
      "state": {
+      "flash": 0,
       "strap": false
      }
-    }
-   ],
-   "threats": [
+    },
     {
-     "x": 880,
-     "opacity": 0.55,
-     "scale": 1.0,
-     "eyes": false,
-     "longHair": false
+     "id": "rol-film",
+     "x": 600,
+     "y": 1520,
+     "s": 0.8
     }
    ],
-   "durationSec": 17.6783
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 1,
+    "doorOpen": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 5.782,
+   "cameraOptions": {
+    "fromScale": 0.7,
+    "toScale": 1.22,
+    "rackFocus": true,
+    "foreground": "daun"
+   }
+  },
+  {
+   "background": "gang-kampung",
+   "camera": "kamera-keluar",
+   "characters": [],
+   "props": [
+    {
+     "id": "kamera-analog",
+     "x": 430,
+     "y": 1510,
+     "s": 0.9,
+     "state": {
+      "flash": 0,
+      "strap": false
+     }
+    },
+    {
+     "id": "foto-cetak",
+     "x": 660,
+     "y": 1490,
+     "s": 0.9,
+     "state": {
+      "variant": "sosok-di-jendela"
+     },
+     "rot": -8
+    }
+   ],
+   "bgOptions": {
+    "lit": 1,
+    "windowFigure": 1,
+    "doorOpen": 0,
+    "waktu": "malam",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "bata"
+    },
+    "gang": {
+     "lebar": "lebar",
+     "jemuran": false,
+     "etalaseFoto": true
+    },
+    "vegetasi": "semak",
+    "papanNama": "STUDIO FOTO LAMA",
+    "papanNamaPosisi": "kanan"
+   },
+   "durationSec": 11.8963,
+   "cameraOptions": {
+    "fromScale": 1.22,
+    "toScale": 0.76,
+    "foreground": "daun"
+   }
   }
  ],
  "subtitles": [
