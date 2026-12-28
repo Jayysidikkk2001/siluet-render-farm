@@ -1,0 +1,2249 @@
+{
+ "title": "JANGAN JAWAB SAHUTAN ITU",
+ "region": "Hutan Damar Sungai Kepayang",
+ "handle": "@siluetmalamstories",
+ "hook": "Jangan jawab sahutan itu",
+ "audio": "mix.wav",
+ "scenes": [
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0,
+    "toScale": 1.1584,
+    "rackFocus": true
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 430,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "menoleh-belakang",
+     "progressFrom": 0.1,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 720,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 150,
+     "y": 1620,
+     "s": 1.05,
+     "state": {
+      "opacity": 0.6,
+      "eyes": true
+     }
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.452
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-keluar",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.1296,
+    "toScale": 0.9856
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 300,
+     "y": 1620,
+     "cameraScale": 1.012,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 470,
+     "moveFrom": 0.05,
+     "moveTo": 0.8
+    },
+    {
+     "spec": "damar",
+     "x": 560,
+     "y": 1620,
+     "cameraScale": 1.012,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 700,
+     "moveFrom": 0.05,
+     "moveTo": 0.8
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 760,
+     "y": 1620,
+     "cameraScale": 1.012,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 880,
+     "moveFrom": 0.05,
+     "moveTo": 0.8
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 2,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 1
+    }
+   ],
+   "threats": [],
+   "durationSec": 4.42
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.072,
+    "toScale": 1.216
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 420,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "damar",
+     "x": 700,
+     "y": 1620,
+     "cameraScale": 1.276,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "pohon-besar",
+     "x": 920,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.014
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "tracking",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0,
+    "toScale": 1.1008
+   },
+   "bgOptions": {
+    "waktu": "magrib",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 220,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 430,
+     "moveFrom": 0.05,
+     "moveTo": 0.85
+    },
+    {
+     "spec": "damar",
+     "x": 470,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 660,
+     "moveFrom": 0.05,
+     "moveTo": 0.85
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 690,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 860,
+     "moveFrom": 0.05,
+     "moveTo": 0.85
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 2,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 1
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.252
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0864,
+    "toScale": 1.216
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "semak",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-wiryo",
+     "x": 430,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "pak-darma",
+     "x": 700,
+     "y": 1620,
+     "cameraScale": 1.232,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 880,
+     "y": 1620,
+     "s": 1.1
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.677
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "tracking",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0144,
+    "toScale": 1.1152
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 300,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 520,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    },
+    {
+     "spec": "damar",
+     "x": 540,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 740,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 540,
+     "y": 1620,
+     "s": 1.3
+    },
+    {
+     "id": "perahu",
+     "x": 430,
+     "y": 1620,
+     "s": 1.15,
+     "xEnd": 700,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 1
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.711
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.036,
+    "toScale": 1.216
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 460,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "jongkok",
+     "progressFrom": 0.15,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 760,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 0
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.398
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.108,
+    "toScale": 1.2448
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 400,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.15,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "damar",
+     "x": 680,
+     "y": 1620,
+     "cameraScale": 1.276,
+     "pose": "berdiri",
+     "specAction": "berdiri-dari-jongkok",
+     "progressFrom": 0.3,
+     "progressTo": 0.75
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 1
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.416
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.144,
+    "toScale": 1.2736
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "semak",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 460,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "meraih",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "pak-darma",
+     "x": 730,
+     "y": 1620,
+     "cameraScale": 1.232,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 0
+    }
+   ],
+   "threats": [],
+   "durationSec": 2.925
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-keluar",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.216,
+    "toScale": 1.036
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 320,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "berhenti-mendadak",
+     "progressFrom": 0.1,
+     "progressTo": 0.45
+    },
+    {
+     "spec": "damar",
+     "x": 560,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "berhenti-mendadak",
+     "progressFrom": 0.15,
+     "progressTo": 0.5
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 780,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "berhenti-mendadak",
+     "progressFrom": 0.2,
+     "progressTo": 0.55
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 2,
+     "state": {
+      "level": 0.75
+     }
+    },
+    {
+     "id": "sosok-ancaman",
+     "x": 120,
+     "y": 1620,
+     "s": 0.95,
+     "state": {
+      "opacity": 0.4,
+      "eyes": true
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.054
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0,
+    "toScale": 1.1728,
+    "rackFocus": true
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 520,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "menoleh-kiri",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "pak-darma",
+     "x": 780,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 170,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "opacity": 0.65,
+      "eyes": true
+     },
+     "xEnd": 260,
+     "moveFrom": 0.2,
+     "moveTo": 0.9
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.944
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.1296,
+    "toScale": 1.2736
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 420,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "terkejut-mundur",
+     "xEnd": 340,
+     "moveFrom": 0.25,
+     "moveTo": 0.65
+    },
+    {
+     "spec": "pak-darma",
+     "x": 640,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 0
+    }
+   ],
+   "threats": [],
+   "durationSec": 4.736
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.216,
+    "toScale": 1.3456
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 430,
+     "y": 1620,
+     "cameraScale": 1.452,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.15,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "damar",
+     "x": 720,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "sosok-ancaman",
+     "x": 140,
+     "y": 1620,
+     "s": 1.0,
+     "state": {
+      "opacity": 0.5,
+      "eyes": true
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.28
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.072,
+    "toScale": 1.2448
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 480,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "memanggil",
+     "progressFrom": 0.1,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 790,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 180,
+     "y": 1620,
+     "s": 1.15,
+     "state": {
+      "opacity": 0.7,
+      "eyes": true
+     },
+     "xEnd": 300,
+     "moveFrom": 0.3,
+     "moveTo": 0.95
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 2.116
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "tracking",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.036,
+    "toScale": 1.144
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "semak",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 380,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "menoleh-kanan",
+     "progressFrom": 0.15,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 700,
+     "y": 1620,
+     "cameraScale": 1.276,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.154
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.144,
+    "toScale": 1.288
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-wiryo",
+     "x": 440,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "damar",
+     "x": 720,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "terkejut-mundur",
+     "xEnd": 640,
+     "moveFrom": 0.4,
+     "moveTo": 0.75
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.727
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0144,
+    "toScale": 1.2016,
+    "rackFocus": true
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-wiryo",
+     "x": 540,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "menoleh-kiri",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "damar",
+     "x": 820,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 200,
+     "y": 1620,
+     "s": 1.2,
+     "state": {
+      "opacity": 0.75,
+      "eyes": true
+     },
+     "xEnd": 340,
+     "moveFrom": 0.2,
+     "moveTo": 0.9
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.354
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.1584,
+    "toScale": 1.3168
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 430,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "menoleh-belakang",
+     "progressFrom": 0.15,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "pak-darma",
+     "x": 720,
+     "y": 1620,
+     "cameraScale": 1.276,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "pohon-besar",
+     "x": 180,
+     "y": 1620,
+     "s": 1.35
+    },
+    {
+     "id": "sosok-ancaman",
+     "x": 300,
+     "y": 1620,
+     "s": 1.15,
+     "state": {
+      "opacity": 0.7,
+      "eyes": true
+     }
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.51
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "tracking",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0576,
+    "toScale": 1.1584
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 360,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "menunjuk",
+     "progressFrom": 0.1,
+     "progressTo": 0.55
+    },
+    {
+     "spec": "damar",
+     "x": 640,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "meraih",
+     "progressFrom": 0.35,
+     "progressTo": 0.8
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 850,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 940,
+     "moveFrom": 0.3,
+     "moveTo": 0.9
+    }
+   ],
+   "props": [
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 2,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 1
+    }
+   ],
+   "threats": [],
+   "durationSec": 3.671
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.036,
+    "toScale": 1.216
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "semak",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 400,
+     "y": 1620,
+     "cameraScale": 1.364,
+     "pose": "berdiri",
+     "specAction": "meraih",
+     "progressFrom": 0.1,
+     "progressTo": 0.55
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 650,
+     "y": 1620,
+     "s": 1.35
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "basket",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-jauh",
+     "attachTo": 0
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.39
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0,
+    "toScale": 1.1872
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 540,
+     "y": 1620,
+     "cameraScale": 1.32,
+     "pose": "berdiri",
+     "specAction": "menoleh-kiri",
+     "progressFrom": 0.2,
+     "progressTo": 0.65
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 820,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 210,
+     "y": 1620,
+     "s": 1.25,
+     "state": {
+      "opacity": 0.8,
+      "eyes": true
+     },
+     "xEnd": 360,
+     "moveFrom": 0.2,
+     "moveTo": 0.9
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 9.205
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "tracking",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.0144,
+    "toScale": 1.1296
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 300,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "lari",
+     "xEnd": 560,
+     "moveFrom": 0.05,
+     "moveTo": 0.8
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 560,
+     "y": 1620,
+     "cameraScale": 1.188,
+     "pose": "berdiri",
+     "specAction": "lari",
+     "xEnd": 800,
+     "moveFrom": 0.05,
+     "moveTo": 0.8
+    },
+    {
+     "spec": "damar",
+     "x": 880,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "berhenti-mendadak",
+     "progressFrom": 0.3,
+     "progressTo": 0.65
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 540,
+     "y": 1620,
+     "s": 1.3
+    },
+    {
+     "id": "perahu",
+     "x": 760,
+     "y": 1620,
+     "s": 1.15
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 7.116
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "push-in",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.108,
+    "toScale": 1.2592
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-wiryo",
+     "x": 420,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "memanggil",
+     "progressFrom": 0.1,
+     "progressTo": 0.6
+    },
+    {
+     "spec": "damar",
+     "x": 800,
+     "y": 1620,
+     "cameraScale": 1.232,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 620,
+     "y": 1620,
+     "s": 1.25
+    },
+    {
+     "id": "perahu",
+     "x": 560,
+     "y": 1620,
+     "s": 1.15
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 2.81
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.072,
+    "toScale": 1.288,
+    "rackFocus": true
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "beringin",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 520,
+     "y": 1620,
+     "cameraScale": 1.496,
+     "pose": "berdiri",
+     "specAction": "sosok-diam-menatap"
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 230,
+     "y": 1620,
+     "s": 1.3,
+     "state": {
+      "opacity": 0.85,
+      "eyes": true
+     },
+     "xEnd": 380,
+     "moveFrom": 0.2,
+     "moveTo": 0.9
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 6.004
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-keluar",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.252,
+    "toScale": 1.036
+   },
+   "bgOptions": {
+    "waktu": "magrib",
+    "pohonUtama": "aren",
+    "vegetasi": "semak",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-wiryo",
+     "x": 430,
+     "y": 1620,
+     "cameraScale": 1.276,
+     "pose": "berdiri",
+     "specAction": "terkejut-mundur",
+     "xEnd": 330,
+     "moveFrom": 0.25,
+     "moveTo": 0.65
+    }
+   ],
+   "props": [
+    {
+     "id": "rumah-kampung",
+     "x": 780,
+     "y": 1620,
+     "s": 1.0,
+     "state": {
+      "wM": 5.5,
+      "lit": 0.8
+     }
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.515
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-keluar",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.108,
+    "toScale": 0.964
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "bambu",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": true,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "pak-darma",
+     "x": 360,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 560,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    },
+    {
+     "spec": "pak-wiryo",
+     "x": 600,
+     "y": 1620,
+     "cameraScale": 1.144,
+     "pose": "berdiri",
+     "specAction": "jalan",
+     "xEnd": 780,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    }
+   ],
+   "props": [
+    {
+     "id": "sungai",
+     "x": 540,
+     "y": 1620,
+     "s": 1.35
+    },
+    {
+     "id": "perahu",
+     "x": 430,
+     "y": 1620,
+     "s": 1.15,
+     "xEnd": 720,
+     "moveFrom": 0.1,
+     "moveTo": 0.85
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "obor",
+     "x": 0,
+     "s": 1.15,
+     "attach": "tangan-dekat",
+     "attachTo": 1,
+     "state": {
+      "level": 1
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 5.028
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-keluar",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 1.144,
+    "toScale": 0.9424
+   },
+   "bgOptions": {
+    "waktu": "magrib",
+    "pohonUtama": "beringin",
+    "vegetasi": "campur",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 760,
+     "y": 1620,
+     "cameraScale": 1.1,
+     "pose": "berdiri",
+     "specAction": "sosok-diam-menatap",
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "id": "rumah-kampung",
+     "x": 300,
+     "y": 1620,
+     "s": 0.95,
+     "state": {
+      "wM": 5.5,
+      "lit": 0.7
+     }
+    },
+    {
+     "id": "sosok-ancaman",
+     "x": 620,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "opacity": 0.6,
+      "eyes": true
+     }
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    }
+   ],
+   "threats": [],
+   "durationSec": 8.455
+  },
+  {
+   "background": "kebun-pohon",
+   "camera": "kamera-masuk",
+   "cameraOptions": {
+    "focusX": 50,
+    "focusY": 60,
+    "fromScale": 0.9856,
+    "toScale": 1.216
+   },
+   "bgOptions": {
+    "waktu": "malam",
+    "pohonUtama": "aren",
+    "vegetasi": "aren",
+    "pagar": "tanpa",
+    "lit": 0,
+    "layout": {
+     "flip": false,
+     "geserX": 0
+    }
+   },
+   "characters": [
+    {
+     "spec": "damar",
+     "x": 500,
+     "y": 1620,
+     "cameraScale": 1.408,
+     "pose": "berdiri",
+     "specAction": "menoleh-belakang",
+     "progressFrom": 0.15,
+     "progressTo": 0.65
+    }
+   ],
+   "props": [
+    {
+     "id": "sosok-ancaman",
+     "x": 190,
+     "y": 1620,
+     "s": 1.3,
+     "state": {
+      "opacity": 0.85,
+      "eyes": true
+     },
+     "xEnd": 350,
+     "moveFrom": 0.25,
+     "moveTo": 0.95
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1620,
+     "s": 1.1,
+     "state": {
+      "w": 1200,
+      "density": 0.8
+     }
+    },
+    {
+     "id": "semak-foreground",
+     "x": 90,
+     "y": 1620,
+     "s": 1.2
+    }
+   ],
+   "threats": [],
+   "durationSec": 8.424
+  }
+ ],
+ "subtitles": [
+  {
+   "speaker": "NARATOR",
+   "text": "Jangan jawab sahutan itu.",
+   "fromSec": 0.0,
+   "durationSec": 3.452
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di hutan damar Sungai Kepayang, suara bisa meniru siapa saja.",
+   "fromSec": 3.452,
+   "durationSec": 4.42
+  },
+  {
+   "speaker": "PAK LONG",
+   "text": "Kalau namamu disahut dari gelap, diam. Jangan sesekali menjawab.",
+   "fromSec": 7.872,
+   "durationSec": 5.014
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Malam itu Pak Long membawa Rudi dan Atan mencari rotan, karena harganya naik sebelum musim hujan.",
+   "fromSec": 12.886,
+   "durationSec": 6.252
+  },
+  {
+   "speaker": "ATAN",
+   "text": "Rotannya di seberang sungai, Long. Obor kita tinggal satu.",
+   "fromSec": 19.138,
+   "durationSec": 3.677
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Mereka menyeberang memakai rakit bambu, lalu masuk jalur damar yang tidak ada di peta kampung.",
+   "fromSec": 22.815,
+   "durationSec": 5.711
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Di tengah jalur, Rudi memungut batu hitam licin sebesar telur ayam.",
+   "fromSec": 28.526,
+   "durationSec": 5.398
+  },
+  {
+   "speaker": "PAK LONG",
+   "text": "Letakkan, Rudi. Benda ganjil di hutan jangan dibawa pulang.",
+   "fromSec": 33.924,
+   "durationSec": 3.416
+  },
+  {
+   "speaker": "RUDI",
+   "text": "Cuma batu, Long. Buat pemberat keranjang.",
+   "fromSec": 37.34,
+   "durationSec": 2.925
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Karena batu itu masuk keranjang, hutan mendadak sunyi. Serangga pun berhenti.",
+   "fromSec": 40.265,
+   "durationSec": 6.054
+  },
+  {
+   "speaker": "SAHUTAN",
+   "text": "Rudi... Rudi, ke sini...",
+   "fromSec": 46.319,
+   "durationSec": 6.944
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Suara itu suara Pak Long. Tapi Pak Long berdiri tepat di samping Rudi.",
+   "fromSec": 53.263,
+   "durationSec": 4.736
+  },
+  {
+   "speaker": "PAK LONG",
+   "text": "Diam. Jangan jawab. Itu bukan aku.",
+   "fromSec": 57.999,
+   "durationSec": 3.28
+  },
+  {
+   "speaker": "RUDI",
+   "text": "Iya, Long! Aku di sini!",
+   "fromSec": 61.279,
+   "durationSec": 2.116
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Rudi menjawab karena mengira Atan tersesat di belakang. Padahal Atan memegang obor di depannya.",
+   "fromSec": 63.395,
+   "durationSec": 6.154
+  },
+  {
+   "speaker": "ATAN",
+   "text": "Aku di sini, Rud. Yang kau jawab itu siapa?",
+   "fromSec": 69.549,
+   "durationSec": 3.727
+  },
+  {
+   "speaker": "SAHUTAN",
+   "text": "Atan... Atan, tunggu aku...",
+   "fromSec": 73.276,
+   "durationSec": 5.354
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sahutan berikutnya memakai suara Rudi sendiri, dan datang dari pohon yang lebih dekat.",
+   "fromSec": 78.63,
+   "durationSec": 5.51
+  },
+  {
+   "speaker": "PAK LONG",
+   "text": "Buang batu itu sekarang. Lari ikut obor, jangan menoleh.",
+   "fromSec": 84.14,
+   "durationSec": 3.671
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Rudi melempar batu ke sungai. Batu itu tidak tenggelam. Ia mengapung melawan arus.",
+   "fromSec": 87.811,
+   "durationSec": 6.39
+  },
+  {
+   "speaker": "SAHUTAN",
+   "text": "Pak Long... Pak Long, ini Rudi...",
+   "fromSec": 94.201,
+   "durationSec": 9.205
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Mereka lari sampai rakit. Di seberang, lampu kampung terlihat. Tapi Rudi tertinggal di tepi sungai.",
+   "fromSec": 103.406,
+   "durationSec": 7.116
+  },
+  {
+   "speaker": "ATAN",
+   "text": "Rud! Naik! Cepat naik!",
+   "fromSec": 110.522,
+   "durationSec": 2.81
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Rudi yang asli berdiri membeku. Mulutnya bergerak, tapi suaranya tidak keluar.",
+   "fromSec": 113.332,
+   "durationSec": 6.004
+  },
+  {
+   "speaker": "SAHUTAN",
+   "text": "Aku sudah pulang, Atan. Buka pintunya...",
+   "fromSec": 119.336,
+   "durationSec": 5.515
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Rakit berangkat tanpa Rudi, karena suara Rudi sudah lebih dulu sampai di kampung.",
+   "fromSec": 124.851,
+   "durationSec": 5.028
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Sejak malam itu, tiap magrib, suara Rudi memanggil nama orang kampung satu per satu dari arah hutan.",
+   "fromSec": 129.879,
+   "durationSec": 8.455
+  },
+  {
+   "speaker": "NARATOR",
+   "text": "Kalau namamu dipanggil dari gelap, kamu jawab atau kamu diam? Kirim ke teman yang suka menjawab panggilan malam.",
+   "fromSec": 138.334,
+   "durationSec": 8.424
+  }
+ ]
+}
