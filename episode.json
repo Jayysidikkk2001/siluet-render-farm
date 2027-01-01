@@ -93,16 +93,16 @@
    "characters": [
     {
      "spec": "laras",
-     "x": 330,
+     "x": 300,
      "y": 1620,
-     "cameraScale": 1.05,
+     "cameraScale": 1.3,
      "pose": "berdiri"
     },
     {
      "spec": "damar",
-     "x": 300,
+     "x": 260,
      "y": 1620,
-     "cameraScale": 1.05,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "jalan",
      "xEnd": 640,
@@ -116,15 +116,6 @@
      "x": 860,
      "y": 1620,
      "s": 0.85
-    },
-    {
-     "id": "gate",
-     "x": 520,
-     "y": 1620,
-     "s": 0.95,
-     "state": {
-      "open": 0.15
-     }
     },
     {
      "id": "kabut-tanah",
@@ -236,8 +227,8 @@
     {
      "spec": "laras",
      "x": 660,
-     "y": 1620,
-     "cameraScale": 1.2,
+     "y": 1450,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "duduk",
      "progressFrom": 0.05,
@@ -311,9 +302,9 @@
     },
     {
      "spec": "laras",
-     "x": 800,
+     "x": 790,
      "y": 1620,
-     "cameraScale": 1.2,
+     "cameraScale": 1.38,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menoleh-kiri",
@@ -443,8 +434,8 @@
     {
      "spec": "laras",
      "x": 620,
-     "y": 1620,
-     "cameraScale": 1.3,
+     "y": 1450,
+     "cameraScale": 1.35,
      "pose": "berdiri",
      "specAction": "duduk",
      "progressFrom": 0.05,
@@ -525,13 +516,10 @@
      "s": 0.78
     },
     {
-     "id": "keranjang-bunga",
+     "id": "basket",
      "x": 610,
      "y": 1614,
-     "s": 1.05,
-     "state": {
-      "full": 1
-     }
+     "s": 1.15
     },
     {
      "id": "oil-lamp",
@@ -594,7 +582,7 @@
      "spec": "damar",
      "x": 600,
      "y": 1620,
-     "cameraScale": 1.3,
+     "cameraScale": 1.42,
      "pose": "berdiri",
      "specAction": "menoleh-kanan",
      "progressFrom": 0.5,
@@ -671,9 +659,9 @@
     },
     {
      "spec": "laras",
-     "x": 810,
+     "x": 800,
      "y": 1620,
-     "cameraScale": 1.18,
+     "cameraScale": 1.36,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menunduk",
@@ -910,18 +898,14 @@
      }
     },
     {
-     "id": "bayangan-panjang",
-     "x": 600,
+     "id": "kabut-tanah",
+     "x": 540,
      "y": 1620,
      "s": 1.0,
      "state": {
-      "panjangM": 0.9
-     },
-     "stateEnd": {
-      "panjangM": 1.6
-     },
-     "moveFrom": 0.3,
-     "moveTo": 0.9
+      "w": 1000,
+      "density": 0.3
+     }
     }
    ],
    "threats": [],
@@ -983,18 +967,14 @@
      }
     },
     {
-     "id": "bayangan-panjang",
-     "x": 590,
+     "id": "kabut-tanah",
+     "x": 540,
      "y": 1620,
      "s": 1.0,
      "state": {
-      "panjangM": 1.6
-     },
-     "stateEnd": {
-      "panjangM": 2.4
-     },
-     "moveFrom": 0.2,
-     "moveTo": 0.95
+      "w": 1000,
+      "density": 0.3
+     }
     },
     {
      "id": "kabut-tanah",
@@ -1045,9 +1025,9 @@
    "characters": [
     {
      "spec": "laras",
-     "x": 260,
+     "x": 280,
      "y": 1620,
-     "cameraScale": 1.25,
+     "cameraScale": 1.42,
      "pose": "berdiri",
      "specAction": "melambai",
      "progressFrom": 0.05,
@@ -1145,18 +1125,14 @@
      }
     },
     {
-     "id": "bayangan-panjang",
+     "id": "kabut-tanah",
      "x": 540,
      "y": 1620,
      "s": 1.0,
      "state": {
-      "panjangM": 2.4
-     },
-     "stateEnd": {
-      "panjangM": 3.2
-     },
-     "moveFrom": 0.15,
-     "moveTo": 0.8
+      "w": 1000,
+      "density": 0.3
+     }
     },
     {
      "id": "kabut-tanah",
@@ -1220,9 +1196,9 @@
     },
     {
      "spec": "laras",
-     "x": 170,
+     "x": 200,
      "y": 1620,
-     "cameraScale": 1.15,
+     "cameraScale": 1.4,
      "pose": "berdiri",
      "specAction": "meraih",
      "progressFrom": 0.5,
@@ -1393,18 +1369,14 @@
      }
     },
     {
-     "id": "bayangan-panjang",
-     "x": 600,
+     "id": "kabut-tanah",
+     "x": 540,
      "y": 1620,
      "s": 1.0,
      "state": {
-      "panjangM": 3.0
-     },
-     "stateEnd": {
-      "panjangM": 1.8
-     },
-     "moveFrom": 0.3,
-     "moveTo": 0.9
+      "w": 1000,
+      "density": 0.3
+     }
     }
    ],
    "threats": [
@@ -1531,7 +1503,7 @@
      "spec": "laras",
      "x": 300,
      "y": 1620,
-     "cameraScale": 1.2,
+     "cameraScale": 1.35,
      "pose": "berdiri",
      "specAction": "diam-bernapas"
     }
@@ -1612,8 +1584,8 @@
     {
      "spec": "laras",
      "x": 600,
-     "y": 1620,
-     "cameraScale": 1.35,
+     "y": 1450,
+     "cameraScale": 1.4,
      "pose": "berdiri",
      "specAction": "duduk",
      "progressFrom": 0.05,
@@ -1740,16 +1712,16 @@
    "characters": [
     {
      "spec": "laras",
-     "x": 360,
+     "x": 340,
      "y": 1620,
-     "cameraScale": 1.15,
+     "cameraScale": 1.32,
      "pose": "berdiri"
     },
     {
      "spec": "damar",
-     "x": 650,
+     "x": 660,
      "y": 1620,
-     "cameraScale": 1.15,
+     "cameraScale": 1.32,
      "pose": "berdiri",
      "flip": true,
      "specAction": "membungkuk-hormat",
