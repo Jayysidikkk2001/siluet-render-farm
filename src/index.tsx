@@ -6,9 +6,8 @@ import ep from '../episode.json';
 const errors = validateEpisode(ep);
 if (errors.length) throw new Error(`JSON tidak valid: ${errors.join('; ')}`);
 const totalSec = (ep as EpisodeJson).scenes.reduce((a, s) => a + s.durationSec, 0);
-const Sahutan: React.FC = () => <EpisodeFromJson episode={ep as EpisodeJson} />;
+const Ep: React.FC = () => <EpisodeFromJson episode={ep as EpisodeJson} />;
 const Root: React.FC = () => (
-  <Composition id="Sahutan" component={Sahutan}
-    durationInFrames={Math.round(totalSec * 30)} fps={30} width={1080} height={1920} />
+  <Composition id="Kelor" component={Ep} durationInFrames={Math.round(totalSec * 30)} fps={30} width={1080} height={1920} />
 );
 registerRoot(Root);

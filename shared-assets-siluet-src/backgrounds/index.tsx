@@ -8,6 +8,7 @@ import {KelirScreen, BlencongLamp, WayangBox, PendapaPillar, FloorMat, DoorFrame
   BigTree, CemeteryFence, GroundFog, FlowerBasket, PapanNama, BambuRumpun, ArenTree,
   GamelanSet, EtalaseFoto} from '../props/remake';
 import {CameraOptions, CameraLayer, ForegroundFrame, layerTransforms, foregroundAmount, CameraMode} from '../camera/index';
+import {PohonDamar} from '../props/komponen';
 
 /* Background library = KOMPONEN TERPARAMETER, bukan set jadi terkunci
    (Paduka 2026-12-19 "tempat aset studio jangan template" + audit
@@ -31,7 +32,7 @@ export type BgAtap = 'joglo' | 'limasan' | 'genteng' | 'ijuk' | 'datar';
 export type BgDinding = WallKind;
 export type BgLantai = 'papan' | 'tanah' | 'semen' | 'tikar';
 export type BgVegetasi = 'pisang' | 'beringin' | 'kamboja' | 'bambu' | 'aren' | 'semak' | 'campur' | 'tanpa';
-export type BgPohonUtama = 'beringin' | 'kamboja' | 'pisang' | 'aren' | 'bambu' | 'tanpa';
+export type BgPohonUtama = 'beringin' | 'kamboja' | 'pisang' | 'aren' | 'bambu' | 'damar' | 'tanpa';
 export type BgPagar = FenceKind | 'tanpa';
 export type BgSisi = 'kiri' | 'tengah' | 'kanan';
 export const BG_WAKTU: BgWaktu[] = ['malam', 'magrib', 'fajar', 'siang-mendung'];
@@ -39,7 +40,7 @@ export const BG_ATAP: BgAtap[] = ['joglo', 'limasan', 'genteng', 'ijuk', 'datar'
 export const BG_DINDING: BgDinding[] = ['papan', 'anyaman', 'bata', 'batu', 'plester'];
 export const BG_LANTAI: BgLantai[] = ['papan', 'tanah', 'semen', 'tikar'];
 export const BG_VEGETASI: BgVegetasi[] = ['pisang', 'beringin', 'kamboja', 'bambu', 'aren', 'semak', 'campur', 'tanpa'];
-export const BG_POHON_UTAMA: BgPohonUtama[] = ['beringin', 'kamboja', 'pisang', 'aren', 'bambu', 'tanpa'];
+export const BG_POHON_UTAMA: BgPohonUtama[] = ['beringin', 'kamboja', 'pisang', 'aren', 'bambu', 'damar', 'tanpa'];
 export const BG_PAGAR: BgPagar[] = ['kayu', 'bambu', 'bata', 'besi', 'tanpa'];
 export const BG_SISI: BgSisi[] = ['kiri', 'tengah', 'kanan'];
 
@@ -133,6 +134,7 @@ const PohonUtama: React.FC<{kind?: BgPohonUtama; x: number; frame: number; s: nu
       {kind === 'pisang' && <Tree x={x} frame={frame} s={1.18 * s} banana />}
       {kind === 'aren' && <ArenTree x={x} frame={frame} s={0.85 * s} />}
       {kind === 'bambu' && <BambuRumpun x={x} frame={frame} s={1.12 * s} />}
+      {kind === 'damar' && <PohonDamar x={x} frame={frame} s={0.46 * s} hM={9.5} />}
     </FlipX>
   );
 };

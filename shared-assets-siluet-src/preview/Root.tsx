@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {SheetKarakter, BgStill, TesGerak, ContohEpisode, CONTOH_DURASI_FRAME, ContohSpec, CONTOH_SPEC_DURASI_FRAME, SheetRemake, BgRemakeStill, SheetVarianBg, TesKameraJauhDekatJauh, ContohVarian, CONTOH_VARIAN_DURASI_FRAME} from './Preview';
 import {TurnaroundRig, DebugRig, DebugRigNoCloth, BlindRig} from './RigSpecSheet';
 import {QcTokohRuang13, QcPropRuang13} from './QcRuang13';
+import {QcKomponenSahutan} from './QcSahutan';
 import {KatalogKereta, KatalogKendaraanBangunan, KatalogAlamInterior,
   KatalogPropertiForeground, AdeganPeronKereta, AdeganJalanKampung,
   AdeganKuburanBeringin, AdeganInteriorKamar, KatalogActionA, KatalogActionB,
@@ -72,6 +73,8 @@ export const PreviewRoot: React.FC = () => (
       durationInFrames={30} fps={30} width={2400} height={1500} />
     <Composition id="QcPropRuang13" component={QcPropRuang13}
       durationInFrames={30} fps={30} width={2400} height={2400} />
+    <Composition id="QcKomponenSahutan" component={QcKomponenSahutan}
+      durationInFrames={90} fps={30} width={2400} height={2400} />
     <Composition id="ClipUjiAction" component={ClipUjiAction}
       durationInFrames={CLIP_ACTION_FRAMES} fps={30} width={1080} height={1920} />
   </>

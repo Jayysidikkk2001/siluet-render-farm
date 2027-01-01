@@ -94,7 +94,7 @@ export const House: React.FC<{x: number; w?: number; lit?: boolean; dark?: boole
         <path d={`M${-w / 2 - 64} ${-wallH} L${-w * 0.22} ${-wallH - 0.72 * PPM} L${w * 0.22} ${-wallH - 0.72 * PPM} L${w / 2 + 64} ${-wallH} L${w / 2 + 30} ${-wallH + 36} L${-w / 2 - 30} ${-wallH + 36} Z`} fill="#0a0d1e" />
         <path d={`M${-w * 0.22} ${-wallH - 0.72 * PPM} H${w * 0.22}`} stroke={RIM} strokeWidth="4" opacity="0.6" />
         <path d={`M${-w * 0.22} ${-wallH - 0.72 * PPM} L${-w * 0.3} ${-wallH + 30} M${w * 0.22} ${-wallH - 0.72 * PPM} L${w * 0.3} ${-wallH + 30}`}
-          stroke="rgba(160,175,220,0.20)" strokeWidth="6" />
+          stroke="rgba(160,175,220,0.12)" strokeWidth="6" />
       </g>)}
       {rk === 'ijuk' && (<g>
         <path d={`M${-w / 2 - 72} ${-wallH + 18} L0 ${-wallH - 1.18 * PPM} L${w / 2 + 72} ${-wallH + 18} L${w / 2 + 34} ${-wallH + 62} L${-w / 2 - 34} ${-wallH + 62} Z`} fill="#090c1c" />
@@ -169,7 +169,7 @@ export const Fence: React.FC<{x: number; w: number; s?: number; variant?: FenceK
           <rect x="-8" y={-hm * PPM - 13} width={w + 16} height="26" rx="13" fill="#0d1024" />
           {Array.from({length: Math.floor(w / 118)}, (_, j) => (
             <path key={j} d={`M${40 + j * 118 + (i % 2) * 52} ${-hm * PPM - 13} V${-hm * PPM + 13}`}
-              stroke="rgba(255,214,130,0.28)" strokeWidth="6" />))}
+              stroke="rgba(255,214,130,0.16)" strokeWidth="6" />))}
         </g>))}
       {Array.from({length: Math.floor(w / 210) + 1}, (_, i) => (
         <rect key={`p${i}`} x={i * 210 - 13} y={-1.24 * PPM} width="26" height={1.24 * PPM} fill="#0a0d1e" />))}
@@ -288,8 +288,8 @@ export const Phone: React.FC<{x: number; y: number; s?: number; glow?: number; l
 export const Bucket: React.FC<{x: number; y: number; s?: number; full?: number; tilt?: number}> =
 ({x, y, s = 1, full = 0, tilt = 0}) => (
   <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
-    <path d="M-52 -96 A58 58 0 0 1 52 -96" stroke="#1c2148" strokeWidth="11" fill="none" strokeLinecap="round" />
-    <path d="M-58 -96 L58 -96 L46 8 L-46 8 Z" fill="#12162f" />
+    <path d="M-52 -96 A58 58 0 0 1 52 -96" stroke="#111735" strokeWidth="13" fill="none" strokeLinecap="round" />
+    <path d="M-58 -96 L58 -96 L46 8 L-46 8 Z" fill="#0d1228" />
     {[-72, -44, -16].map((yy) => (
       <path key={yy} d={`M${-58 + (yy + 96) * 0.11} ${yy} L${58 - (yy + 96) * 0.11} ${yy}`}
         stroke="rgba(255,214,130,0.26)" strokeWidth="5" />

@@ -783,13 +783,14 @@ export const Torch: React.FC<XY & {level?: number; tilt?: number}> =
   const flick = level * (0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 5.1));
   return (
     <g transform={`translate(${x} ${y}) rotate(${tilt + Math.sin(t * 1.7) * 2}) scale(${s})`}>
-      {level > 0 && <ellipse cx="0" cy="-196" rx={210 * flick + 30} ry={200 * flick + 28} fill="url(#glow)" />}
-      <path d="M0 26 L0 -128" stroke="#141836" strokeWidth="17" strokeLinecap="round" />
+      {level > 0 && <ellipse cx="0" cy="-178" rx={168 * flick + 24} ry={160 * flick + 22} fill="url(#glow)" />}
+      <path d="M0 30 L0 -122" stroke="#0d1128" strokeWidth="19" strokeLinecap="round" />
+      <path d="M-10 -18 H10 M-10 2 H10 M-10 22 H10" stroke="rgba(255,202,122,0.45)" strokeWidth="5" strokeLinecap="round" />
       <path d="M-24 -128 L24 -128 L17 -168 L-17 -168 Z" fill="#0b0e22" />
       {level > 0 ? (<g>
-        <path d={`M0 ${-168 - 96 * flick} C${30 * flick} ${-210} ${26 * flick} -178 0 -164 C${-26 * flick} -178 ${-30 * flick} -210 0 ${-168 - 96 * flick} Z`}
+        <path d={`M0 ${-168 - 72 * flick} C${24 * flick} ${-198} ${21 * flick} -178 0 -164 C${-21 * flick} -178 ${-24 * flick} -198 0 ${-168 - 72 * flick} Z`}
           fill="#ff9a5a" opacity="0.95" />
-        <path d={`M0 ${-168 - 62 * flick} C${17 * flick} -196 ${14 * flick} -176 0 -166 C${-14 * flick} -176 ${-17 * flick} -196 0 ${-168 - 62 * flick} Z`}
+        <path d={`M0 ${-168 - 48 * flick} C${14 * flick} -190 ${11 * flick} -176 0 -166 C${-11 * flick} -176 ${-14 * flick} -190 0 ${-168 - 48 * flick} Z`}
           fill="#ffca7a" />
         <ellipse cx="0" cy="-186" rx={8 * flick + 2} ry={16 * flick + 3} fill="#fff2cf" />
       </g>) : (
@@ -997,18 +998,18 @@ export const ShadowFigure: React.FC<XY & {opacity?: number; hover?: number; eyes
   return (
     <g transform={`translate(${x} ${y - hover + bob}) scale(${(flip ? -1 : 1) * s} ${s}) rotate(${sway})`} opacity={opacity}>
       <ellipse cx="0" cy={hover + 8} rx="96" ry="13" fill="rgba(0,0,0,0.45)" />
-      <path d="M-58 0 C-66 -150 -58 -300 -34 -392 C-16 -436 34 -436 50 -392 C66 -300 62 -150 54 0 C24 -16 -28 -16 -58 0 Z" fill="#03040a" />
-      <circle cx="8" cy="-430" r="40" fill="#03040a" />
+      <path d="M-42 0 C-48 -140 -42 -285 -26 -372 C-12 -408 26 -408 38 -372 C48 -285 46 -140 40 0 C18 -14 -20 -14 -42 0 Z" fill="#03040a" />
+      <circle cx="6" cy="-402" r="33" fill="#03040a" />
       {longHair && (<g fill="#03040a">
-        <path d="M-30 -458 C-52 -380 -50 -270 -36 -186 L-16 -190 C-26 -290 -24 -386 -12 -442 Z" />
-        <path d="M44 -452 C60 -378 58 -282 48 -198 L30 -202 C38 -296 36 -386 28 -440 Z" />
+        <path d="M-24 -428 C-40 -360 -38 -260 -28 -180 L-13 -184 C-20 -278 -18 -364 -9 -414 Z" />
+        <path d="M34 -424 C46 -360 44 -266 37 -192 L23 -196 C29 -284 27 -364 21 -412 Z" />
       </g>)}
-      <path d="M-44 -340 C-84 -280 -102 -200 -100 -124 L-78 -120 C-74 -196 -60 -266 -32 -318 Z" fill="#03040a" />
-      <path d="M50 -340 C88 -282 104 -204 102 -128 L80 -124 C76 -198 62 -268 36 -318 Z" fill="#03040a" />
-      <path d="M-34 -400 C-52 -300 -54 -160 -46 -30" stroke="rgba(200,212,240,0.35)" strokeWidth="4" fill="none" />
+      <path d="M-34 -322 C-62 -268 -76 -196 -74 -126 L-58 -122 C-54 -192 -44 -254 -24 -302 Z" fill="#03040a" />
+      <path d="M38 -322 C64 -268 78 -198 76 -128 L60 -124 C56 -194 46 -256 27 -302 Z" fill="#03040a" />
+      <path d="M-26 -378 C-38 -288 -40 -156 -34 -30" stroke="rgba(200,212,240,0.28)" strokeWidth="4" fill="none" />
       {eyes && (<g fill="#e0483e">
-        <ellipse cx="22" cy="-432" rx="5" ry="3.4" />
-        <ellipse cx="40" cy="-432" rx="5" ry="3.4" />
+        <ellipse cx="17" cy="-404" rx="4" ry="2.8" />
+        <ellipse cx="31" cy="-404" rx="4" ry="2.8" />
       </g>)}
     </g>
   );

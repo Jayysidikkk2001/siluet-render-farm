@@ -63,7 +63,7 @@ export const layerTransforms = (
     };
   }
   const base0 = cameraTransform(mode, progress);
-  const base = contScale !== undefined ? {...base0, scale: contScale} : base0;
+  const base = contScale !== undefined ? {...base0, scale: contScale, y: 0} : base0;
   const layer = (depth: number, blur: number): LayerTransform => ({
     scale: 1 + (base.scale - 1) * depth,
     x: base.x * depth, y: base.y * depth, blur,

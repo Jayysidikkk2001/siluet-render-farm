@@ -21,7 +21,8 @@ export type PropId = 'oil-lamp' | 'lantern' | 'basket' | 'bucket' | 'motor' | 'h
   | 'baskom' | 'lilin' | 'babi' | 'jejak-lumpur' | 'obor' | 'bundel-kain'
   | 'nisan' | 'gundukan' | 'kamboja' | 'pohon-besar' | 'keranjang-bunga'
   | 'pagar-makam' | 'kabut-tanah' | 'sosok-ancaman'
-  | 'kereta-gerbong' | 'pintu-gerbong' | 'rel-kereta' | 'sinyal-kereta' | 'kanopi-stasiun' | 'papan-stasiun' | 'jam-stasiun' | 'loket-stasiun' | 'bangku-peron' | 'peron' | 'tiang-lampu-peron' | 'mobil' | 'becak' | 'perahu' | 'sepeda' | 'rumah-kampung' | 'sekolah' | 'masjid' | 'pos-ronda' | 'gerbang-kampung' | 'jembatan' | 'beringin' | 'sawah' | 'sungai' | 'kebun-teh' | 'pantai' | 'dapur' | 'loteng' | 'tangga' | 'jendela-terali' | 'cermin-besar' | 'lemari' | 'payung' | 'karcis' | 'keris' | 'topeng' | 'boneka' | 'telepon-kabel' | 'kendi' | 'sapu-lidi' | 'cangkul' | 'pilar-foreground' | 'daun-pisang-foreground' | 'tiang-listrik' | 'semak-foreground' | 'sandal' | 'jemuran' | 'bayangan-panjang' | 'gedung-rs' | 'pintu-ruang' | 'bel-perawat' | 'buku-register' | 'papan-nama-pasien' | 'senter' | 'kunci-gantung' | 'kursi-roda' | 'denah-gedung' | 'papan-catat' | 'tongkat';
+  | 'kereta-gerbong' | 'pintu-gerbong' | 'rel-kereta' | 'sinyal-kereta' | 'kanopi-stasiun' | 'papan-stasiun' | 'jam-stasiun' | 'loket-stasiun' | 'bangku-peron' | 'peron' | 'tiang-lampu-peron' | 'mobil' | 'becak' | 'perahu' | 'sepeda' | 'rumah-kampung' | 'sekolah' | 'masjid' | 'pos-ronda' | 'gerbang-kampung' | 'jembatan' | 'beringin' | 'sawah' | 'sungai' | 'kebun-teh' | 'pantai' | 'dapur' | 'loteng' | 'tangga' | 'jendela-terali' | 'cermin-besar' | 'lemari' | 'payung' | 'karcis' | 'keris' | 'topeng' | 'boneka' | 'telepon-kabel' | 'kendi' | 'sapu-lidi' | 'cangkul' | 'pilar-foreground' | 'daun-pisang-foreground' | 'tiang-listrik' | 'semak-foreground' | 'sandal' | 'jemuran' | 'bayangan-panjang' | 'gedung-rs' | 'pintu-ruang' | 'bel-perawat' | 'buku-register' | 'papan-nama-pasien' | 'senter' | 'kunci-gantung' | 'kursi-roda' | 'denah-gedung' | 'papan-catat' | 'tongkat'
+  | 'batu-licin' | 'bundel-rotan' | 'parang' | 'rakit-bambu' | 'pohon-damar';
 export const PROP_IDS: PropId[] = ['oil-lamp', 'lantern', 'basket', 'bucket', 'motor',
   'helmet', 'phone', 'money', 'fence', 'gate', 'tree', 'house', 'well', 'warung', 'street-lamp',
   'kelir', 'wayang', 'blencong', 'kotak-wayang', 'tiang-pendapa', 'tikar',
@@ -32,7 +33,8 @@ export const PROP_IDS: PropId[] = ['oil-lamp', 'lantern', 'basket', 'bucket', 'm
   'baskom', 'lilin', 'babi', 'jejak-lumpur', 'obor', 'bundel-kain',
   'nisan', 'gundukan', 'kamboja', 'pohon-besar', 'keranjang-bunga',
   'pagar-makam', 'kabut-tanah', 'sosok-ancaman',
-  'kereta-gerbong', 'pintu-gerbong', 'rel-kereta', 'sinyal-kereta', 'kanopi-stasiun', 'papan-stasiun', 'jam-stasiun', 'loket-stasiun', 'bangku-peron', 'peron', 'tiang-lampu-peron', 'mobil', 'becak', 'perahu', 'sepeda', 'rumah-kampung', 'sekolah', 'masjid', 'pos-ronda', 'gerbang-kampung', 'jembatan', 'beringin', 'sawah', 'sungai', 'kebun-teh', 'pantai', 'dapur', 'loteng', 'tangga', 'jendela-terali', 'cermin-besar', 'lemari', 'payung', 'karcis', 'keris', 'topeng', 'boneka', 'telepon-kabel', 'kendi', 'sapu-lidi', 'cangkul', 'pilar-foreground', 'daun-pisang-foreground', 'tiang-listrik', 'semak-foreground', 'sandal', 'jemuran', 'bayangan-panjang', 'gedung-rs', 'pintu-ruang', 'bel-perawat', 'buku-register', 'papan-nama-pasien', 'senter', 'kunci-gantung', 'kursi-roda', 'denah-gedung', 'papan-catat', 'tongkat'];
+  'kereta-gerbong', 'pintu-gerbong', 'rel-kereta', 'sinyal-kereta', 'kanopi-stasiun', 'papan-stasiun', 'jam-stasiun', 'loket-stasiun', 'bangku-peron', 'peron', 'tiang-lampu-peron', 'mobil', 'becak', 'perahu', 'sepeda', 'rumah-kampung', 'sekolah', 'masjid', 'pos-ronda', 'gerbang-kampung', 'jembatan', 'beringin', 'sawah', 'sungai', 'kebun-teh', 'pantai', 'dapur', 'loteng', 'tangga', 'jendela-terali', 'cermin-besar', 'lemari', 'payung', 'karcis', 'keris', 'topeng', 'boneka', 'telepon-kabel', 'kendi', 'sapu-lidi', 'cangkul', 'pilar-foreground', 'daun-pisang-foreground', 'tiang-listrik', 'semak-foreground', 'sandal', 'jemuran', 'bayangan-panjang', 'gedung-rs', 'pintu-ruang', 'bel-perawat', 'buku-register', 'papan-nama-pasien', 'senter', 'kunci-gantung', 'kursi-roda', 'denah-gedung', 'papan-catat', 'tongkat',
+  'batu-licin', 'bundel-rotan', 'parang', 'rakit-bambu', 'pohon-damar'];
 
 export type CharacterAction = 'diam' | 'jalan' | 'menunjuk' | 'memanggil'
   | 'melindungi-api' | 'memegang' | 'membawa' | 'menggendong' | 'menarik';
@@ -88,7 +90,12 @@ export interface EpisodeCharacter {
   moveFrom?: number; moveTo?: number;
   blendFrom?: number; blendTo?: number;
   progressFrom?: number; progressTo?: number;
+  /** progres actionFrom saat blend mulai (kontinuitas pose antar-beat;
+      default 1). v5: tanpa ini pose melompat di potongan beat. */
+  actionFromProgress?: number;
   lean?: number;
+  /** mulut/rahang bergerak hanya saat tokoh ini bicara; jendela progres scene. */
+  speaking?: boolean; speakingFrom?: number; speakingTo?: number;
 }
 export interface EpisodeProp {
   id: PropId; x: number; y?: number; s?: number; flip?: boolean; rot?: number;
@@ -97,8 +104,10 @@ export interface EpisodeProp {
   state?: Record<string, number | string | boolean>;
   /** tempel ke tangan karakter attachTo (index di scene.characters):
       posisi x/y diabaikan, anchor dihitung dari pose karakter. */
-  attach?: 'tangan-dekat' | 'tangan-jauh' | 'dua-tangan';
+  attach?: 'tangan-dekat' | 'tangan-jauh' | 'dua-tangan' | 'pinggang' | 'pundak';
   attachTo?: number;
+  /** layer prop: belakang = di belakang karakter (parang/rotan/keranjang/obor/batu genggam), depan = sesudah karakter. */
+  layer?: 'belakang' | 'depan';
   /** GERAK PROP TERINTERPOLASI 2026-12-20: prop benar-benar berpindah/
       membesar/berubah state selama scene (kereta mendekat & mengerem,
       pintu geser membuka, lampu menjauh). xEnd/yEnd/sEnd/rotEnd = nilai
@@ -107,6 +116,8 @@ export interface EpisodeProp {
       (default 0..1); ease = profil kecepatan gerak. Tanpa field ini prop
       diam persis seperti sebelumnya (backward compatible). */
   xEnd?: number; yEnd?: number; sEnd?: number; rotEnd?: number;
+  /** busur gravitasi lemparan px (y naik sin di tengah lintasan) */
+  arc?: number;
   stateEnd?: Record<string, number>;
   moveFrom?: number; moveTo?: number;
   ease?: 'linear' | 'in' | 'out' | 'inout';
@@ -142,7 +153,7 @@ const ACTIONS = ['diam', 'jalan', 'menunjuk', 'memanggil', 'melindungi-api',
   'memegang', 'membawa', 'menggendong', 'menarik'];
 const SHADOWS = ['normal', 'hilang', 'berbeda'];
 const HAND_MODES = ['grip', 'open', 'free', 'point', 'protect'];
-const ATTACHES = ['tangan-dekat', 'tangan-jauh', 'dua-tangan'];
+const ATTACHES = ['tangan-dekat', 'tangan-jauh', 'dua-tangan', 'pinggang', 'pundak'];
 
 /* --- Validasi bgOptions terparameter (2026-12-19) ---
    Nilai tak dikenal, kunci tak dikenal, tipe/range salah, dan field yang
@@ -367,6 +378,7 @@ export const validateEpisode = (ep: unknown): string[] => {
       if (!PROP_IDS.includes(p.id)) errs.push(`scene ${i} prop ${j}: id tidak dikenal "${p.id}" (usulkan ke Paduka dulu)`);
       if (typeof p.x !== 'number' && !p.attach) errs.push(`scene ${i} prop ${j}: x wajib angka bila tanpa attach`);
       if (p.attach && !ATTACHES.includes(p.attach)) errs.push(`scene ${i} prop ${j}: attach tidak dikenal "${p.attach}"`);
+      if (p.layer && !['belakang', 'depan'].includes(p.layer)) errs.push(`scene ${i} prop ${j}: layer tidak dikenal "${p.layer}"`);
       if (p.attach && (p.attachTo === undefined || !(s.characters ?? [])[p.attachTo]))
         errs.push(`scene ${i} prop ${j}: attachTo harus index karakter yang ada`);
       if (p.state && Object.values(p.state).some((v) => !['number', 'string', 'boolean'].includes(typeof v)))

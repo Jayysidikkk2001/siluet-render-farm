@@ -428,7 +428,7 @@ export const Becak: React.FC<XY & {moving?: number; penumpang?: boolean; atap?: 
       {shadow(1.25 * PPM)}
       {roda(-0.72 * PPM, 0.33 * PPM, spin)}{roda(0.78 * PPM, 0.33 * PPM, spin)}
       <path d={`M${-1.15 * PPM} ${-0.62 * PPM} L${-1.05 * PPM} ${-1.18 * PPM} L${0.05 * PPM} ${-1.18 * PPM}
-        L${0.18 * PPM} ${-0.62 * PPM} Q${-0.5 * PPM} ${-0.42 * PPM} ${-1.15 * PPM} ${-0.62 * PPM} Z`} fill="#1c2145" />
+        L${0.18 * PPM} ${-0.62 * PPM} Q${-0.5 * PPM} ${-0.42 * PPM} ${-1.15 * PPM} ${-0.62 * PPM} Z`} fill="#121735" />
       <rect x={-1.02 * PPM} y={-1.3 * PPM} width={1.0 * PPM} height={0.16 * PPM} rx="12" fill="#0a0d1e" />
       {penumpang && <g fill={INK}><circle cx={-0.55 * PPM} cy={-1.52 * PPM} r={0.17 * PPM} />
         <path d={`M${-0.82 * PPM} ${-1.18 * PPM} q${0.27 * PPM} ${-0.42 * PPM} ${0.54 * PPM} 0 Z`} /></g>}
@@ -521,13 +521,13 @@ export const RumahKampung: React.FC<XY & {wM?: number; lit?: boolean; atap?: 'li
       {[-0.46, 0.46].map((f) => <rect key={f} x={f * W - 13} y={wallTop + 0.5 * PPM} width="26"
         height={floor - wallTop - 0.5 * PPM} fill={NEAR} />)}
       {/* pintu + jendela */}
-      <rect x={-0.45 * PPM} y={floor - 2.05 * PPM} width={0.9 * PPM} height={2.05 * PPM} fill="#03040a" />
-      {[-1.55, 1.05].map((wx) => (
+      <rect x={-0.39 * PPM} y={floor - 2.05 * PPM} width={0.78 * PPM} height={2.05 * PPM} fill="#03040a" stroke="rgba(255,214,130,0.28)" strokeWidth="6" />
+      {[-1.45, 1.0].map((wx) => (
         <g key={wx}>
-          <rect x={wx * PPM} y={floor - 2.1 * PPM} width={0.95 * PPM} height={1.2 * PPM}
-            fill={lit ? AMBER : '#05060f'} opacity={lit ? 0.85 : 1} />
-          <path d={`M${(wx + 0.475) * PPM} ${floor - 2.1 * PPM} V${floor - 0.9 * PPM}
-            M${wx * PPM} ${floor - 1.5 * PPM} H${(wx + 0.95) * PPM}`} stroke="#0a0d1e" strokeWidth="9" />
+          <rect x={wx * PPM} y={floor - 1.98 * PPM} width={0.72 * PPM} height={0.92 * PPM}
+            fill={lit ? AMBER : '#05060f'} opacity={lit ? 0.52 : 1} />
+          <path d={`M${(wx + 0.36) * PPM} ${floor - 1.98 * PPM} V${floor - 1.06 * PPM}
+            M${wx * PPM} ${floor - 1.52 * PPM} H${(wx + 0.72) * PPM}`} stroke="#0a0d1e" strokeWidth="9" />
         </g>))}
       {/* tangga */}
       {Array.from({length: 5}, (_, i) => (
@@ -732,7 +732,7 @@ export const Sawah: React.FC<XY & {wM?: number; teras?: number}> =
           <path d={`M${-W / 2 + inset} ${yy + 0.52 * PPM} L${W / 2 - inset * 0.4} ${yy + 0.34 * PPM}`}
             stroke="#0a0d1e" strokeWidth="17" />
           <ellipse cx={W * 0.18} cy={yy + 0.16 * PPM} rx={0.5 * PPM} ry="13"
-            fill="rgba(243,226,184,0.35)" />
+            fill="rgba(243,226,184,0.20)" />
           {Array.from({length: 14}, (_, j) => {
             const px = -W / 2 + inset + (j + 0.5) * ((W - inset * 1.4) / 14);
             const bend = Math.sin(t * 1.8 + j + i * 3) * 9;
@@ -1778,5 +1778,326 @@ export const Tongkat: React.FC<XY & {panjangM?: number}> =
         stroke={RIM} strokeWidth="5" fill="none" />
       {/* ujung karet */}
       <rect x={-0.018 * PPM} y={L - 0.035 * PPM} width={0.04 * PPM} height={0.045 * PPM} rx="7" fill="#05060f" />
+    </g>);
+};
+
+/* ============ HUTAN DAMAR / PENCARI ROTAN (2026-12-28) ============
+   Komponen parameterized episode "Jangan Jawab Sahutan Itu", disetujui
+   Paduka 2026-12-28 13.03 WIB ("Gas buat komponen baru itu Zee").
+   Siluet gelap berlapis, warna hanya aksen cahaya amber, skala meter
+   PPM=269. Origin: batu/parang/bundel = titik genggam/selip; rakit =
+   tengah permukaan atas (kaki tokoh menapak di y); pohon = tanah-tengah. */
+
+/* Batu licin sebesar telur ayam (0,09 x 0,065 m), hitam legam, kilau
+   licin di punggung atas supaya terbaca sekali lirik walau kecil.
+   Origin tengah batu (titik genggam). mengapung 0..1 = batu mengapung
+   di permukaan air: bob pelan + cincin riak melebar via frame.
+   kilau 0..1 kekuatan highlight (naikkan untuk close-up twist). */
+export const BatuLicin: React.FC<XY & {mengapung?: number; kilau?: number; rot?: number}> =
+({x, y = GROUND, s = 1, frame = 0, flip, mengapung = 0, kilau = 1, rot = 0}) => {
+  const t = frame / 30;
+  const bob = mengapung * Math.sin(t * 2.2) * 0.008 * PPM;
+  const rx = 0.047 * PPM, ry = 0.034 * PPM;
+  return (
+    <g transform={`${wrap(x, y + bob, s, flip)} rotate(${rot + mengapung * Math.sin(t * 1.6) * 4})`}>
+      {/* cincin riak mengapung */}
+      {mengapung > 0 && [0, 1].map((i) => {
+        const f = ((t * 0.55 + i * 0.5) % 1);
+        return <ellipse key={i} cx="0" cy={ry * 0.72} rx={rx * (1.25 + f * 2.6)}
+          ry={ry * (0.34 + f * 0.62)} fill="none"
+          stroke="rgba(190,210,245,0.75)" strokeWidth="5"
+          opacity={mengapung * (1 - f) * 0.9} />;
+      })}
+      {/* badan batu telur: ujung sempit di +x */}
+      <path d={`M${-rx} 0 C${-rx} ${-ry * 1.12} ${-rx * 0.25} ${-ry * 1.18} ${rx * 0.42} ${-ry * 0.92}
+        C${rx * 0.95} ${-ry * 0.62} ${rx * 1.06} ${-ry * 0.1} ${rx * 0.98} ${ry * 0.28}
+        C${rx * 0.8} ${ry * 0.95} ${rx * 0.2} ${ry * 1.14} ${-rx * 0.35} ${ry * 1.05}
+        C${-rx * 0.85} ${ry * 0.95} ${-rx} ${ry * 0.55} ${-rx} 0 Z`}
+        fill="#070a18" stroke="rgba(255,214,130,0.22)" strokeWidth="2.5" />
+      {/* kilau licin punggung atas + titik pantul */}
+      <path d={`M${-rx * 0.62} ${-ry * 0.72} Q${-rx * 0.05} ${-ry * 1.22} ${rx * 0.55} ${-ry * 0.78}`}
+        stroke="rgba(255,233,189,0.72)" strokeWidth={0.009 * PPM} fill="none"
+        strokeLinecap="round" opacity={0.35 + 0.65 * kilau} />
+      <ellipse cx={-rx * 0.22} cy={-ry * 0.55} rx={rx * 0.27} ry={ry * 0.20}
+        fill="rgba(255,246,220,0.75)" opacity={0.14 + 0.30 * kilau}
+        transform={`rotate(-18 ${-rx * 0.28} ${-ry * 0.62})`} />
+      {/* bintik urat batu + bayangan bawah */}
+      <path d={`M${-rx * 0.5} ${ry * 0.35} q${rx * 0.4} ${ry * 0.28} ${rx * 0.85} ${ry * 0.1}`}
+        stroke="rgba(120,135,190,0.55)" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <ellipse cx={rx * 0.1} cy={ry * 1.02} rx={rx * 0.72} ry={ry * 0.24}
+        fill="rgba(0,0,0,0.55)" />
+    </g>);
+};
+
+/* Bundel batang rotan hasil hutan: 5-9 batang lentur panjangM (default
+   1,7 m) sejajar melengkung, dua ikatan tali, ujung batang terbaca
+   terpisah. Origin titik genggam tengah bundel (attach tangan-jauh)
+   atau titik pikul (attach pundak). rot = kemiringan derajat. */
+export const BundelRotan: React.FC<XY & {panjangM?: number; batang?: number; rot?: number}> =
+({x, y = GROUND, s = 1, frame = 0, flip, panjangM = 1.7, batang = 7, rot = -7}) => {
+  const L = panjangM * PPM, t = frame / 30;
+  const sway = Math.sin(t * 1.9) * 1.6;
+  const n = Math.max(3, Math.min(11, Math.round(batang)));
+  const cols = ['#10142c', '#141a38', '#0c1026', '#171e40'];
+  return (
+    <g transform={`${wrap(x, y, s, flip)} rotate(${rot + sway})`}>
+      {Array.from({length: n}, (_, i) => {
+        const off = (i - (n - 1) / 2) * 0.023 * PPM;
+        const len = L * (0.92 + ((i * 37) % 5) * 0.035);
+        const droop = 0.05 * PPM + (i % 3) * 0.016 * PPM;
+        return (
+          <g key={i}>
+            <path d={`M${-len / 2} ${off - droop * 0.4} Q${-len * 0.18} ${off + droop * 0.55}
+              ${len * 0.22} ${off + droop * 0.5} Q${len * 0.42} ${off + droop * 0.42}
+              ${len / 2} ${off - droop * 0.75}`}
+              stroke={cols[i % cols.length]} strokeWidth={0.023 * PPM} fill="none"
+              strokeLinecap="round" />
+            {/* ruas rotan */}
+            {[-0.34, -0.12, 0.12, 0.34].map((f) => (
+              <path key={f} d={`M${len * f} ${off + droop * 0.52 - 0.014 * PPM}
+                v${0.028 * PPM}`} stroke="rgba(5,6,15,0.85)" strokeWidth="5" />))}
+            {/* ujung potong terang */}
+            <ellipse cx={len / 2} cy={off - droop * 0.75} rx="5" ry="7"
+              fill="rgba(243,226,184,0.25)" />
+            <ellipse cx={-len / 2} cy={off - droop * 0.4} rx="4.5" ry="6"
+              fill="rgba(243,226,184,0.35)" />
+          </g>);
+      })}
+      {/* rim cahaya punggung bundel */}
+      <path d={`M${-L * 0.46} ${-(n / 2) * 0.026 * PPM - 0.03 * PPM}
+        Q0 ${-(n / 2) * 0.026 * PPM + 0.015 * PPM}
+        ${L * 0.46} ${-(n / 2) * 0.026 * PPM - 0.045 * PPM}`}
+        stroke={RIM} strokeWidth="4" fill="none" opacity="0.42" />
+      {/* dua ikatan tali rotan */}
+      {[-0.30, 0.28].map((f) => (
+        <g key={f} transform={`translate(${L * f} ${0.028 * PPM}) rotate(4)`}>
+          <rect x={-0.021 * PPM} y={-(n / 2 + 0.7) * 0.026 * PPM}
+            width={0.042 * PPM} height={(n + 1.4) * 0.026 * PPM} rx="9" fill="#2a2118" />
+          <path d={`M${-0.021 * PPM} ${-(n / 2) * 0.026 * PPM} h${0.042 * PPM}
+            M${-0.021 * PPM} 0 h${0.042 * PPM}
+            M${-0.021 * PPM} ${(n / 2) * 0.026 * PPM} h${0.042 * PPM}`}
+            stroke="rgba(255,214,130,0.34)" strokeWidth="4" />
+        </g>))}
+    </g>);
+};
+
+/* Parang terselip di pinggang dalam sarung kayu. Origin titik selip
+   pinggang (attach 'pinggang'): gagang melengkung di atas titik selip,
+   sarung 0,52 m menjuntai diagonal ke belakang-bawah (-x), tali ikat
+   melingkari pinggang. terhunus 0..1 = bilah keluar sebagian dari
+   sarung ke arah +x atas (kilau mata bilah). Mengikuti gerak tokoh
+   lewat anchor pinggang skeleton, bukan ditempel diam. */
+export const Parang: React.FC<XY & {terhunus?: number; rot?: number}> =
+({x, y = GROUND, s = 1, frame = 0, flip, terhunus = 0, rot = 0}) => {
+  const t = frame / 30;
+  const sway = Math.sin(t * 2.3) * 1.8;
+  const draw = Math.max(0, Math.min(1, terhunus));
+  return (
+    <g transform={`${wrap(x, y, s, flip)} rotate(${rot})`}>
+      {/* tali ikat pinggang */}
+      <path d={`M${-0.16 * PPM} ${-0.015 * PPM} Q0 ${0.03 * PPM} ${0.17 * PPM} ${-0.03 * PPM}`}
+        stroke="#2a2118" strokeWidth={0.028 * PPM} fill="none" strokeLinecap="round" />
+      <path d={`M${-0.16 * PPM} ${-0.03 * PPM} Q0 ${0.012 * PPM} ${0.17 * PPM} ${-0.045 * PPM}`}
+        stroke="rgba(255,214,130,0.4)" strokeWidth="4" fill="none" />
+      <g transform={`rotate(${sway} 0 0)`}>
+        {/* sarung kayu diagonal ke belakang-bawah */}
+        <path d={`M${0.015 * PPM} ${0.01 * PPM} L${-0.30 * PPM} ${0.42 * PPM}
+          Q${-0.335 * PPM} ${0.47 * PPM} ${-0.375 * PPM} ${0.435 * PPM}
+          L${-0.075 * PPM} ${-0.045 * PPM} Q${-0.03 * PPM} ${-0.065 * PPM}
+          ${0.015 * PPM} ${0.01 * PPM} Z`} fill="#0b0f24"
+          stroke="rgba(5,6,15,0.9)" strokeWidth="5" />
+        {/* belahan + lilitan rotan sarung */}
+        {[0.16, 0.30, 0.44].map((f) => {
+          const px = -0.30 * PPM * f * 2.1, py = 0.42 * PPM * f * 2.1;
+          return <path key={f} d={`M${px + 0.045 * PPM} ${py - 0.055 * PPM}
+            L${px - 0.045 * PPM} ${py + 0.02 * PPM}`}
+            stroke="rgba(255,214,130,0.30)" strokeWidth="6" strokeLinecap="round" />;
+        })}
+        <path d={`M${-0.045 * PPM} ${0.005 * PPM} L${-0.33 * PPM} ${0.415 * PPM}`}
+          stroke={RIM} strokeWidth="3.5" opacity="0.38" />
+        {/* ujung sarung runcing */}
+        <path d={`M${-0.30 * PPM} ${0.42 * PPM} l${-0.085 * PPM} ${0.045 * PPM}
+          l${0.045 * PPM} ${-0.055 * PPM} Z`} fill="#0a0d1e" />
+      </g>
+      {/* bilah terhunus sebagian (keluar ke +x atas) */}
+      {draw > 0 && (
+        <g opacity={draw}>
+          <path d={`M${0.03 * PPM} ${-0.06 * PPM}
+            L${(0.03 + 0.34 * draw) * PPM} ${(-0.06 - 0.20 * draw) * PPM}
+            Q${(0.05 + 0.40 * draw) * PPM} ${(-0.05 - 0.20 * draw) * PPM}
+            ${(0.045 + 0.36 * draw) * PPM} ${(-0.015 - 0.16 * draw) * PPM}
+            L${0.055 * PPM} ${-0.005 * PPM} Z`} fill="#2c3260" />
+          <path d={`M${0.04 * PPM} ${-0.055 * PPM}
+            L${(0.04 + 0.35 * draw) * PPM} ${(-0.055 - 0.20 * draw) * PPM}`}
+            stroke="rgba(255,246,220,0.95)" strokeWidth="5" strokeLinecap="round" />
+        </g>)}
+      {/* gagang melengkung di atas titik selip + cincin kuningan */}
+      <path d={`M${0.01 * PPM} ${0.005 * PPM} Q${0.10 * PPM} ${-0.10 * PPM}
+        ${0.175 * PPM} ${-0.115 * PPM} Q${0.225 * PPM} ${-0.12 * PPM}
+        ${0.215 * PPM} ${-0.075 * PPM} Q${0.13 * PPM} ${-0.045 * PPM}
+        ${0.045 * PPM} ${0.03 * PPM} Z`} fill="#1c2145" />
+      <path d={`M${0.03 * PPM} ${-0.035 * PPM} Q${0.11 * PPM} ${-0.115 * PPM}
+        ${0.19 * PPM} ${-0.125 * PPM}`} stroke={RIM} strokeWidth="4.5" fill="none" opacity="0.8" />
+      <ellipse cx={0.028 * PPM} cy={-0.012 * PPM} rx={0.020 * PPM} ry={0.034 * PPM}
+        fill="rgba(255,202,122,0.52)" transform={`rotate(38 ${0.028 * PPM} ${-0.012 * PPM})`} />
+      {/* simpul tali di titik selip */}
+      <circle cx={-0.01 * PPM} cy={0.015 * PPM} r={0.022 * PPM} fill="#2a2118" />
+      <path d={`M${-0.01 * PPM} ${0.03 * PPM} q${-0.03 * PPM} ${0.07 * PPM} ${-0.015 * PPM} ${0.12 * PPM}`}
+        stroke="#2a2118" strokeWidth="8" fill="none" strokeLinecap="round" />
+    </g>);
+};
+
+/* Rakit bambu datar: deretan batang bambu sejajar (panjang wM, lebar
+   ~1,5 m tampak samping berlapis), tiga ikatan rotan, ujung batang
+   lingkaran terbaca, riak air + goyang bob/rot pelan via frame.
+   Origin tengah PERMUKAAN ATAS rakit: kaki tokoh menapak persis di y,
+   badan rakit di bawah y. goyang 0..1 amplitudo; arus = kecepatan riak. */
+export const RakitBambu: React.FC<XY & {wM?: number; goyang?: number; arus?: number}> =
+({x, y = GROUND, s = 1, frame = 0, flip, wM = 3.4, goyang = 1, arus = 1}) => {
+  const W = wM * PPM, t = frame / 30;
+  const bob = Math.sin(t * 1.35) * 0.007 * PPM * goyang;
+  const tilt = Math.sin(t * 1.05 + 0.7) * 0.45 * goyang;
+  const rows = [0, 1, 2];
+  return (
+    <g transform={wrap(x, y, s, flip)}>
+      {/* riak + bayangan di air */}
+      <ellipse cx="0" cy={0.30 * PPM} rx={W * 0.56} ry={0.13 * PPM} fill="rgba(2,3,10,0.55)" />
+      {Array.from({length: 7}, (_, i) => {
+        const px = (((i * 0.83 * PPM + t * 46 * arus) % (W + 160)) - W / 2 - 80);
+        const py = (0.20 + (i % 3) * 0.11) * PPM;
+        return <path key={i} d={`M${px} ${py} q${0.20 * PPM} ${-13} ${0.40 * PPM} 0`}
+          stroke="rgba(170,195,238,0.5)" strokeWidth="6" fill="none" strokeLinecap="round" />;
+      })}
+      <g transform={`translate(0 ${bob}) rotate(${tilt})`}>
+        {/* batang bambu berlapis tampak samping (baris belakang lebih gelap/tinggi) */}
+        {rows.map((r) => {
+          const yy = r * 0.11 * PPM;
+          const inset = r * 0.10 * PPM;
+          const col = r === 0 ? '#3a4480' : r === 1 ? '#2c3468' : '#1e2752';
+          return (
+            <g key={r}>
+              <rect x={-W / 2 + inset} y={yy} width={W - inset * 2} height={0.12 * PPM}
+                rx={0.041 * PPM} fill={col} stroke="rgba(5,6,15,0.9)" strokeWidth="5" />
+              {/* ruas bambu */}
+              {Array.from({length: 6}, (_, i) => {
+                const px = -W / 2 + inset + (i + 1) * ((W - inset * 2) / 7);
+                return <path key={i} d={`M${px} ${yy + 4} v${0.082 * PPM - 8}`}
+                  stroke="rgba(5,6,15,0.8)" strokeWidth="7" />;
+              })}
+              {/* kilau permukaan batang atas */}
+              {r === 0 && <path d={`M${-W / 2 + 0.12 * PPM} ${0.016 * PPM}
+                H${W / 2 - 0.12 * PPM}`} stroke="rgba(255,214,130,0.85)"
+                strokeWidth="9" strokeLinecap="round" />}
+              {/* ujung batang lingkaran */}
+              {[-1, 1].map((d) => (
+                <g key={d}>
+                  <ellipse cx={d * (W / 2 - inset)} cy={yy + 0.041 * PPM}
+                    rx={0.030 * PPM} ry={0.041 * PPM} fill="#232847"
+                    stroke="rgba(243,226,184,0.6)" strokeWidth="4" />
+                  <ellipse cx={d * (W / 2 - inset)} cy={yy + 0.041 * PPM}
+                    rx={0.014 * PPM} ry={0.020 * PPM} fill="#05060f" />
+                </g>))}
+            </g>);
+        })}
+        {/* tiga ikatan rotan melintang */}
+        {[-0.34, 0, 0.34].map((f) => (
+          <g key={f} transform={`translate(${W * f} 0) rotate(2)`}>
+            <rect x={-0.035 * PPM} y={-0.018 * PPM} width={0.07 * PPM}
+              height={0.32 * PPM} rx="10" fill="#2a2118" />
+            <path d={`M${-0.035 * PPM} ${0.05 * PPM} h${0.07 * PPM}
+              M${-0.035 * PPM} ${0.13 * PPM} h${0.07 * PPM}
+              M${-0.035 * PPM} ${0.21 * PPM} h${0.07 * PPM}`}
+              stroke="rgba(255,214,130,0.55)" strokeWidth="5" />
+          </g>))}
+        {/* tiang pancang + tali tambat di ujung */}
+        <path d={`M${W / 2 - 0.28 * PPM} ${-0.62 * PPM} L${W / 2 - 0.20 * PPM} ${0.30 * PPM}`}
+          stroke={NEAR} strokeWidth={0.045 * PPM} strokeLinecap="round" />
+        <path d={`M${W / 2 - 0.26 * PPM} ${-0.40 * PPM} q${0.22 * PPM} ${0.16 * PPM} ${0.30 * PPM} ${0.38 * PPM}`}
+          stroke="#2a2118" strokeWidth="8" fill="none" strokeLinecap="round" />
+      </g>
+    </g>);
+};
+
+/* Pohon damar: batang LURUS tinggi (hM default 11 m, diameter ~0,55 m)
+   tanpa cabang sampai 65% tinggi, banir akar papan di pangkal,
+   torehan getah amber menetes di batang bawah (aksen cahaya, penanda
+   damar), tajuk payung berlapis di puncak: cabang menyebar + rumpun
+   daun berlapis bertingkat, BUKAN canopy blob beringin. getah 0..1. */
+export const PohonDamar: React.FC<XY & {hM?: number; getah?: number}> =
+({x, y = GROUND, s = 1, frame = 0, flip, hM = 11, getah = 1}) => {
+  const t = frame / 30, H = hM * PPM;
+  const sway = Math.sin(t * 0.7 + x * 0.01) * 0.55;
+  const crownY = -H * 0.86;
+  const drip = ((t * 0.22) % 1);
+  return (
+    <g transform={wrap(x, y, s, flip)}>
+      {shadow(1.15 * PPM)}
+      {/* banir akar papan */}
+      {[-1, -0.45, 0.5, 1].map((f) => (
+        <path key={f} d={`M${f * 0.10 * PPM} ${-0.85 * PPM}
+          L${f * 0.78 * PPM} 0 L${f * 0.30 * PPM} 0
+          Q${f * 0.16 * PPM} ${-0.42 * PPM} ${f * 0.10 * PPM} ${-0.85 * PPM} Z`}
+          fill="#0a0d1e" />))}
+      {/* batang lurus menjulang, meruncing pelan */}
+      <path d={`M${-0.42 * PPM} 0 L${-0.18 * PPM} ${-H * 0.88}
+        Q0 ${-H * 0.905} ${0.18 * PPM} ${-H * 0.88} L${0.42 * PPM} 0
+        Q0 ${-0.10 * PPM} ${-0.38 * PPM} 0 Z`} fill="#0d1126" />
+      {/* kulit batang: garis vertikal + rim cahaya sisi kanan */}
+      {[-0.16, -0.05, 0.07].map((f) => (
+        <path key={f} d={`M${f * PPM} ${-0.06 * PPM} L${f * 0.45 * PPM} ${-H * 0.84}`}
+          stroke="rgba(5,6,15,0.85)" strokeWidth="8" />))}
+      <path d={`M${0.24 * PPM} ${-0.05 * PPM} L${0.10 * PPM} ${-H * 0.86}`}
+        stroke={RIM} strokeWidth="5" opacity="0.7" />
+      {/* torehan getah damar + tetes amber */}
+      {getah > 0 && (<g opacity={getah}>
+        {[1.05, 1.55, 2.05].map((hm, i) => (
+          <g key={hm}>
+            <path d={`M${-0.07 * PPM} ${-hm * PPM} l${0.14 * PPM} ${-0.09 * PPM}
+              l${0.025 * PPM} ${0.07 * PPM} l${-0.14 * PPM} ${0.09 * PPM} Z`}
+              fill="rgba(255,202,122,0.55)" />
+            <path d={`M${0.02 * PPM} ${-(hm - 0.04) * PPM} v${0.30 * PPM}`}
+              stroke="rgba(255,202,122,0.55)" strokeWidth="7" strokeLinecap="round" />
+            {i === 1 && <circle cx={0.02 * PPM}
+              cy={-(hm - 0.36) * PPM + drip * 0.5 * PPM} r="8"
+              fill="rgba(255,222,160,0.95)" opacity={1 - drip * 0.7} />}
+          </g>))}
+        <ellipse cx={0.02 * PPM} cy={-1.45 * PPM} rx={0.42 * PPM} ry={0.85 * PPM}
+          fill="url(#glow)" opacity="0.35" />
+      </g>)}
+      {/* cabang hanya di puncak, menyebar payung */}
+      <g transform={`rotate(${sway} 0 ${crownY})`}>
+        {[-1, -0.62, -0.25, 0.28, 0.65, 1].map((f, i) => (
+          <path key={f} d={`M0 ${crownY + Math.abs(f) * 0.35 * PPM}
+            Q${f * 1.15 * PPM} ${crownY - 0.28 * PPM - (i % 2) * 0.12 * PPM}
+            ${f * 1.95 * PPM} ${crownY - 0.05 * PPM - (1 - Math.abs(f)) * 0.42 * PPM}`}
+            stroke="#0a0d1e" strokeWidth={30 - Math.abs(f) * 9} fill="none"
+            strokeLinecap="round" />))}
+        {/* rumpun daun berlapis bertingkat (bukan blob tunggal) */}
+        {[
+          {cx: -1.35, cy: -0.02, rx: 0.72, ry: 0.38, c: '#0d1126'},
+          {cx: 1.35, cy: -0.04, rx: 0.74, ry: 0.39, c: '#0d1126'},
+          {cx: -0.78, cy: -0.38, rx: 0.82, ry: 0.44, c: '#11142a'},
+          {cx: 0.78, cy: -0.40, rx: 0.84, ry: 0.45, c: '#11142a'},
+          {cx: 0, cy: -0.66, rx: 0.95, ry: 0.48, c: '#141830'},
+          {cx: -0.36, cy: -0.98, rx: 0.62, ry: 0.36, c: '#1a1e38'},
+          {cx: 0.42, cy: -0.95, rx: 0.58, ry: 0.34, c: '#1a1e38'},
+        ].map((cl, i) => (
+          <g key={i}>
+            <ellipse cx={cl.cx * PPM} cy={crownY + cl.cy * PPM}
+              rx={cl.rx * PPM} ry={cl.ry * PPM} fill={cl.c} />
+            {/* tepi daun bergerigi halus di bawah rumpun */}
+            {Array.from({length: 7}, (_, j) => {
+              const px = (cl.cx - cl.rx * 0.8 + j * cl.rx * 0.27) * PPM;
+              const py = crownY + (cl.cy + cl.ry * 0.82) * PPM;
+              const bend = Math.sin(t * 1.3 + i * 2 + j * 1.6) * 7;
+              return <path key={j} d={`M${px} ${py} q${bend} ${0.16 * PPM} ${bend * 1.5} ${0.30 * PPM}`}
+                stroke={cl.c} strokeWidth="9" fill="none" strokeLinecap="round" />;
+            })}
+          </g>))}
+        {/* rim bulan di tajuk atas */}
+        <path d={`M${-1.15 * PPM} ${crownY - 0.88 * PPM} Q0 ${crownY - 1.28 * PPM}
+          ${1.2 * PPM} ${crownY - 0.86 * PPM}`}
+          stroke="rgba(255,233,189,0.5)" strokeWidth="5" fill="none" />
+      </g>
     </g>);
 };

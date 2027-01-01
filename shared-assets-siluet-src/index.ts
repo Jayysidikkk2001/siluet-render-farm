@@ -10,8 +10,8 @@ export {PX_PER_M, LARAS_SPEC, PAK_DARMA_SPEC, DAMAR_SPEC, PAK_WIRYO_SPEC, SUSTER
   CHARACTER_SPECS, CHARACTER_SPEC_IDS, specHeightPx} from './characters/spec';
 export type {CharacterSpec} from './characters/spec';
 export {SpecFigure, SpecWalk, SPEC_POSES, SPEC_ACTIONS, computeSkeleton,
-  blendSkeleton, walkPhaseFromDistance, specHandWorld} from './rig/rig2';
-export type {SpecPose, SpecAction, ActionState, Skeleton} from './rig/rig2';
+  blendSkeleton, walkPhaseFromDistance, specHandWorld, specAnchorWorld} from './rig/rig2';
+export type {SpecPose, SpecAction, ActionState, Skeleton, SpecAnchor} from './rig/rig2';
 export type {CharacterVariant} from './characters/index';
 export {Sky, Fog, Fireflies, Ground, GROUND, PPM, KelirGlow, AmberRays, Vignette, ForegroundLeaves} from './fx/index';
 export {House, Tree, Fence, Gate, Warung, Well, Bucket, Basket, Lantern, OilLamp,
@@ -34,7 +34,8 @@ export {KeretaGerbong, PintuGerbong, RelKereta, SinyalKereta, KanopiStasiun, Pap
   PilarForeground, DaunPisangForeground, TiangListrik, SemakForeground,
   Sandal, Jemuran, BayanganPanjang,
   GedungRS, PintuRuang, BelPerawat, BukuRegister, PapanNamaPasien, Senter,
-  KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat} from './props/komponen';
+  KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat,
+  BatuLicin, BundelRotan, Parang, RakitBambu, PohonDamar} from './props/komponen';
 export {Background, BgRumahJalanMalam, BgKampungWarung, BgSumurKebun,
   BgPendapaKelir, BgInteriorKamar, BgGangKampung, BgKuburanKamboja, BgKebunPohon,
   BACKGROUND_IDS, BG_OPTION_KEYS, BG_WAKTU, BG_ATAP, BG_DINDING, BG_LANTAI,

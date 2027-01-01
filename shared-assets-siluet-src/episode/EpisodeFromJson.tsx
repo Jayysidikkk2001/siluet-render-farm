@@ -18,10 +18,11 @@ import {KeretaGerbong, PintuGerbong, RelKereta, SinyalKereta, KanopiStasiun, Pap
   TeleponKabel, Kendi, SapuLidi, Cangkul, PilarForeground,
   DaunPisangForeground, TiangListrik, SemakForeground, Sandal, Jemuran, BayanganPanjang,
   GedungRS, PintuRuang, BelPerawat, BukuRegister, PapanNamaPasien, Senter,
-  KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat} from '../props/komponen';
+  KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat,
+  BatuLicin, BundelRotan, Parang, RakitBambu, PohonDamar} from '../props/komponen';
 import {CharacterShadow, poseHandWorld, Pose} from '../rig/poses';
 import {CHARACTER_SPECS, specHeightPx, PX_PER_M} from '../characters/spec';
-import {SpecFigure, SpecPose, specHandWorld, walkPhaseFromDistance} from '../rig/rig2';
+import {SpecFigure, SpecPose, specAnchorWorld, walkPhaseFromDistance, GAIT} from '../rig/rig2';
 import {TitleBar, Subtitle} from '../ui/index';
 import {EpisodeJson, EpisodeProp, EpisodeCharacter, episodeDurationSec} from './schema';
 import {THEME} from '../theme';
@@ -33,9 +34,10 @@ import {THEME} from '../theme';
    keranjang/baskom/tas origin di bawah gagang -> digeser turun dari tangan;
    lampu/obor/kamera origin = titik genggam/tengah -> tanpa offset. */
 const ATTACH_OFFSET: Record<string, {x: number; y: number}> = {
-  'basket': {x: 0, y: 150}, 'keranjang-bunga': {x: 0, y: 158},
+  'basket': {x: 0, y: 168}, 'keranjang-bunga': {x: 0, y: 158},
   'baskom': {x: 0, y: 58}, 'tas': {x: 0, y: 128}, 'bucket': {x: 0, y: 140},
-  'wayang': {x: 0, y: 0}, 'obor': {x: 0, y: 10},
+  'wayang': {x: 0, y: 0}, 'obor': {x: 0, y: 0}, 'batu-licin': {x: 10, y: 8},
+  'bundel-rotan': {x: -30, y: 14}, 'parang': {x: -30, y: 2},
 };
 
 /* Gerak terinterpolasi 2026-12-20: nilai bergerak selama scene dengan
@@ -49,9 +51,14 @@ export const moveProg = (progress: number, from = 0, to = 1,
 const lerpN = (a: number, b: number | undefined, p: number) =>
   b === undefined ? a : a + (b - a) * p;
 /** progres action tokoh: jendela progressFrom/progressTo menang atas rentang lama */
+const rawWindow = (prog: number, from = 0, to = 1) =>
+  Math.max(0, Math.min(1, (prog - from) / Math.max(0.0001, to - from)));
+/* EASING TUNGGAL v5: jendela progress/blend LINEAR; kurva antisipasi/
+   overshoot/settle hidup di rig (gest). v4 menumpuk inout+ easeIO+
+   easeIO sehingga gerak terasa servo robot. */
 const actionProgOf = (c: EpisodeCharacter, prog: number) =>
   c.progressFrom !== undefined || c.progressTo !== undefined
-    ? moveProg(prog, c.progressFrom ?? 0, c.progressTo ?? 1, 'inout')
+    ? rawWindow(prog, c.progressFrom ?? 0, c.progressTo ?? 1)
     : c.actionProgressFrom !== undefined || c.actionProgressTo !== undefined
       ? lerpN(c.actionProgressFrom ?? 0, c.actionProgressTo ?? 1, prog)
       : c.actionProgress ?? prog;
@@ -69,7 +76,7 @@ const effectiveAction = (c: EpisodeCharacter, prog: number, sceneDurSec: number)
   if (!c.specAction || !LOCOMOTION.includes(c.specAction) || c.actionFrom
       || (c.moveFrom === undefined && c.moveTo === undefined)) return base;
   const from = c.moveFrom ?? 0, to = c.moveTo ?? 1;
-  const bw = Math.min(0.2, 0.35 / Math.max(0.1, sceneDurSec));
+  const bw = Math.min(0.28, 0.45 / Math.max(0.1, sceneDurSec));
   if (prog < from) return {action: 'diam-bernapas'};
   if (prog < from + bw) return {action: c.specAction,
     actionFrom: 'diam-bernapas', blend: (prog - from) / bw};
@@ -80,7 +87,7 @@ const effectiveAction = (c: EpisodeCharacter, prog: number, sceneDurSec: number)
 };
 const actionBlendOf = (c: EpisodeCharacter, prog: number) =>
   c.blendFrom !== undefined || c.blendTo !== undefined
-    ? moveProg(prog, c.blendFrom ?? 0, c.blendTo ?? 1, 'inout')
+    ? rawWindow(prog, c.blendFrom ?? 0, c.blendTo ?? 1)
     : c.actionBlend === undefined && c.actionBlendEnd === undefined
       ? undefined : lerpN(c.actionBlend ?? 0, c.actionBlendEnd, prog);
 
@@ -123,8 +130,8 @@ export const isSpecWalking = (c: EpisodeCharacter) =>
 
 const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
   charXs?: number[]; travels?: {x: number; walkPhase: number; walking: boolean}[];
-  progress?: number; charYs?: number[]; charScales?: number[]}> =
-({p: p0, frame, chars, charXs, travels, progress = 0, charYs, charScales}) => {
+  progress?: number; charYs?: number[]; charScales?: number[]; sceneDurSec?: number}> =
+({p: p0, frame, chars, charXs, travels, progress = 0, charYs, charScales, sceneDurSec = 5}) => {
   const mp = moveProg(progress, p0.moveFrom ?? 0, p0.moveTo ?? 1, p0.ease ?? 'inout');
   const st: Record<string, number | string | boolean> = {...(p0.state ?? {})};
   for (const [k, v] of Object.entries(p0.stateEnd ?? {}))
@@ -132,31 +139,42 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
   const p: EpisodeProp = {...p0, state: st,
     rot: p0.rot === undefined && p0.rotEnd === undefined ? undefined
       : lerpN(p0.rot ?? 0, p0.rotEnd, mp)};
-  let x = lerpN(p.x, p.xEnd, mp), y = lerpN(p.y ?? THEME.groundY, p.yEnd, mp);
+  let x = lerpN(p.x, p.xEnd, mp);
+  // arc = busur gravitasi lemparan (px): y naik di tengah lintasan,
+  // bukan meluncur diagonal lurus seperti v4
+  let y = lerpN(p.y ?? THEME.groundY, p.yEnd, mp) - Math.sin(Math.PI * mp) * (p0.arc ?? 0);
   const s = lerpN(p.s ?? 1, p.sEnd, mp);
   if (p.attach) {
     const c = chars[p.attachTo ?? 0];
     if (c) {
-      const which = p.attach === 'dua-tangan' ? 'both' : p.attach === 'tangan-jauh' ? 'far' : 'near';
+      const which = p.attach === 'dua-tangan' ? 'both' : p.attach === 'tangan-jauh' ? 'far'
+        : p.attach === 'pinggang' ? 'hip' : p.attach === 'pundak' ? 'shoulder' : 'near';
       const cx = charXs?.[p.attachTo ?? 0] ?? c.x;
       const anchor = c.spec && CHARACTER_SPECS[c.spec]
-        ? specHandWorld(CHARACTER_SPECS[c.spec], specPoseOf(c), which,
+        ? specAnchorWorld(CHARACTER_SPECS[c.spec], specPoseOf(c), which,
             {x: cx, groundY: charYs?.[p.attachTo ?? 0] ?? c.y ?? THEME.groundY,
              cameraScale: charScales?.[p.attachTo ?? 0] ?? c.cameraScale ?? 1,
              flip: c.flip ?? (c.xEnd !== undefined && c.xEnd < c.x),
              walkPhase: travels?.[p.attachTo ?? 0]?.walkPhase ?? 0, frame,
-             action: c.specAction ? {action: (effectiveAction(c, progress, 5).action ?? c.specAction) as never,
+             action: c.specAction ? {action: (effectiveAction(c, progress, sceneDurSec).action ?? c.specAction) as never,
                progress: actionProgOf(c, progress),
                phase: travels?.[p.attachTo ?? 0]?.walkPhase ?? 0,
-               amplitude: c.amplitude} : undefined})
-        : poseHandWorld(poseOf(c), which,
+               amplitude: c.amplitude} : undefined,
+             actionFrom: (() => { const eff = effectiveAction(c, progress, sceneDurSec);
+               return eff.actionFrom ? {action: eff.actionFrom as never,
+                 progress: c.actionFromProgress ?? 1,
+                 phase: travels?.[p.attachTo ?? 0]?.walkPhase ?? 0,
+                 amplitude: c.amplitude} : undefined; })(),
+             actionBlend: effectiveAction(c, progress, sceneDurSec).blend})
+        : poseHandWorld(poseOf(c), which === 'hip' || which === 'shoulder' ? 'near' : which,
             {x: cx, groundY: charYs?.[p.attachTo ?? 0] ?? c.y ?? THEME.groundY, h: charHeight(c), flip: c.flip});
       const off = ATTACH_OFFSET[p.id] ?? {x: 0, y: 0};
       x = anchor.x + off.x * s * (c.flip ? -1 : 1);
       y = anchor.y + off.y * s;
     }
   }
-  const flip = p.flip;
+  const flip = p.flip ?? (p.attach ? (chars[p.attachTo ?? 0]?.flip
+    ?? ((chars[p.attachTo ?? 0]?.xEnd ?? 0) < (chars[p.attachTo ?? 0]?.x ?? 0))) : undefined);
   switch (p.id) {
     case 'oil-lamp': return <OilLamp x={x} y={y} frame={frame} s={s} />;
     case 'lantern': return <Lantern x={x} y={y} frame={frame} s={s} />;
@@ -270,7 +288,7 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
       ombak={num(st.ombak, 1)} nelayan={bool(st.nelayan, false)} />;
     case 'sepeda': return <Sepeda x={x} y={y} frame={frame} s={s} flip={flip} moving={num(st.moving, 0)} />;
     case 'rumah-kampung': return <RumahKampung x={x} y={y} s={s} flip={flip} wM={num(st.wM, 5)}
-      lit={bool(st.lit, true)} atap={str(st.atap, 'limasan')} dinding={str(st.dinding, 'papan')}
+      lit={typeof st.lit === 'number' ? st.lit > 0.25 : bool(st.lit, true)} atap={str(st.atap, 'limasan')} dinding={str(st.dinding, 'papan')}
       panggung={num(st.panggung, 0.9)} />;
     case 'sekolah': return <Sekolah x={x} y={y} frame={frame} s={s} flip={flip} wM={num(st.wM, 7)}
       lit={num(st.lit, 0.4)} text={typeof st.text === 'string' ? st.text : 'SEKOLAH'}
@@ -362,6 +380,18 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
       tulisan={num(st.tulisan, 0.7)} />;
     case 'tongkat': return <Tongkat x={x} y={y} s={s} flip={flip}
       panjangM={num(st.panjangM, 0.85)} />;
+    case 'batu-licin': return <BatuLicin x={x} y={y} frame={frame} s={s} flip={flip}
+      mengapung={num(st.mengapung, 0)} kilau={num(st.kilau, 1)}
+      rot={p.rot ?? num(st.rot, 0)} />;
+    case 'bundel-rotan': return <BundelRotan x={x} y={y} frame={frame} s={s} flip={flip}
+      panjangM={num(st.panjangM, 1.7)} batang={num(st.batang, 7)}
+      rot={p.rot ?? num(st.rot, -7)} />;
+    case 'parang': return <Parang x={x} y={y} frame={frame} s={s} flip={flip}
+      terhunus={num(st.terhunus, 0)} rot={p.rot ?? num(st.rot, 0)} />;
+    case 'rakit-bambu': return <RakitBambu x={x} y={y} frame={frame} s={s} flip={flip}
+      wM={num(st.wM, 3.4)} goyang={num(st.goyang, 1)} arus={num(st.arus, 1)} />;
+    case 'pohon-damar': return <PohonDamar x={x} y={y} frame={frame} s={s} flip={flip}
+      hM={num(st.hM, 11)} getah={num(st.getah, 1)} />;
     default: return null;
   }
 };
@@ -372,9 +402,11 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
    = 150*skala/(0,58*2pi) px, sehingga telapak menapak diam di dunia. */
 export const charTravel = (c: EpisodeCharacter, progress: number) => {
   const p = c.moveFrom !== undefined || c.moveTo !== undefined
-    ? moveProg(progress, c.moveFrom ?? 0, c.moveTo ?? 1, 'inout')
+    ? rawWindow(progress, c.moveFrom ?? 0, c.moveTo ?? 1)
     : Math.max(0, Math.min(1, progress));
-  const eased = p * p * (3 - 2 * p) * 0.35 + p * 0.65; // mostly constant, soft ends
+  // kecepatan hampir konstan, akselerasi/deselerasi hanya di ujung
+  // (v4: inout ditumpuk smoothstep lagi = meluncur lambat-cepat-lambat)
+  const eased = p + (p * p * (3 - 2 * p) - p) * 0.5;
   if (c.spec && CHARACTER_SPECS[c.spec]) {
     // rig berspek: fase langkah dari jarak tempuh meter (telapak menapak);
     // xEnd juga menggerakkan specAction lokomosi (lari/jinjit/dll).
@@ -387,7 +419,9 @@ export const charTravel = (c: EpisodeCharacter, progress: number) => {
       return {x: c.x, walkPhase: walking ? progress * 20 : 0, walking};
     const dist = (c.xEnd - c.x) * eased;
     const distM = Math.abs(dist) / (PX_PER_M * (c.cameraScale ?? 1));
-    return {x: c.x + dist, walkPhase: walkPhaseFromDistance(distM), walking};
+    const gait = GAIT[c.specAction ?? ''] ?? GAIT['jalan'];
+    const stepM = gait.stepM * (CHARACTER_SPECS[c.spec].heightM / 1.6);
+    return {x: c.x + dist, walkPhase: walkPhaseFromDistance(distM, stepM), walking};
   }
   const pose = poseOf(c);
   const walking = pose === 'jalan' || (pose === 'bawa' && c.action === 'jalan');
@@ -423,8 +457,10 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
           <Background key={i} id={scene.background} frame={frame}
             camera={scene.camera ?? 'push-in'} progress={prog}
             options={scene.bgOptions} cameraOptions={scene.cameraOptions}>
-            {(scene.props ?? []).filter((p) => !p.attach)
-              .map((p, j) => <Prop key={`p${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} progress={prog} charYs={charYs} charScales={charScales} />)}
+            {(scene.props ?? []).filter((p) => !p.attach && p.layer !== 'belakang')
+              .map((p, j) => <Prop key={`p${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} progress={prog} charYs={charYs} charScales={charScales} sceneDurSec={scene.durationSec} />)}
+            {(scene.props ?? []).filter((p) => p.layer === 'belakang')
+              .map((p, j) => <Prop key={`b${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} progress={prog} charYs={charYs} charScales={charScales} sceneDurSec={scene.durationSec} />)}
             {(scene.threats ?? []).map((th, j) => {
               const tp = moveProg(prog, th.moveFrom ?? 0, th.moveTo ?? 1, th.ease ?? 'inout');
               return (
@@ -456,7 +492,11 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
                     actionProgress={actionProgOf(c, prog)}
                     amplitude={c.amplitude}
                     actionFrom={eff.actionFrom as never}
-                    actionBlend={eff.blend} />
+                    actionBlend={eff.blend}
+                    actionFromProgress={c.actionFromProgress}
+                    speaking={c.speaking && prog >= (c.speakingFrom ?? 0) && prog <= (c.speakingTo ?? 1)
+                      ? 0.30 + 0.70 * Math.abs(Math.sin(frame * 0.82 + j * 1.7)) * (0.72 + 0.28 * Math.sin(frame * 0.23 + j))
+                      : 0} />
                 );
               }
               const pose = poseOf(c);
@@ -472,8 +512,8 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
                   blanket={c.blanket} />
               );
             })}
-            {(scene.props ?? []).filter((p) => p.attach)
-              .map((p, j) => <Prop key={`a${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} progress={prog} charYs={charYs} charScales={charScales} />)}
+            {(scene.props ?? []).filter((p) => p.attach && p.layer === 'depan')
+              .map((p, j) => <Prop key={`a${j}`} p={p} frame={frame} chars={chars} charXs={charXs} travels={travels} progress={prog} charYs={charYs} charScales={charScales} sceneDurSec={scene.durationSec} />)}
           </Background>
         );
       })}
