@@ -23,7 +23,8 @@ import {KeretaGerbong, PintuGerbong, RelKereta, SinyalKereta, KanopiStasiun, Pap
 import {CharacterShadow, poseHandWorld, Pose} from '../rig/poses';
 import {CHARACTER_SPECS, specHeightPx, PX_PER_M} from '../characters/spec';
 import {SpecFigure, SpecPose, specAnchorWorld, walkPhaseFromDistance, GAIT} from '../rig/rig2';
-import {TitleBar, Subtitle} from '../ui/index';
+import {TitleBar, Subtitle, HookOverlay, GrainOverlay} from '../ui/index';
+import {PohonKelor, TangkaiKelor, JariKelor, PagarBambu} from '../props/kelor';
 import {EpisodeJson, EpisodeProp, EpisodeCharacter, episodeDurationSec} from './schema';
 import {THEME} from '../theme';
 
@@ -174,7 +175,8 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
     }
   }
   const flip = p.flip ?? (p.attach ? (chars[p.attachTo ?? 0]?.flip
-    ?? ((chars[p.attachTo ?? 0]?.xEnd ?? 0) < (chars[p.attachTo ?? 0]?.x ?? 0))) : undefined);
+    ?? (chars[p.attachTo ?? 0]?.xEnd !== undefined
+      && chars[p.attachTo ?? 0]!.xEnd! < chars[p.attachTo ?? 0]!.x)) : undefined);
   switch (p.id) {
     case 'oil-lamp': return <OilLamp x={x} y={y} frame={frame} s={s} />;
     case 'lantern': return <Lantern x={x} y={y} frame={frame} s={s} />;
@@ -184,7 +186,7 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
     case 'helmet': return <Helmet x={x} y={y} s={s} />;
     case 'phone': return <Phone x={x} y={y} s={s} />;
     case 'money': return <Money x={x} y={y} s={s} />;
-    case 'fence': return <Fence x={x} w={num(st.w, 380)} s={s} />;
+    case 'fence': return <Fence x={x} w={num(st.w, 380)} s={s} variant={str(st.variant, 'kayu')} />;
     case 'gate': return <Gate x={x} s={s} open={num(st.open, 0)} />;
     case 'tree': return <Tree x={x} frame={frame} s={s} banana={bool(st.banana, false)} />;
     case 'house': return <House x={x} lit={bool(st.lit, true)} s={s} doorOpen={num(st.doorOpen, 0)} />;
@@ -392,6 +394,17 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
       wM={num(st.wM, 3.4)} goyang={num(st.goyang, 1)} arus={num(st.arus, 1)} />;
     case 'pohon-damar': return <PohonDamar x={x} y={y} frame={frame} s={s} flip={flip}
       hM={num(st.hM, 11)} getah={num(st.getah, 1)} />;
+    case 'pohon-kelor': return <PohonKelor x={x} y={y} frame={frame} s={s} flip={flip}
+      daun={num(st.daun, 1)} tangkaiBawah={num(st.tangkaiBawah, 1)}
+      petik={num(st.petik, 0)} miring={num(st.miring, 0)} />;
+    case 'tangkai-kelor': return <TangkaiKelor x={x} y={y} frame={frame} s={s} flip={flip}
+      daunSisa={num(st.daunSisa, 5)} daunTerakhir={num(st.daunTerakhir, 0)}
+      denyut={num(st.denyut, 0)} rot={p.rot ?? num(st.rot, 0)} />;
+    case 'jari-kelor': return <JariKelor x={x} y={y} frame={frame} s={s} flip={flip}
+      genggam={num(st.genggam, 1)} tunjuk={num(st.tunjuk, 0)}
+      denyut={num(st.denyut, 0)} />;
+    case 'pagar-bambu': return <PagarBambu x={x} y={y} frame={frame} s={s} flip={flip}
+      w={num(st.w, 900)} goyang={num(st.goyang, 0)} ketuk={num(st.ketuk, 0)} />;
     default: return null;
   }
 };
@@ -517,6 +530,10 @@ export const EpisodeFromJson: React.FC<{episode: EpisodeJson}> = ({episode}) => 
           </Background>
         );
       })}
+      <GrainOverlay frame={frame} />
+      <HookOverlay text={episode.hook}
+        opacity={tSec < 0.25 ? tSec / 0.25 : tSec < 2.9 ? 1
+          : Math.max(0, 1 - (tSec - 2.9) / 0.55)} />
       <TitleBar title={episode.title} handle={episode.handle} />
       {sub && <Subtitle speaker={sub.speaker} text={sub.text} />}
       {episode.audio && (

@@ -36,6 +36,7 @@ export {KeretaGerbong, PintuGerbong, RelKereta, SinyalKereta, KanopiStasiun, Pap
   GedungRS, PintuRuang, BelPerawat, BukuRegister, PapanNamaPasien, Senter,
   KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat,
   BatuLicin, BundelRotan, Parang, RakitBambu, PohonDamar} from './props/komponen';
+export {PohonKelor, TangkaiKelor, TangkaiDaunKelor, JariKelor, PagarBambu} from './props/kelor';
 export {Background, BgRumahJalanMalam, BgKampungWarung, BgSumurKebun,
   BgPendapaKelir, BgInteriorKamar, BgGangKampung, BgKuburanKamboja, BgKebunPohon,
   BACKGROUND_IDS, BG_OPTION_KEYS, BG_WAKTU, BG_ATAP, BG_DINDING, BG_LANTAI,
@@ -44,7 +45,7 @@ export type {BackgroundId, BgOptions, BgWaktu, BgAtap, BgDinding, BgLantai,
   BgVegetasi, BgPohonUtama, BgPagar, BgSisi} from './backgrounds/index';
 export {CameraRig, CameraLayer, ForegroundFrame, cameraTransform, layerTransforms, foregroundAmount} from './camera/index';
 export type {CameraMode, CameraOptions, LayerTransform} from './camera/index';
-export {TitleBar, TitleCard, Subtitle} from './ui/index';
+export {TitleBar, TitleCard, Subtitle, HookOverlay, GrainOverlay} from './ui/index';
 export {validateEpisode, episodeDurationSec, PROP_IDS} from './episode/schema';
 export type {EpisodeJson, EpisodeScene, EpisodeCharacter, EpisodeProp, EpisodeSubtitle,
   EpisodeThreat, CharacterAction, PropId} from './episode/schema';

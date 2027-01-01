@@ -9,48 +9,66 @@
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 58,
-    "focusY": 82,
-    "fromScale": 1.0,
-    "toScale": 1.28,
+    "focusX": 52,
+    "focusY": 70,
+    "fromScale": 1.02,
+    "toScale": 1.2,
     "rackFocus": true
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 430,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 405,
+     "y": 1580,
+     "cameraScale": 1.28,
      "pose": "berdiri",
      "specAction": "meraih",
-     "progressFrom": 0.05,
-     "progressTo": 0.5
+     "progressFrom": 0.08,
+     "progressTo": 0.62,
+     "amplitude": 0.92
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 800,
-     "y": 1620,
-     "s": 0.95
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 830,
+     "y": 1580,
+     "s": 0.94,
+     "state": {
+      "daun": 1.0,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -59,11 +77,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.35
+      "density": 0.3
      }
     }
    ],
@@ -75,56 +93,89 @@
    "camera": "kamera-keluar",
    "cameraOptions": {
     "focusX": 50,
-    "focusY": 82,
-    "fromScale": 1.2,
-    "toScale": 1.0
+    "focusY": 70,
+    "fromScale": 1.16,
+    "toScale": 1.02
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0.75,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "papan"
+    },
     "layout": {
-     "flip": true,
-     "geserX": 40,
-     "skala": 1.0
+     "flip": false,
+     "geserX": 60,
+     "skala": 0.92
     }
    },
    "characters": [
     {
-     "spec": "laras",
-     "x": 300,
-     "y": 1620,
-     "cameraScale": 1.3,
-     "pose": "berdiri"
-    },
-    {
      "spec": "damar",
-     "x": 260,
-     "y": 1620,
-     "cameraScale": 1.3,
+     "x": 230,
+     "y": 1580,
+     "cameraScale": 1.14,
      "pose": "berdiri",
      "specAction": "jalan",
-     "xEnd": 640,
-     "moveFrom": 0.15,
-     "moveTo": 0.42
+     "xEnd": 520,
+     "moveFrom": 0.14,
+     "moveTo": 0.38
+    },
+    {
+     "spec": "laras",
+     "x": 730,
+     "y": 1580,
+     "cameraScale": 1.1,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 860,
-     "y": 1620,
-     "s": 0.85
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 905,
+     "y": 1580,
+     "s": 0.82,
+     "state": {
+      "daun": 1.0,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
+    },
+    {
+     "id": "oil-lamp",
+     "x": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "level": 1
+     }
     },
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.22
+      "density": 0.2
      }
     }
    ],
@@ -136,61 +187,91 @@
    "camera": "push-in",
    "cameraOptions": {
     "focusX": 46,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.22
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.14
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": -60,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 320,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 285,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "menunjuk",
-     "progressFrom": 0.05,
-     "progressTo": 0.5,
-     "speaking": true
+     "progressFrom": 0.1,
+     "progressTo": 0.48,
+     "amplitude": 0.8,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "damar",
-     "x": 720,
-     "y": 1620,
-     "cameraScale": 1.32,
+     "x": 765,
+     "y": 1580,
+     "cameraScale": 1.14,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menunduk",
-     "progressFrom": 0.55,
-     "progressTo": 0.9
+     "progressFrom": 0.58,
+     "progressTo": 0.92
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 910,
-     "y": 1620,
-     "s": 0.8
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 905,
+     "y": 1580,
+     "s": 0.84,
+     "state": {
+      "daun": 1.0,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
-     "attachTo": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 1,
      "state": {
       "level": 1
+     }
+    },
+    {
+     "id": "kabut-tanah",
+     "x": 540,
+     "y": 1580,
+     "s": 1.0,
+     "state": {
+      "w": 1000,
+      "density": 0.22
      }
     }
    ],
@@ -202,66 +283,72 @@
    "camera": "kamera-masuk",
    "cameraOptions": {
     "focusX": 52,
-    "focusY": 82,
-    "fromScale": 1.0,
-    "toScale": 1.2
+    "focusY": 70,
+    "fromScale": 1.02,
+    "toScale": 1.16
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.55,
+    "lit": 0.6,
     "interior": {
-     "ranjang": "kayu",
-     "meja": "nampan",
+     "ranjang": false,
+     "meja": false,
      "foto": "keluarga",
+     "jam": false,
+     "sesaji": false,
      "pintu": "kanan",
      "jendela": "kiri",
-     "lampu": "duduk"
+     "lampu": "tanpa",
+     "tirai": true
+    },
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
     },
     "layout": {
-     "flip": true,
+     "flip": false,
      "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
-     "spec": "laras",
-     "x": 660,
-     "y": 1450,
-     "cameraScale": 1.3,
-     "pose": "berdiri",
-     "specAction": "duduk",
-     "progressFrom": 0.05,
-     "progressTo": 0.45
-    },
-    {
      "spec": "damar",
-     "x": 330,
-     "y": 1620,
-     "cameraScale": 1.35,
+     "x": 265,
+     "y": 1580,
+     "cameraScale": 1.22,
      "pose": "berdiri",
      "specAction": "jongkok",
-     "progressFrom": 0.4,
-     "progressTo": 0.8
+     "progressFrom": 0.1,
+     "progressTo": 0.48
+    },
+    {
+     "spec": "laras",
+     "x": 590,
+     "y": 1580,
+     "cameraScale": 1.22,
+     "pose": "berdiri",
+     "flip": true,
+     "specAction": "duduk"
     }
    ],
    "props": [
     {
      "id": "ranjang",
-     "x": 700,
-     "y": 1620,
-     "s": 1.05,
+     "x": 675,
+     "y": 1580,
+     "s": 0.98,
      "state": {
       "blanket": true
      }
     },
     {
      "id": "baskom",
-     "x": 520,
-     "y": 1614,
+     "x": 430,
+     "y": 1576,
      "s": 1.05,
      "state": {
-      "ripple": 0.5
+      "ripple": 0.6
      }
     }
    ],
@@ -273,58 +360,82 @@
    "camera": "kamera-keluar",
    "cameraOptions": {
     "focusX": 44,
-    "focusY": 82,
-    "fromScale": 1.2,
-    "toScale": 1.06
+    "focusY": 70,
+    "fromScale": 1.16,
+    "toScale": 1.05
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0.75,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "papan"
+    },
     "layout": {
      "flip": false,
-     "geserX": 40,
-     "skala": 1.0
+     "geserX": 60,
+     "skala": 0.92
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 360,
-     "y": 1620,
-     "cameraScale": 1.45,
+     "x": 320,
+     "y": 1580,
+     "cameraScale": 1.28,
      "pose": "berdiri",
-     "specAction": "meraih",
-     "progressFrom": 0.05,
-     "progressTo": 0.45,
-     "speaking": true
+     "specAction": "menunjuk",
+     "progressFrom": 0.12,
+     "progressTo": 0.5,
+     "amplitude": 0.55,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "laras",
      "x": 790,
-     "y": 1620,
-     "cameraScale": 1.38,
+     "y": 1580,
+     "cameraScale": 1.14,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menoleh-kiri",
-     "progressFrom": 0.5,
-     "progressTo": 0.85
+     "progressFrom": 0.58,
+     "progressTo": 0.9
     }
    ],
    "props": [
     {
-     "id": "tree",
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
      "x": 920,
-     "y": 1620,
-     "s": 0.9
+     "y": 1580,
+     "s": 0.8,
+     "state": {
+      "daun": 1.0,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -338,53 +449,82 @@
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.0,
-    "toScale": 1.24
+    "focusX": 54,
+    "focusY": 70,
+    "fromScale": 1.02,
+    "toScale": 1.18
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": -60,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 450,
-     "y": 1620,
-     "cameraScale": 1.45,
+     "x": 360,
+     "y": 1580,
+     "cameraScale": 1.28,
      "pose": "berdiri",
      "specAction": "meraih",
-     "progressFrom": 0.1,
-     "progressTo": 0.55
+     "progressFrom": 0.12,
+     "progressTo": 0.58,
+     "amplitude": 0.95
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 810,
-     "y": 1620,
-     "s": 0.9
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 835,
+     "y": 1580,
+     "s": 0.94,
+     "state": {
+      "daun": 0.92,
+      "tangkaiBawah": 2,
+      "petik": 1
+     }
     },
     {
      "id": "basket",
-     "x": 600,
-     "y": 1614,
+     "x": 565,
+     "y": 1576,
      "s": 1.0
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 595,
+     "y": 1462,
+     "s": 0.52,
+     "flip": true,
+     "state": {
+      "daunSisa": 5,
+      "rot": -32
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -393,11 +533,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.3
+      "density": 0.26
      }
     }
    ],
@@ -408,21 +548,28 @@
    "background": "interior-kamar",
    "camera": "push-in",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.2
+    "focusX": 54,
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.14
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.55,
+    "lit": 0.6,
     "interior": {
-     "ranjang": "kayu",
-     "meja": "nampan",
+     "ranjang": false,
+     "meja": false,
      "foto": "keluarga",
+     "jam": false,
+     "sesaji": false,
      "pintu": "kanan",
      "jendela": "kiri",
-     "lampu": "duduk"
+     "lampu": "tanpa",
+     "tirai": true
+    },
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
     },
     "layout": {
      "flip": false,
@@ -432,44 +579,45 @@
    },
    "characters": [
     {
-     "spec": "laras",
-     "x": 620,
-     "y": 1450,
-     "cameraScale": 1.35,
+     "spec": "damar",
+     "x": 270,
+     "y": 1580,
+     "cameraScale": 1.2,
      "pose": "berdiri",
-     "specAction": "duduk",
+     "specAction": "jongkok",
      "progressFrom": 0.05,
-     "progressTo": 0.4,
-     "speaking": true
+     "progressTo": 0.4
     },
     {
-     "spec": "damar",
-     "x": 320,
-     "y": 1620,
-     "cameraScale": 1.3,
+     "spec": "laras",
+     "x": 590,
+     "y": 1580,
+     "cameraScale": 1.24,
      "pose": "berdiri",
-     "specAction": "menoleh-kanan",
-     "progressFrom": 0.5,
-     "progressTo": 0.85
+     "flip": true,
+     "specAction": "duduk",
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     }
    ],
    "props": [
     {
      "id": "ranjang",
-     "x": 680,
-     "y": 1620,
-     "s": 1.05,
+     "x": 675,
+     "y": 1580,
+     "s": 0.98,
      "state": {
       "blanket": true
      }
     },
     {
      "id": "baskom",
-     "x": 480,
-     "y": 1614,
+     "x": 430,
+     "y": 1576,
      "s": 1.0,
      "state": {
-      "ripple": 0.25
+      "ripple": 0.3
      }
     }
    ],
@@ -480,53 +628,82 @@
    "background": "kebun-pohon",
    "camera": "kamera-keluar",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.22,
+    "focusX": 54,
+    "focusY": 70,
+    "fromScale": 1.18,
     "toScale": 1.05
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": 40,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 440,
-     "y": 1620,
-     "cameraScale": 1.45,
+     "x": 360,
+     "y": 1580,
+     "cameraScale": 1.28,
      "pose": "berdiri",
      "specAction": "meraih",
-     "progressFrom": 0.08,
-     "progressTo": 0.5
+     "progressFrom": 0.1,
+     "progressTo": 0.55,
+     "amplitude": 0.98
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 820,
-     "y": 1620,
-     "s": 0.78
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.18,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 835,
+     "y": 1580,
+     "s": 0.94,
+     "state": {
+      "daun": 0.68,
+      "tangkaiBawah": 3,
+      "petik": 1
+     }
     },
     {
      "id": "basket",
-     "x": 610,
-     "y": 1614,
-     "s": 1.15
+     "x": 565,
+     "y": 1576,
+     "s": 1.12
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 595,
+     "y": 1462,
+     "s": 0.52,
+     "flip": true,
+     "state": {
+      "daunSisa": 6,
+      "rot": -32
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -535,11 +712,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.32
+      "density": 0.3
      }
     }
    ],
@@ -550,73 +727,79 @@
    "background": "kebun-pohon",
    "camera": "push-in",
    "cameraOptions": {
-    "focusX": 62,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.22
+    "focusX": 50,
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.15
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": -60,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 300,
-     "y": 1620,
-     "cameraScale": 1.4,
+     "x": 285,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "menunjuk",
-     "progressFrom": 0.05,
-     "progressTo": 0.45,
-     "speaking": true
+     "progressFrom": 0.12,
+     "progressTo": 0.5,
+     "amplitude": 0.78,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "damar",
-     "x": 600,
-     "y": 1620,
-     "cameraScale": 1.42,
+     "x": 720,
+     "y": 1580,
+     "cameraScale": 1.16,
      "pose": "berdiri",
      "specAction": "menoleh-kanan",
-     "progressFrom": 0.5,
-     "progressTo": 0.85
+     "progressFrom": 0.55,
+     "progressTo": 0.9
     }
    ],
    "props": [
     {
-     "id": "gate",
-     "x": 880,
-     "y": 1620,
-     "s": 0.95,
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
      "state": {
-      "open": 0.0
-     },
-     "stateEnd": {
-      "open": 0.35
-     },
-     "moveFrom": 0.45,
-     "moveTo": 0.9
+      "w": 1200,
+      "goyang": 0.55,
+      "ketuk": 0.85
+     }
     },
     {
-     "id": "tree",
-     "x": 150,
-     "y": 1620,
-     "s": 0.85
+     "id": "pohon-kelor",
+     "x": 915,
+     "y": 1580,
+     "s": 0.82,
+     "state": {
+      "daun": 0.66,
+      "tangkaiBawah": 3,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
-     "attachTo": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 1,
      "state": {
       "level": 1
      }
@@ -629,59 +812,79 @@
    "background": "kebun-pohon",
    "camera": "kamera-keluar",
    "cameraOptions": {
-    "focusX": 52,
-    "focusY": 82,
-    "fromScale": 1.2,
-    "toScale": 1.06
+    "focusX": 50,
+    "focusY": 70,
+    "fromScale": 1.16,
+    "toScale": 1.05
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": 40,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 420,
-     "y": 1620,
-     "cameraScale": 1.45,
+     "x": 320,
+     "y": 1580,
+     "cameraScale": 1.28,
      "pose": "berdiri",
-     "specAction": "meraih",
-     "progressFrom": 0.05,
-     "progressTo": 0.45,
-     "speaking": true
+     "specAction": "menunjuk",
+     "progressFrom": 0.12,
+     "progressTo": 0.5,
+     "amplitude": 0.7,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "laras",
      "x": 800,
-     "y": 1620,
-     "cameraScale": 1.36,
+     "y": 1580,
+     "cameraScale": 1.14,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menunduk",
-     "progressFrom": 0.55,
-     "progressTo": 0.9
+     "progressFrom": 0.58,
+     "progressTo": 0.92
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 760,
-     "y": 1620,
-     "s": 0.8
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.25,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 920,
+     "y": 1580,
+     "s": 0.8,
+     "state": {
+      "daun": 0.64,
+      "tangkaiBawah": 3,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -695,61 +898,70 @@
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 64,
-    "focusY": 82,
-    "fromScale": 1.0,
-    "toScale": 1.26
+    "focusX": 58,
+    "focusY": 70,
+    "fromScale": 1.02,
+    "toScale": 1.2
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 380,
-     "y": 1620,
-     "cameraScale": 1.35,
+     "x": 330,
+     "y": 1580,
+     "cameraScale": 1.24,
      "pose": "berdiri",
      "specAction": "menoleh-kanan",
-     "progressFrom": 0.15,
-     "progressTo": 0.55
+     "progressFrom": 0.18,
+     "progressTo": 0.6
     }
    ],
    "props": [
     {
-     "id": "gate",
-     "x": 820,
-     "y": 1620,
-     "s": 0.95,
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
      "state": {
-      "open": 0.1
+      "w": 1200,
+      "goyang": 0.35,
+      "ketuk": 0.7
      },
      "stateEnd": {
-      "open": 0.45
+      "goyang": 1.0,
+      "ketuk": 1.0
      },
-     "moveFrom": 0.1,
+     "moveFrom": 0.15,
      "moveTo": 0.95
     },
     {
-     "id": "tree",
-     "x": 170,
-     "y": 1620,
-     "s": 0.8
+     "id": "pohon-kelor",
+     "x": 880,
+     "y": 1580,
+     "s": 0.88,
+     "state": {
+      "daun": 0.6,
+      "tangkaiBawah": 3,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -758,75 +970,92 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.4
+      "density": 0.38
      }
     }
    ],
-   "threats": [
-    {
-     "x": 920,
-     "y": 1620,
-     "scale": 1.0,
-     "opacity": 0.25,
-     "opacityEnd": 0.55,
-     "xEnd": 840,
-     "moveFrom": 0.2,
-     "moveTo": 0.9,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 8.754
   },
   {
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 58,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.34,
+    "focusX": 54,
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.22,
     "rackFocus": true
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": -60,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 430,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 340,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "angkat-lampu",
-     "progressFrom": 0.1,
-     "progressTo": 0.55
+     "progressFrom": 0.08,
+     "progressTo": 0.5
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 760,
-     "y": 1620,
-     "s": 0.62
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.3,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 855,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.58,
+      "tangkaiBawah": 0,
+      "petik": 0
+     }
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 775,
+     "y": 1105,
+     "s": 0.9,
+     "flip": true,
+     "state": {
+      "daunSisa": 0,
+      "daunTerakhir": 1,
+      "denyut": 0.45
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
+     "s": 0.92,
      "attach": "tangan-dekat",
-     "layer": "belakang",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -835,11 +1064,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.28
+      "density": 0.26
      }
     }
    ],
@@ -850,48 +1079,79 @@
    "background": "kebun-pohon",
    "camera": "push-in",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.1,
-    "toScale": 1.3
+    "focusX": 52,
+    "focusY": 70,
+    "fromScale": 1.08,
+    "toScale": 1.18
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 460,
-     "y": 1620,
-     "cameraScale": 1.55,
+     "x": 370,
+     "y": 1580,
+     "cameraScale": 1.34,
      "pose": "berdiri",
      "specAction": "menggenggam",
      "progressFrom": 0.1,
      "progressTo": 0.6,
-     "speaking": true
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 740,
-     "y": 1620,
-     "s": 0.58
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.22,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 860,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.58,
+      "tangkaiBawah": 0,
+      "petik": 0
+     }
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 780,
+     "y": 1115,
+     "s": 0.92,
+     "flip": true,
+     "state": {
+      "daunSisa": 0,
+      "daunTerakhir": 1,
+      "denyut": 0.65
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -900,11 +1160,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.3
+      "density": 0.28
      }
     }
    ],
@@ -915,52 +1175,100 @@
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 54,
-    "focusY": 82,
-    "fromScale": 1.08,
-    "toScale": 1.36,
+    "focusX": 52,
+    "focusY": 70,
+    "fromScale": 1.06,
+    "toScale": 1.24,
     "rackFocus": true
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": 40,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 450,
-     "y": 1620,
-     "cameraScale": 1.55,
+     "x": 370,
+     "y": 1580,
+     "cameraScale": 1.36,
      "pose": "berdiri",
      "specAction": "menggenggam",
      "progressFrom": 0.05,
-     "progressTo": 0.4
+     "progressTo": 0.42
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 730,
-     "y": 1620,
-     "s": 0.55,
-     "rot": 0,
-     "rotEnd": -4,
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.3,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 865,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.56,
+      "tangkaiBawah": 0,
+      "petik": 0
+     }
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 785,
+     "y": 1118,
+     "s": 0.94,
+     "flip": true,
+     "state": {
+      "daunSisa": 0,
+      "daunTerakhir": 1,
+      "denyut": 1.0
+     },
+     "stateEnd": {
+      "daunTerakhir": 0.12
+     },
      "moveFrom": 0.35,
-     "moveTo": 0.9
+     "moveTo": 0.92
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.22,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "genggam": 0.05,
+      "tunjuk": 0,
+      "denyut": 1.0
+     },
+     "stateEnd": {
+      "genggam": 0.38
+     },
+     "moveFrom": 0.35,
+     "moveTo": 0.92
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -969,96 +1277,111 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
       "density": 0.3
      }
-    },
-    {
-     "id": "kabut-tanah",
-     "x": 540,
-     "y": 1620,
-     "s": 1.0,
-     "state": {
-      "w": 1000,
-      "density": 0.35
-     }
     }
    ],
-   "threats": [
-    {
-     "x": 860,
-     "y": 1620,
-     "scale": 0.9,
-     "opacity": 0.3,
-     "opacityEnd": 0.6,
-     "xEnd": 800,
-     "moveFrom": 0.3,
-     "moveTo": 0.95,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 7.925
   },
   {
-   "background": "rumah-jalan-malam",
+   "background": "kebun-pohon",
    "camera": "kamera-keluar",
    "cameraOptions": {
-    "focusX": 42,
-    "focusY": 82,
-    "fromScale": 1.25,
-    "toScale": 1.05
+    "focusX": 46,
+    "focusY": 70,
+    "fromScale": 1.2,
+    "toScale": 1.06
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": -60,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 280,
-     "y": 1620,
-     "cameraScale": 1.42,
+     "x": 270,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "melambai",
-     "progressFrom": 0.05,
-     "progressTo": 0.5,
-     "speaking": true
+     "progressFrom": 0.06,
+     "progressTo": 0.55,
+     "amplitude": 0.85,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "damar",
-     "x": 660,
-     "y": 1620,
-     "cameraScale": 1.4,
+     "x": 700,
+     "y": 1580,
+     "cameraScale": 1.22,
      "pose": "berdiri",
-     "specAction": "terkejut-mundur",
-     "xEnd": 600,
-     "moveFrom": 0.45,
-     "moveTo": 0.75
+     "specAction": "menggenggam",
+     "progressFrom": 0.1,
+     "progressTo": 0.5
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 880,
-     "y": 1620,
-     "s": 0.6
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.4,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 915,
+     "y": 1580,
+     "s": 0.84,
+     "state": {
+      "daun": 0.56,
+      "tangkaiBawah": 0,
+      "petik": 0
+     }
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.1,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 1,
+     "state": {
+      "genggam": 0.42,
+      "tunjuk": 0,
+      "denyut": 0.9
+     },
+     "stateEnd": {
+      "genggam": 0.72
+     },
+     "moveFrom": 0.2,
+     "moveTo": 0.85
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 1,
      "state": {
       "level": 1
@@ -1072,53 +1395,89 @@
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.38,
+    "focusX": 52,
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.24,
     "rackFocus": true
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": 40,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 430,
-     "y": 1620,
-     "cameraScale": 1.55,
+     "x": 400,
+     "y": 1580,
+     "cameraScale": 1.36,
      "pose": "berdiri",
+     "flip": false,
      "specAction": "terkejut-mundur",
-     "xEnd": 350,
-     "moveFrom": 0.25,
-     "moveTo": 0.6
+     "xEnd": 330,
+     "moveFrom": 0.3,
+     "moveTo": 0.62,
+     "actionFrom": "menggenggam",
+     "blendFrom": 0.22,
+     "blendTo": 0.42
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 730,
-     "y": 1620,
-     "s": 0.6,
-     "rot": -4,
-     "rotEnd": -9,
-     "moveFrom": 0.15,
-     "moveTo": 0.7
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.65,
+      "ketuk": 0.5
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 865,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.56,
+      "tangkaiBawah": 0,
+      "petik": 0
+     },
+     "miring": -2.5
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.08,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "genggam": 0.55,
+      "tunjuk": 0,
+      "denyut": 1.0
+     },
+     "stateEnd": {
+      "genggam": 1.0
+     },
+     "moveFrom": 0.12,
+     "moveTo": 0.68
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -1127,113 +1486,116 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.3
-     }
-    },
-    {
-     "id": "kabut-tanah",
-     "x": 540,
-     "y": 1620,
-     "s": 1.0,
-     "state": {
-      "w": 1000,
-      "density": 0.45
+      "density": 0.34
      }
     }
    ],
-   "threats": [
-    {
-     "x": 800,
-     "y": 1620,
-     "scale": 1.05,
-     "opacity": 0.55,
-     "opacityEnd": 0.9,
-     "xEnd": 660,
-     "scaleEnd": 1.2,
-     "moveFrom": 0.15,
-     "moveTo": 0.75,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 6.745
   },
   {
    "background": "kebun-pohon",
    "camera": "push-in",
    "cameraOptions": {
-    "focusX": 46,
-    "focusY": 82,
-    "fromScale": 1.1,
-    "toScale": 1.26
+    "focusX": 48,
+    "focusY": 70,
+    "fromScale": 1.08,
+    "toScale": 1.18
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 420,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 380,
+     "y": 1580,
+     "cameraScale": 1.32,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menggenggam",
-     "progressFrom": 0.05,
-     "progressTo": 0.45,
-     "speaking": true
+     "progressFrom": 0.08,
+     "progressTo": 0.5,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "laras",
-     "x": 200,
-     "y": 1620,
-     "cameraScale": 1.4,
+     "x": 760,
+     "y": 1580,
+     "cameraScale": 1.16,
      "pose": "berdiri",
+     "flip": true,
      "specAction": "meraih",
-     "progressFrom": 0.5,
-     "progressTo": 0.85
+     "progressFrom": 0.55,
+     "progressTo": 0.9,
+     "amplitude": 0.6
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 820,
-     "y": 1620,
-     "s": 0.62,
-     "rot": -8
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.35,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 905,
+     "y": 1580,
+     "s": 0.86,
+     "state": {
+      "daun": 0.56,
+      "tangkaiBawah": 0,
+      "petik": 0
+     },
+     "miring": -2
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.04,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "genggam": 1.0,
+      "tunjuk": 0,
+      "denyut": 0.8
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
      }
     }
    ],
-   "threats": [
-    {
-     "x": 660,
-     "y": 1620,
-     "scale": 1.15,
-     "opacity": 0.85,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 3.424
   },
   {
@@ -1241,128 +1603,183 @@
    "camera": "kamera-keluar",
    "cameraOptions": {
     "focusX": 50,
-    "focusY": 82,
-    "fromScale": 1.22,
+    "focusY": 70,
+    "fromScale": 1.18,
     "toScale": 1.05
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": -60,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 320,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 285,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "menunjuk",
-     "progressFrom": 0.05,
+     "progressFrom": 0.1,
      "progressTo": 0.5,
-     "speaking": true
+     "amplitude": 0.8,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "damar",
-     "x": 720,
-     "y": 1620,
-     "cameraScale": 1.32,
+     "x": 730,
+     "y": 1580,
+     "cameraScale": 1.18,
      "pose": "berdiri",
      "flip": true,
      "specAction": "menunduk",
-     "progressFrom": 0.55,
-     "progressTo": 0.9
+     "progressFrom": 0.58,
+     "progressTo": 0.92
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 900,
-     "y": 1620,
-     "s": 0.7,
-     "rot": -6
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.3,
+      "ketuk": 0.4
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 915,
+     "y": 1580,
+     "s": 0.84,
+     "state": {
+      "daun": 0.58,
+      "tangkaiBawah": 0,
+      "petik": 0
+     },
+     "miring": -1.5
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.08,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 1,
+     "state": {
+      "genggam": 0.92,
+      "tunjuk": 0,
+      "denyut": 0.6
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
-     "attachTo": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 1,
      "state": {
       "level": 1
      }
     }
    ],
-   "threats": [
-    {
-     "x": 860,
-     "y": 1620,
-     "scale": 1.0,
-     "opacity": 0.6,
-     "opacityEnd": 0.4,
-     "moveFrom": 0.3,
-     "moveTo": 0.9,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 7.937
   },
   {
    "background": "kebun-pohon",
    "camera": "push-in",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
+    "focusX": 54,
+    "focusY": 70,
     "fromScale": 1.05,
-    "toScale": 1.24
+    "toScale": 1.17
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 460,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 430,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "jongkok",
-     "progressFrom": 0.35,
-     "progressTo": 0.8
+     "progressFrom": 0.3,
+     "progressTo": 0.72
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 760,
-     "y": 1620,
-     "s": 0.65,
-     "rot": -6,
-     "rotEnd": -2,
-     "moveFrom": 0.3,
-     "moveTo": 0.9
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.18,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 860,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.62,
+      "tangkaiBawah": 0,
+      "petik": 0
+     },
+     "miring": -1
+    },
+    {
+     "id": "jari-kelor",
+     "x": 0,
+     "s": 1.0,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "genggam": 0.9,
+      "tunjuk": 0,
+      "denyut": 0.5
+     },
+     "stateEnd": {
+      "genggam": 0.45,
+      "tunjuk": 1.0
+     },
+     "moveFrom": 0.28,
+     "moveTo": 0.82
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -1371,84 +1788,115 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.3
+      "density": 0.26
      }
     }
    ],
-   "threats": [
-    {
-     "x": 720,
-     "y": 1620,
-     "scale": 1.0,
-     "opacity": 0.7,
-     "opacityEnd": 0.35,
-     "moveFrom": 0.3,
-     "moveTo": 0.9,
-     "eyes": true
-    }
-   ],
+   "threats": [],
    "durationSec": 7.259
   },
   {
    "background": "kebun-pohon",
    "camera": "kamera-masuk",
    "cameraOptions": {
-    "focusX": 56,
-    "focusY": 82,
-    "fromScale": 1.0,
-    "toScale": 1.26
+    "focusX": 54,
+    "focusY": 70,
+    "fromScale": 1.02,
+    "toScale": 1.18
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
-     "flip": true,
-     "geserX": 40,
+     "flip": false,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "damar",
-     "x": 470,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 440,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "jongkok",
      "progressFrom": 0.08,
-     "progressTo": 0.5
+     "progressTo": 0.45
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 760,
-     "y": 1620,
-     "s": 0.68,
-     "rot": -2,
-     "rotEnd": 0,
-     "sEnd": 0.78,
-     "moveFrom": 0.25,
-     "moveTo": 0.9
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0.08,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 855,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "daun": 0.66,
+      "tangkaiBawah": 0,
+      "petik": 0
+     },
+     "stateEnd": {
+      "daun": 0.92
+     },
+     "moveFrom": 0.3,
+     "moveTo": 0.95
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 0,
+     "s": 0.72,
+     "attach": "tangan-dekat",
+     "layer": "depan",
+     "attachTo": 0,
+     "state": {
+      "daunSisa": 3,
+      "daunTerakhir": 0.7,
+      "denyut": 0.35,
+      "rot": 58
+     }
     },
     {
      "id": "basket",
-     "x": 610,
-     "y": 1614,
-     "s": 1.0
+     "x": 640,
+     "y": 1576,
+     "s": 0.95
+    },
+    {
+     "id": "tangkai-kelor",
+     "x": 670,
+     "y": 1462,
+     "s": 0.52,
+     "flip": true,
+     "state": {
+      "daunSisa": 3,
+      "rot": -32
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -1457,7 +1905,7 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
@@ -1473,68 +1921,80 @@
    "camera": "kamera-keluar",
    "cameraOptions": {
     "focusX": 50,
-    "focusY": 82,
-    "fromScale": 1.22,
-    "toScale": 1.02
+    "focusY": 70,
+    "fromScale": 1.18,
+    "toScale": 1.03
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0.75,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "papan"
+    },
     "layout": {
      "flip": false,
-     "geserX": -60,
-     "skala": 1.0
+     "geserX": 60,
+     "skala": 0.92
     }
    },
    "characters": [
     {
      "spec": "damar",
      "x": 520,
-     "y": 1620,
-     "cameraScale": 1.3,
+     "y": 1580,
+     "cameraScale": 1.2,
      "pose": "berdiri",
      "specAction": "berdiri-dari-jongkok",
      "progressFrom": 0.1,
-     "progressTo": 0.55
+     "progressTo": 0.5
     },
     {
      "spec": "laras",
-     "x": 300,
-     "y": 1620,
-     "cameraScale": 1.35,
+     "x": 285,
+     "y": 1580,
+     "cameraScale": 1.16,
      "pose": "berdiri",
      "specAction": "diam-bernapas"
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 820,
-     "y": 1620,
-     "s": 0.85
-    },
-    {
-     "id": "gate",
-     "x": 240,
-     "y": 1620,
-     "s": 0.95,
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
      "state": {
-      "open": 0.3
+      "w": 1200,
+      "goyang": 0.5,
+      "ketuk": 0
      },
      "stateEnd": {
-      "open": 0.05
+      "goyang": 0.0
      },
-     "moveFrom": 0.2,
+     "moveFrom": 0.15,
      "moveTo": 0.8
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 900,
+     "y": 1580,
+     "s": 0.86,
+     "state": {
+      "daun": 0.95,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
+     "s": 0.92,
      "attach": "tangan-dekat",
-     "layer": "belakang",
+     "layer": "depan",
      "attachTo": 0,
      "state": {
       "level": 1
@@ -1543,11 +2003,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.15
+      "density": 0.16
      }
     }
    ],
@@ -1559,64 +2019,72 @@
    "camera": "push-in",
    "cameraOptions": {
     "focusX": 54,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.2
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.15
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.55,
+    "lit": 0.6,
     "interior": {
-     "ranjang": "kayu",
-     "meja": "nampan",
+     "ranjang": false,
+     "meja": false,
      "foto": "keluarga",
+     "jam": false,
+     "sesaji": false,
      "pintu": "kanan",
      "jendela": "kiri",
-     "lampu": "duduk"
+     "lampu": "tanpa",
+     "tirai": true
+    },
+    "arsitektur": {
+     "dinding": "papan",
+     "lantai": "papan"
     },
     "layout": {
-     "flip": true,
+     "flip": false,
      "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
-     "spec": "laras",
-     "x": 600,
-     "y": 1450,
-     "cameraScale": 1.4,
+     "spec": "damar",
+     "x": 275,
+     "y": 1580,
+     "cameraScale": 1.2,
      "pose": "berdiri",
-     "specAction": "duduk",
-     "progressFrom": 0.05,
-     "progressTo": 0.4,
-     "speaking": true
+     "specAction": "menoleh-kanan",
+     "progressFrom": 0.5,
+     "progressTo": 0.88
     },
     {
-     "spec": "damar",
-     "x": 320,
-     "y": 1620,
-     "cameraScale": 1.3,
+     "spec": "laras",
+     "x": 590,
+     "y": 1580,
+     "cameraScale": 1.26,
      "pose": "berdiri",
-     "specAction": "meraih",
-     "progressFrom": 0.5,
-     "progressTo": 0.85
+     "flip": true,
+     "specAction": "duduk",
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     }
    ],
    "props": [
     {
      "id": "ranjang",
-     "x": 670,
-     "y": 1620,
-     "s": 1.05,
+     "x": 675,
+     "y": 1580,
+     "s": 0.98,
      "state": {
-      "blanket": false
+      "blanket": true
      }
     },
     {
      "id": "kendi",
-     "x": 470,
-     "y": 1614,
+     "x": 445,
+     "y": 1576,
      "s": 1.0
     }
    ],
@@ -1628,59 +2096,79 @@
    "camera": "push-in",
    "cameraOptions": {
     "focusX": 48,
-    "focusY": 82,
-    "fromScale": 1.05,
-    "toScale": 1.22
+    "focusY": 70,
+    "fromScale": 1.04,
+    "toScale": 1.15
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
     "layout": {
      "flip": false,
-     "geserX": 40,
+     "geserX": 0,
      "skala": 1.0
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 340,
-     "y": 1620,
-     "cameraScale": 1.5,
+     "x": 300,
+     "y": 1580,
+     "cameraScale": 1.3,
      "pose": "berdiri",
      "specAction": "menunjuk",
-     "progressFrom": 0.05,
+     "progressFrom": 0.1,
      "progressTo": 0.5,
-     "speaking": true
+     "amplitude": 0.78,
+     "speaking": true,
+     "speakingFrom": 0.04,
+     "speakingTo": 0.94
     },
     {
      "spec": "damar",
-     "x": 730,
-     "y": 1620,
-     "cameraScale": 1.32,
+     "x": 770,
+     "y": 1580,
+     "cameraScale": 1.16,
      "pose": "berdiri",
      "flip": true,
      "specAction": "membungkuk-hormat",
-     "progressFrom": 0.55,
-     "progressTo": 0.9
+     "progressFrom": 0.58,
+     "progressTo": 0.92
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 900,
-     "y": 1620,
-     "s": 0.9
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 915,
+     "y": 1580,
+     "s": 0.86,
+     "state": {
+      "daun": 0.98,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
-     "attachTo": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 1,
      "state": {
       "level": 1
      }
@@ -1694,55 +2182,77 @@
    "camera": "kamera-keluar",
    "cameraOptions": {
     "focusX": 50,
-    "focusY": 82,
-    "fromScale": 1.08,
-    "toScale": 0.94
+    "focusY": 70,
+    "fromScale": 1.14,
+    "toScale": 1.0
    },
    "bgOptions": {
     "waktu": "malam",
-    "lit": 0.6,
-    "pagar": "bambu",
-    "vegetasi": "semak",
+    "lit": 0.75,
+    "pagar": "tanpa",
+    "vegetasi": "tanpa",
+    "pohonUtama": "tanpa",
+    "arsitektur": {
+     "atap": "limasan",
+     "dinding": "papan"
+    },
     "layout": {
-     "flip": true,
-     "geserX": -60,
-     "skala": 1.0
+     "flip": false,
+     "geserX": 60,
+     "skala": 0.92
     }
    },
    "characters": [
     {
      "spec": "laras",
-     "x": 340,
-     "y": 1620,
-     "cameraScale": 1.32,
-     "pose": "berdiri"
+     "x": 330,
+     "y": 1580,
+     "cameraScale": 1.2,
+     "pose": "berdiri",
+     "specAction": "diam-bernapas"
     },
     {
      "spec": "damar",
-     "x": 660,
-     "y": 1620,
-     "cameraScale": 1.32,
+     "x": 700,
+     "y": 1580,
+     "cameraScale": 1.2,
      "pose": "berdiri",
      "flip": true,
      "specAction": "membungkuk-hormat",
-     "progressFrom": 0.3,
-     "progressTo": 0.7
+     "progressFrom": 0.25,
+     "progressTo": 0.62
     }
    ],
    "props": [
     {
-     "id": "tree",
-     "x": 880,
-     "y": 1620,
-     "s": 0.85
+     "id": "pagar-bambu",
+     "x": -60,
+     "y": 1580,
+     "s": 0.92,
+     "state": {
+      "w": 1200,
+      "goyang": 0,
+      "ketuk": 0
+     }
+    },
+    {
+     "id": "pohon-kelor",
+     "x": 905,
+     "y": 1580,
+     "s": 0.88,
+     "state": {
+      "daun": 1.0,
+      "tangkaiBawah": 1,
+      "petik": 0
+     }
     },
     {
      "id": "oil-lamp",
      "x": 0,
-     "s": 0.9,
-     "attach": "tangan-dekat",
-     "layer": "belakang",
-     "attachTo": 0,
+     "s": 0.92,
+     "attach": "tangan-jauh",
+     "layer": "depan",
+     "attachTo": 1,
      "state": {
       "level": 1
      }
@@ -1750,11 +2260,11 @@
     {
      "id": "kabut-tanah",
      "x": 540,
-     "y": 1620,
+     "y": 1580,
      "s": 1.0,
      "state": {
       "w": 1000,
-      "density": 0.2
+      "density": 0.18
      }
     }
    ],

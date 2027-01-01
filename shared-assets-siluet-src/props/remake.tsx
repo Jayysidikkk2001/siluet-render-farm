@@ -307,11 +307,11 @@ export const Bed: React.FC<XY & {blanket?: boolean; variant?: 'kayu' | 'besi' | 
       <rect x="-272" y={-1.05 * PPM} width="34" height={1.05 * PPM} fill="#0c0f24" />
       <rect x="238" y={-0.72 * PPM} width="30" height={0.72 * PPM} fill="#0c0f24" />
     </>)}
-    <rect x="-272" y="-158" width="540" height="58" rx="14" fill="#1a1e38" />
+    <rect x="-272" y="-158" width="540" height="58" rx="14" fill="#252c52" />
     <rect x="-272" y="-100" width="540" height="86" fill="#10142c" />
     <rect x="-252" y="-196" width="128" height="48" rx="20" fill="#232a52" />
     {blanket && (<g>
-      <path d="M-96 -158 L268 -158 L268 -66 C150 -48 20 -52 -96 -70 Z" fill="#0d1126" />
+      <path d="M-96 -158 L268 -158 L268 -66 C150 -48 20 -52 -96 -70 Z" fill="#1a2145" />
       <path d="M-92 -146 L260 -146" stroke="rgba(255,214,130,0.28)" strokeWidth="5" />
     </g>)}
     <path d="M-272 -158 L268 -158" stroke={RIM} strokeWidth="3.5" opacity="0.55" />

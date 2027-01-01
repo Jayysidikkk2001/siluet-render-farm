@@ -41,3 +41,33 @@ export const Subtitle: React.FC<{speaker?: string; text: string}> = ({speaker = 
       textShadow: '0 4px 18px rgba(0,0,0,0.98), 0 0 6px rgba(0,0,0,0.9)'}}>{text}</div>
   </div>
 );
+
+/* Teks layar hook <=5 kata (3 pemicu Paduka 20 Des): tampil di detik
+   pertama bersama bisikan larangan, memudar sebelum beat kedua.
+   Tidak menimpa subtitle (bawah) maupun judul permanen (atas). */
+export const HookOverlay: React.FC<{text: string; opacity: number}> =
+({text, opacity}) => opacity <= 0.01 ? null : (
+  <div style={{position: 'absolute', left: 70, right: 70, top: 300,
+    textAlign: 'center', opacity, pointerEvents: 'none'}}>
+    <div style={{fontFamily: THEME.font, fontWeight: 900, fontSize: 76,
+      letterSpacing: 3, lineHeight: 1.16, color: '#f5c04e',
+      textShadow: '0 5px 26px rgba(0,0,0,0.97), 0 0 8px rgba(0,0,0,0.9)'}}>{text}</div>
+  </div>
+);
+
+/* Grain tekstur ACC 30 Des: bintik deterministik per frame di atas
+   scene, di bawah teks. Ringan (pola titik bergeser), bukan blur. */
+export const GrainOverlay: React.FC<{frame: number}> = ({frame}) => {
+  const dots = Array.from({length: 260}, (_, i) => {
+    const seed = (i * 2654435761 + frame * 40503) >>> 0;
+    const x = (seed % 1080), y = ((seed >> 10) % 1920);
+    const r = 1 + ((seed >> 20) % 3) * 0.55;
+    const o = 0.05 + ((seed >> 24) % 10) * 0.012;
+    return <circle key={i} cx={x} cy={y} r={r}
+      fill={i % 3 ? 'rgba(255,240,210,1)' : 'rgba(0,0,0,1)'} opacity={o} />;
+  });
+  return (
+    <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0,
+      width: '100%', height: '100%', pointerEvents: 'none'}}>{dots}</svg>
+  );
+};
