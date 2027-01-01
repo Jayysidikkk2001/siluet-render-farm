@@ -23,7 +23,7 @@ export type PropId = 'oil-lamp' | 'lantern' | 'basket' | 'bucket' | 'motor' | 'h
   | 'pagar-makam' | 'kabut-tanah' | 'sosok-ancaman'
   | 'kereta-gerbong' | 'pintu-gerbong' | 'rel-kereta' | 'sinyal-kereta' | 'kanopi-stasiun' | 'papan-stasiun' | 'jam-stasiun' | 'loket-stasiun' | 'bangku-peron' | 'peron' | 'tiang-lampu-peron' | 'mobil' | 'becak' | 'perahu' | 'sepeda' | 'rumah-kampung' | 'sekolah' | 'masjid' | 'pos-ronda' | 'gerbang-kampung' | 'jembatan' | 'beringin' | 'sawah' | 'sungai' | 'kebun-teh' | 'pantai' | 'dapur' | 'loteng' | 'tangga' | 'jendela-terali' | 'cermin-besar' | 'lemari' | 'payung' | 'karcis' | 'keris' | 'topeng' | 'boneka' | 'telepon-kabel' | 'kendi' | 'sapu-lidi' | 'cangkul' | 'pilar-foreground' | 'daun-pisang-foreground' | 'tiang-listrik' | 'semak-foreground' | 'sandal' | 'jemuran' | 'bayangan-panjang' | 'gedung-rs' | 'pintu-ruang' | 'bel-perawat' | 'buku-register' | 'papan-nama-pasien' | 'senter' | 'kunci-gantung' | 'kursi-roda' | 'denah-gedung' | 'papan-catat' | 'tongkat'
   | 'batu-licin' | 'bundel-rotan' | 'parang' | 'rakit-bambu' | 'pohon-damar'
-  | 'pohon-kelor' | 'tangkai-kelor' | 'jari-kelor' | 'pagar-bambu';
+  | 'pohon-kelor' | 'tangkai-kelor' | 'jari-kelor' | 'pagar-bambu' | 'tangan-petik';
 export const PROP_IDS: PropId[] = ['oil-lamp', 'lantern', 'basket', 'bucket', 'motor',
   'helmet', 'phone', 'money', 'fence', 'gate', 'tree', 'house', 'well', 'warung', 'street-lamp',
   'kelir', 'wayang', 'blencong', 'kotak-wayang', 'tiang-pendapa', 'tikar',
@@ -36,7 +36,7 @@ export const PROP_IDS: PropId[] = ['oil-lamp', 'lantern', 'basket', 'bucket', 'm
   'pagar-makam', 'kabut-tanah', 'sosok-ancaman',
   'kereta-gerbong', 'pintu-gerbong', 'rel-kereta', 'sinyal-kereta', 'kanopi-stasiun', 'papan-stasiun', 'jam-stasiun', 'loket-stasiun', 'bangku-peron', 'peron', 'tiang-lampu-peron', 'mobil', 'becak', 'perahu', 'sepeda', 'rumah-kampung', 'sekolah', 'masjid', 'pos-ronda', 'gerbang-kampung', 'jembatan', 'beringin', 'sawah', 'sungai', 'kebun-teh', 'pantai', 'dapur', 'loteng', 'tangga', 'jendela-terali', 'cermin-besar', 'lemari', 'payung', 'karcis', 'keris', 'topeng', 'boneka', 'telepon-kabel', 'kendi', 'sapu-lidi', 'cangkul', 'pilar-foreground', 'daun-pisang-foreground', 'tiang-listrik', 'semak-foreground', 'sandal', 'jemuran', 'bayangan-panjang', 'gedung-rs', 'pintu-ruang', 'bel-perawat', 'buku-register', 'papan-nama-pasien', 'senter', 'kunci-gantung', 'kursi-roda', 'denah-gedung', 'papan-catat', 'tongkat',
   'batu-licin', 'bundel-rotan', 'parang', 'rakit-bambu', 'pohon-damar',
-  'pohon-kelor', 'tangkai-kelor', 'jari-kelor', 'pagar-bambu'];
+  'pohon-kelor', 'tangkai-kelor', 'jari-kelor', 'pagar-bambu', 'tangan-petik'];
 
 export type CharacterAction = 'diam' | 'jalan' | 'menunjuk' | 'memanggil'
   | 'melindungi-api' | 'memegang' | 'membawa' | 'menggendong' | 'menarik';

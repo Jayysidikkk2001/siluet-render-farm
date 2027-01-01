@@ -36,7 +36,7 @@ export {KeretaGerbong, PintuGerbong, RelKereta, SinyalKereta, KanopiStasiun, Pap
   GedungRS, PintuRuang, BelPerawat, BukuRegister, PapanNamaPasien, Senter,
   KunciGantung, KursiRoda, DenahGedung, PapanCatat, Tongkat,
   BatuLicin, BundelRotan, Parang, RakitBambu, PohonDamar} from './props/komponen';
-export {PohonKelor, TangkaiKelor, TangkaiDaunKelor, JariKelor, PagarBambu} from './props/kelor';
+export {PohonKelor, TangkaiKelor, TangkaiDaunKelor, JariKelor, PagarBambu, TanganPetik} from './props/kelor';
 export {Background, BgRumahJalanMalam, BgKampungWarung, BgSumurKebun,
   BgPendapaKelir, BgInteriorKamar, BgGangKampung, BgKuburanKamboja, BgKebunPohon,
   BACKGROUND_IDS, BG_OPTION_KEYS, BG_WAKTU, BG_ATAP, BG_DINDING, BG_LANTAI,

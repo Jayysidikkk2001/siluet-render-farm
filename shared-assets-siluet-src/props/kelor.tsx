@@ -81,8 +81,9 @@ export const TangkaiDaunKelor: React.FC<{
    petik 0..1 = anak daun jatuh beterbangan saat dipetik. */
 export const PohonKelor: React.FC<XY & {
   daun?: number; tangkaiBawah?: number; petik?: number; miring?: number;
+  redup?: number;
 }> = ({x, y = GROUND, s = 1, frame = 0, flip, daun = 1, tangkaiBawah = 1,
-  petik = 0, miring = 0}) => {
+  petik = 0, miring = 0, redup = 0}) => {
   const t = frame / 30;
   const sway = Math.sin(t * 0.85 + x * 0.01) * 1.1;
   const H = 4.6 * PPM;
@@ -104,7 +105,8 @@ export const PohonKelor: React.FC<XY & {
     [1.55 * PPM, -2.95 * PPM, 0.34], [-1.65 * PPM, -2.55 * PPM, 0.36],
   ];
   return (
-    <g transform={wrap(x, y, s, flip)}>
+    <g transform={wrap(x, y, s, flip)} opacity={1 - clamp01(redup) * 0.62}
+      style={redup > 0.05 ? {filter: `blur(${(redup * 2.6).toFixed(2)}px)`} : undefined}>
       <ellipse cx="0" cy="10" rx={1.05 * PPM} ry="20" fill="rgba(0,0,0,0.55)" />
       <g transform={`rotate(${miring} 0 0)`}>
         {/* akar + batang ramping bertekstur kulit */}
@@ -197,13 +199,24 @@ export const PohonKelor: React.FC<XY & {
    ujung daun ke +x lokal. */
 export const TangkaiKelor: React.FC<XY & {
   daunSisa?: number; daunTerakhir?: number; denyut?: number; rot?: number;
+  sorot?: number;
 }> = ({x, y = GROUND, s = 1, frame = 0, flip, daunSisa = 5,
-  daunTerakhir = 0, denyut = 0, rot = 0}) => {
+  daunTerakhir = 0, denyut = 0, rot = 0, sorot = 0}) => {
   const t = frame / 30;
   const pulse = denyut > 0 ? 0.5 + 0.5 * Math.sin(t * 5.2) : 0;
   const sway = Math.sin(t * 1.25 + x * 0.01) * 1.8;
   return (
     <g transform={`${wrap(x, y, s, flip)} rotate(${rot + sway})`}>
+      {sorot > 0 && (
+        <g opacity={clamp01(sorot)}>
+          <ellipse cx={0.55 * PPM} cy={-0.12 * PPM} rx={1.55 * PPM} ry={1.25 * PPM}
+            fill="rgba(255,176,84,0.16)" />
+          <ellipse cx={0.62 * PPM} cy={-0.14 * PPM} rx={1.05 * PPM} ry={0.85 * PPM}
+            fill="rgba(255,196,110,0.24)" />
+          <ellipse cx={0.72 * PPM} cy={-0.16 * PPM} rx={0.62 * PPM} ry={0.52 * PPM}
+            fill="rgba(255,222,160,0.30)" />
+        </g>
+      )}
       <path d={`M${-0.85 * PPM} ${0.30 * PPM} Q${-0.35 * PPM} ${0.10 * PPM} 0 0`}
         stroke={NEAR} strokeWidth="17" fill="none" strokeLinecap="round" />
       <g transform="rotate(-16)">
@@ -237,102 +250,168 @@ export const TangkaiKelor: React.FC<XY & {
   );
 };
 
-/* JARI KELOR — TWIST: daun terakhir menekuk jadi tangan gaib.
-   Origin = pergelangan tokoh yang digenggam. Telapak di +x (sisi
-   pohon), lima jari beruas melingkari origin; genggam 0=jari terbuka
-   meraih, 1=menggenggam erat pergelangan; tunjuk 0..1 = telunjuk
-   memanjang menunjuk ke bawah, genggaman melonggar. Anak daun kelor
-   tumbuh dari punggung telapak + buku jari (daun yang jadi jari).
-   Batang tangkai memanjang ke +x menyambung ke pohon. */
+/* JARI KELOR — TWIST v3 (staging Freya, disetujui parent 2027-01-01):
+   SATU tangkai besar terisolasi di tengah frame melawan aksen cahaya
+   terang (sorot), daun lain lapisan belakang redup/blur. Jari proporsi
+   manusia diperbesar, 4 jari + ibu jari terpisah jelas dengan celah
+   cahaya di antaranya, kuku pucat besar di ujung, melengkung SATU PER
+   SATU (telunjuk -> tengah -> manis -> kelingking -> ibu jari), bukan
+   bareng. Origin = pergelangan tokoh yang digenggam. Telapak di +x
+   (sisi pohon), jari melingkari origin; genggam 0=terbuka meraih,
+   1=menggenggam erat; tunjuk 0..1 = telunjuk menunjuk tanah.
+   Anak daun kelor hanya di punggung telapak (bukan di buku jari,
+   supaya siluet jari tidak ramai). Batang tangkai ke +x ke pohon. */
+const FINGERS: {base: [number, number]; seg: number[]; open: number[];
+  grip: number[]; w: number}[] = [
+  {base: [116, -124], seg: [98, 76, 58], open: [156, 170, 188], grip: [180, 140, 68], w: 27}, // telunjuk
+  {base: [126, -62], seg: [106, 82, 62], open: [170, 186, 206], grip: [188, 146, 62], w: 28}, // tengah
+  {base: [126, 0], seg: [98, 74, 56], open: [186, 204, 226], grip: [196, 152, 54], w: 27}, // manis
+  {base: [116, 60], seg: [80, 62, 48], open: [202, 222, 244], grip: [206, 160, 46], w: 24}, // kelingking
+  {base: [148, 116], seg: [76, 60], open: [152, 120], grip: [202, 284], w: 30}, // ibu jari bawah
+];
+/* progres melengkung per jari: berurutan satu per satu, tumpang tindih
+   sedikit supaya tetap hidup, tidak pernah bareng persis. */
+const fingerProg = (g: number, idx: number) =>
+  clamp01(g * 1.78 - idx * 0.195);
+const fingerPtsOf = (f: typeof FINGERS[number], g: number, idx: number,
+  tunjuk: number, tremor: number) => {
+  let px = f.base[0], py = f.base[1];
+  const pts: [number, number][] = [[px, py]];
+  f.seg.forEach((len, i) => {
+    let ang = lerp(f.open[i], f.grip[i], g);
+    if (idx === 0 && tunjuk > 0)
+      ang = lerp(ang, [126, 104, 94][i], clamp01(tunjuk));
+    const rad = (ang + tremor * (i + 1) * 0.35) * Math.PI / 180;
+    px += Math.cos(rad) * len; py += Math.sin(rad) * len;
+    pts.push([px, py]);
+  });
+  return pts;
+};
+const pathOfPts = (pts: [number, number][]) =>
+  pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+/* satu jari: halo cahaya pemisah + batang siluet + buku + kuku pucat */
+const FingerShape: React.FC<{pts: [number, number][]; w: number}> =
+({pts, w}) => {
+  const tip = pts[pts.length - 1], prev = pts[pts.length - 2];
+  const tipAng = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]);
+  const nailX = tip[0] - Math.cos(tipAng) * w * 0.34;
+  const nailY = tip[1] - Math.sin(tipAng) * w * 0.34;
+  return (
+    <g>
+      <path d={pathOfPts(pts)} stroke="rgba(255,205,130,0.85)"
+        strokeWidth={w + 11} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={pathOfPts(pts)} stroke="#04060e" strokeWidth={w}
+        fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {pts.slice(1, -1).map((p, i) => (
+        <circle key={i} cx={p[0]} cy={p[1]} r={w * 0.36} fill="#0a0f22"
+          stroke="rgba(255,214,130,0.45)" strokeWidth="2.4" />
+      ))}
+      <ellipse cx={nailX} cy={nailY} rx={w * 0.52} ry={w * 0.34}
+        fill="rgba(248,232,196,0.97)"
+        transform={`rotate(${tipAng * 180 / Math.PI} ${nailX} ${nailY})`} />
+    </g>
+  );
+};
+/* aksen cahaya terang di belakang tangan: celah antar jari terbaca
+   sebagai garis cahaya, bukan hitam ketemu hitam. */
+const SorotTangan: React.FC<{level: number; pulse?: number}> =
+({level, pulse = 0}) => level <= 0 ? null : (
+  <g opacity={clamp01(level)} style={{filter: 'blur(16px)'}}>
+    <ellipse cx="18" cy="-6" rx={1.55 * PPM} ry={1.34 * PPM}
+      fill="rgba(255,170,76,0.13)" />
+    <ellipse cx="26" cy="-8" rx={1.12 * PPM} ry={0.98 * PPM}
+      fill={`rgba(255,192,104,${0.20 + pulse * 0.06})`} />
+    <ellipse cx="34" cy="-10" rx={0.74 * PPM} ry={0.67 * PPM}
+      fill={`rgba(255,220,158,${0.27 + pulse * 0.08})`} />
+  </g>
+);
+
 export const JariKelor: React.FC<XY & {
-  genggam?: number; tunjuk?: number; denyut?: number;
+  genggam?: number; tunjuk?: number; denyut?: number; sorot?: number;
 }> = ({x, y = GROUND, s = 1, frame = 0, flip, genggam = 1, tunjuk = 0,
-  denyut = 0}) => {
+  denyut = 0, sorot = 0}) => {
   const t = frame / 30;
   const g = clamp01(genggam) * (1 - clamp01(tunjuk) * 0.45);
-  const tremor = Math.sin(t * 6.3) * 1.6 * g;
+  const tremor = Math.sin(t * 6.3) * 1.4 * g;
   const pulse = denyut > 0 ? 0.5 + 0.5 * Math.sin(t * 5.2) : 0;
-  // jari: [pangkalX, pangkalY, panjang ruas, sudut terbuka, sudut genggam per ruas]
-  const fingers: {base: [number, number]; seg: number[]; open: number[];
-    grip: number[]; w: number}[] = [
-    {base: [118, -92], seg: [86, 66, 52], open: [170, 192, 216], grip: [182, 138, 72], w: 30}, // telunjuk
-    {base: [128, -38], seg: [94, 72, 56], open: [180, 202, 226], grip: [188, 142, 66], w: 32}, // tengah
-    {base: [126, 16], seg: [88, 66, 50], open: [192, 214, 240], grip: [196, 150, 58], w: 30}, // manis
-    {base: [116, 66], seg: [70, 54, 42], open: [206, 230, 254], grip: [208, 162, 50], w: 26}, // kelingking
-    {base: [150, 96], seg: [72, 58], open: [152, 122], grip: [205, 285], w: 34}, // ibu jari bawah
-  ];
-  const fingerPts = (f: typeof fingers[number], idx: number) => {
-    let px = f.base[0], py = f.base[1];
-    const pts: [number, number][] = [[px, py]];
-    f.seg.forEach((len, i) => {
-      let ang = lerp(f.open[i], f.grip[i], g);
-      if (idx === 0 && tunjuk > 0) {
-        // telunjuk menunjuk tanah: ruas melurus ke bawah
-        ang = lerp(ang, [124, 102, 92][i], clamp01(tunjuk));
-      }
-      const rad = (ang + tremor * (i + 1) * 0.4) * Math.PI / 180;
-      px += Math.cos(rad) * len; py += Math.sin(rad) * len;
-      pts.push([px, py]);
-    });
-    return pts;
-  };
-  const pathOf = (pts: [number, number][]) =>
-    pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
   return (
     <g transform={wrap(x, y, s, flip)}>
-      {/* glow hangat denyut di sekitar genggaman */}
-      <ellipse cx="30" cy="0" rx={0.62 * PPM} ry={0.55 * PPM} fill="url(#glow)"
-        opacity={0.30 + pulse * 0.35 * denyut} />
-      {/* batang tangkai menyambung ke pohon (+x) */}
-      <path d={`M${1.85 * PPM} ${-0.52 * PPM} Q${1.05 * PPM} ${-0.34 * PPM} 205 -28
-        L205 78 Q${1.05 * PPM} ${0.42 * PPM} ${1.85 * PPM} ${0.30 * PPM}
-        L${1.85 * PPM} ${-0.52 * PPM} Z`} fill={NEAR} />
-      <path d={`M${1.85 * PPM} ${-0.46 * PPM} Q${1.05 * PPM} ${-0.28 * PPM} 212 -22`}
-        stroke={RIM} strokeWidth="4" opacity="0.7" fill="none" />
-      {/* telapak massa padat */}
-      <path d={`M118 -118 Q205 -128 228 -52 Q240 18 214 82 Q188 128 128 118
-        Q82 108 76 44 Q70 -30 84 -84 Q94 -112 118 -118 Z`} fill="#05070f"
-        stroke="rgba(255,190,100,0.55)" strokeWidth="4" />
+      <SorotTangan level={sorot} pulse={pulse} />
+      {/* batang tangkai menyambung ke pohon (+x), tebal = satu tangkai besar */}
+      <path d={`M${2.05 * PPM} ${-0.58 * PPM} Q${1.12 * PPM} ${-0.38 * PPM} 208 -34
+        L208 88 Q${1.12 * PPM} ${0.48 * PPM} ${2.05 * PPM} ${0.36 * PPM}
+        L${2.05 * PPM} ${-0.58 * PPM} Z`} fill={NEAR} />
+      <path d={`M${2.05 * PPM} ${-0.52 * PPM} Q${1.12 * PPM} ${-0.32 * PPM} 214 -28`}
+        stroke={RIM} strokeWidth="4.5" opacity="0.75" fill="none" />
+      {/* telapak massa padat, tepi buku jari berlekuk */}
+      <path d={`M104 -148 Q150 -162 196 -128 Q232 -96 234 -30 Q236 42 212 98
+        Q190 148 132 146 Q88 144 76 96 Q66 40 72 -18 Q76 -72 84 -112
+        Q90 -140 104 -148 Z`} fill="#04060e"
+        stroke="rgba(255,205,130,0.75)" strokeWidth="4.5" />
       {/* urat denyut di telapak */}
-      <path d="M210 -30 Q160 -18 118 6 Q150 30 205 44"
+      <path d="M214 -36 Q162 -22 116 4 Q150 34 208 50"
         stroke={`rgba(255,190,100,${0.35 + pulse * 0.55 * denyut})`}
         strokeWidth={3 + pulse * 3 * denyut} fill="none" strokeLinecap="round" />
-      {/* lima jari beruas melingkari pergelangan (origin) */}
-      {fingers.map((f, idx) => {
-        const pts = fingerPts(f, idx);
-        const tip = pts[pts.length - 1];
-        const prev = pts[pts.length - 2];
-        const tipAng = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]) * 180 / Math.PI;
-        return (
-          <g key={idx}>
-            <path d={pathOf(pts)} stroke="rgba(255,180,90,0.50)"
-              strokeWidth={f.w + 7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d={pathOf(pts)} stroke="#05070f" strokeWidth={f.w}
-              fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            {/* buku jari */}
-            {pts.slice(1, -1).map((p, i) => (
-              <circle key={i} cx={p[0]} cy={p[1]} r={f.w * 0.34} fill="#0b1020"
-                stroke="rgba(255,214,130,0.35)" strokeWidth="2.4" />
-            ))}
-            {/* kuku pucat di ujung jari */}
-            <ellipse cx={tip[0]} cy={tip[1]} rx={f.w * 0.42} ry={f.w * 0.26}
-              fill="rgba(243,226,184,0.92)"
-              transform={`rotate(${tipAng} ${tip[0]} ${tip[1]})`} />
-            {/* anak daun kelor tumbuh dari buku jari pertama */}
-            <g transform={`translate(${pts[1][0]} ${pts[1][1]}) rotate(${-38 - idx * 16})`}>
-              <ellipse cx="20" cy="0" rx="19" ry="12" fill={LEAF}
-                stroke="rgba(255,214,130,0.5)" strokeWidth="2.2" />
-            </g>
-          </g>
-        );
-      })}
-      {/* rumpun anak daun di punggung telapak: ini daun yang jadi jari */}
-      <g transform="translate(196 -96) rotate(-52)">
-        <TangkaiDaunKelor len={150} n={4} leafRx={20} seed={67} />
+      {/* lima jari terpisah, melengkung satu per satu */}
+      {FINGERS.map((f, idx) => (
+        <FingerShape key={idx} w={f.w}
+          pts={fingerPtsOf(f, fingerProg(g, idx), idx, tunjuk, tremor)} />
+      ))}
+      {/* satu rumpun anak daun di punggung telapak: daun yang jadi jari */}
+      <g transform="translate(206 -118) rotate(-54)">
+        <TangkaiDaunKelor len={138} n={4} leafRx={19} seed={67} />
       </g>
-      <g transform="translate(222 -18) rotate(-6)">
-        <TangkaiDaunKelor len={128} n={3} leafRx={18} seed={71} />
+    </g>
+  );
+};
+
+/* TANGAN PETIK — PEMBANDING manusia asli (staging Freya): tangan Dimas
+   close-up memetik daun pose SAMA dengan jari-kelor (telapak kanan,
+   jari ke kiri mencubit), manset lengan = penanda manusia, daun kelor
+   besar terjepit telunjuk+ibu jari. Potong berikutnya ke tangkai yang
+   jarinya meniru pose ini. petik 0=jari terbuka meraih daun,
+   1=mencubit erat daun terpetik. Origin = titik cubit daun. */
+export const TanganPetik: React.FC<XY & {
+  petik?: number; sorot?: number;
+}> = ({x, y = GROUND, s = 1, frame = 0, flip, petik = 0.6, sorot = 1}) => {
+  const t = frame / 30;
+  const p = clamp01(petik);
+  const tremor = Math.sin(t * 4.1) * 0.8;
+  // pose cubit: jari melengkung sebagian, telunjuk+ibu jari bertemu daun
+  const gOf = (idx: number) => clamp01(0.22 + p * 0.62 - idx * 0.07);
+  const leafX = -128 - p * 14, leafY = -34 + p * 10;
+  return (
+    <g transform={wrap(x, y, s, flip)}>
+      <SorotTangan level={sorot} />
+      {/* tangkai daun dari pohon (+x atas) ke daun yang dipetik */}
+      <path d={`M${1.9 * PPM} ${-0.95 * PPM} Q${0.7 * PPM} ${-0.62 * PPM} ${leafX + 66} ${leafY - 26}`}
+        stroke={NEAR} strokeWidth="15" fill="none" strokeLinecap="round" />
+      {/* lengan + manset manusia dari kanan */}
+      <path d={`M${2.1 * PPM} ${-0.42 * PPM} L212 -52 L212 96 L${2.1 * PPM} ${0.52 * PPM} Z`}
+        fill="#04060e" />
+      <path d={`M${1.28 * PPM} ${-0.34 * PPM} L${1.28 * PPM} ${0.40 * PPM}`}
+        stroke="rgba(255,205,130,0.9)" strokeWidth="17" />
+      <path d={`M${1.42 * PPM} ${-0.36 * PPM} L${1.42 * PPM} ${0.43 * PPM}`}
+        stroke="rgba(255,205,130,0.45)" strokeWidth="7" />
+      {/* telapak sama posisi dengan jari-kelor */}
+      <path d={`M104 -148 Q150 -162 196 -128 Q232 -96 234 -30 Q236 42 212 98
+        Q190 148 132 146 Q88 144 76 96 Q66 40 72 -18 Q76 -72 84 -112
+        Q90 -140 104 -148 Z`} fill="#04060e"
+        stroke="rgba(255,205,130,0.75)" strokeWidth="4.5" />
+      {/* daun kelor besar yang dicubit */}
+      <g transform={`translate(${leafX} ${leafY}) rotate(${-24 + p * 14})`}>
+        <path d={`M${-0.24 * PPM} 0 Q${-0.12 * PPM} ${-0.19 * PPM} ${0.07 * PPM} ${-0.18 * PPM}
+          Q${0.26 * PPM} ${-0.12 * PPM} ${0.27 * PPM} 0
+          Q${0.26 * PPM} ${0.13 * PPM} ${0.06 * PPM} ${0.18 * PPM}
+          Q${-0.13 * PPM} ${0.19 * PPM} ${-0.24 * PPM} 0 Z`}
+          fill={LEAF} stroke="rgba(255,222,160,0.95)" strokeWidth="5" />
+        <path d={`M${-0.22 * PPM} 0 Q0 ${-0.04 * PPM} ${0.26 * PPM} 0`}
+          stroke="rgba(255,222,160,0.8)" strokeWidth="4" fill="none" />
       </g>
+      {FINGERS.map((f, idx) => (
+        <FingerShape key={idx} w={f.w}
+          pts={fingerPtsOf(f, gOf(idx), idx, 0, tremor)} />
+      ))}
     </g>
   );
 };
@@ -341,13 +420,15 @@ export const JariKelor: React.FC<XY & {
    goyang 0..1 = amplitudo getar derak, ketuk 0..1 = cincin bunyi
    mengembang dari titik ketuk. Origin kiri-tanah, lebar w px. */
 export const PagarBambu: React.FC<XY & {
-  w?: number; goyang?: number; ketuk?: number;
-}> = ({x, y = GROUND, s = 1, frame = 0, flip, w = 900, goyang = 0, ketuk = 0}) => {
+  w?: number; goyang?: number; ketuk?: number; redup?: number;
+}> = ({x, y = GROUND, s = 1, frame = 0, flip, w = 900, goyang = 0, ketuk = 0,
+  redup = 0}) => {
   const t = frame / 30;
   const shake = goyang > 0 ? Math.sin(t * 17) * 3.2 * goyang : 0;
   const H = 1.18 * PPM;
   return (
-    <g transform={wrap(x, y, s, flip)}>
+    <g transform={wrap(x, y, s, flip)} opacity={1 - clamp01(redup) * 0.6}
+      style={redup > 0.05 ? {filter: `blur(${(redup * 2.2).toFixed(2)}px)`} : undefined}>
       <g transform={`translate(${shake} 0) rotate(${shake * 0.06} ${w / 2} 0)`}>
         {[0.16, 0.44, 0.72, 1.0].map((f, i) => (
           <g key={i}>

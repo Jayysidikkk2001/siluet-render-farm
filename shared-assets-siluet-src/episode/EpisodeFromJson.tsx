@@ -24,7 +24,7 @@ import {CharacterShadow, poseHandWorld, Pose} from '../rig/poses';
 import {CHARACTER_SPECS, specHeightPx, PX_PER_M} from '../characters/spec';
 import {SpecFigure, SpecPose, specAnchorWorld, walkPhaseFromDistance, GAIT} from '../rig/rig2';
 import {TitleBar, Subtitle, HookOverlay, GrainOverlay} from '../ui/index';
-import {PohonKelor, TangkaiKelor, JariKelor, PagarBambu} from '../props/kelor';
+import {PohonKelor, TangkaiKelor, JariKelor, PagarBambu, TanganPetik} from '../props/kelor';
 import {EpisodeJson, EpisodeProp, EpisodeCharacter, episodeDurationSec} from './schema';
 import {THEME} from '../theme';
 
@@ -396,15 +396,18 @@ const Prop: React.FC<{p: EpisodeProp; frame: number; chars: EpisodeCharacter[];
       hM={num(st.hM, 11)} getah={num(st.getah, 1)} />;
     case 'pohon-kelor': return <PohonKelor x={x} y={y} frame={frame} s={s} flip={flip}
       daun={num(st.daun, 1)} tangkaiBawah={num(st.tangkaiBawah, 1)}
-      petik={num(st.petik, 0)} miring={num(st.miring, 0)} />;
+      petik={num(st.petik, 0)} miring={num(st.miring, 0)} redup={num(st.redup, 0)} />;
     case 'tangkai-kelor': return <TangkaiKelor x={x} y={y} frame={frame} s={s} flip={flip}
       daunSisa={num(st.daunSisa, 5)} daunTerakhir={num(st.daunTerakhir, 0)}
-      denyut={num(st.denyut, 0)} rot={p.rot ?? num(st.rot, 0)} />;
+      denyut={num(st.denyut, 0)} rot={p.rot ?? num(st.rot, 0)} sorot={num(st.sorot, 0)} />;
     case 'jari-kelor': return <JariKelor x={x} y={y} frame={frame} s={s} flip={flip}
       genggam={num(st.genggam, 1)} tunjuk={num(st.tunjuk, 0)}
-      denyut={num(st.denyut, 0)} />;
+      denyut={num(st.denyut, 0)} sorot={num(st.sorot, 0)} />;
+    case 'tangan-petik': return <TanganPetik x={x} y={y} frame={frame} s={s} flip={flip}
+      petik={num(st.petik, 0.6)} sorot={num(st.sorot, 1)} />;
     case 'pagar-bambu': return <PagarBambu x={x} y={y} frame={frame} s={s} flip={flip}
-      w={num(st.w, 900)} goyang={num(st.goyang, 0)} ketuk={num(st.ketuk, 0)} />;
+      w={num(st.w, 900)} goyang={num(st.goyang, 0)} ketuk={num(st.ketuk, 0)}
+      redup={num(st.redup, 0)} />;
     default: return null;
   }
 };
